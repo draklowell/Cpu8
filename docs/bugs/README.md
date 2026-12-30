@@ -22,6 +22,7 @@ The fabricated boards match the gerbers in commit `61b65db` (2025-11-20). The PC
 | [BUG-014](BUG-014-interrupt-constant-not-driven.md)     | No board drives the interrupt constant 0x1C   | core_1                                       | High     | Open   | Not affected       | Affected           | Affected     | Not affected       |
 | [BUG-015](BUG-015-logisim-flag-register-contention.md)  | Flag register constant drives against the bus | Logisim                                      | Medium   | Open   | Affected           | Not affected       | Not affected | Not affected       |
 | [BUG-016](BUG-016-logisim-undefined-opcodes.md)         | Undefined opcodes corrupt `FR`                | Logisim                                      | Low      | Fixed  | Fixed in `d373582` | Not affected       | Not affected | Fixed in `890f3f4` |
+| [BUG-017](BUG-017-program-counter-open-down-input.md)   | Program counter count-down input is open      | program_counter                              | High     | Open   | Not affected       | Affected           | Affected     | Not affected       |
 
 A bug is open while at least one component is affected.
 
