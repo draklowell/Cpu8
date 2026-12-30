@@ -200,6 +200,13 @@ Report failures rather than weakening checks to make them pass. Distinguish pre-
 15. Do not introduce placeholder commands, unused abstractions, speculative interfaces, or commands without a concrete use case.
 16. Keep environment setup, compilation, formatting, linting, and development workflows in the Makefile. Avoid duplicating application logic between the Makefile and the CLI.
 
+## CPU Bug Reports
+
+1. Known CPU bugs are recorded in `docs/bugs/`, one file per bug. `docs/bugs/README.md` summarizes them and shows which components are affected.
+2. Check the existing reports before debugging CPU behavior, changing the Logisim model, schematics, PCB layouts or microcode, and before preparing boards for fabrication.
+3. When a CPU bug is found, fixed or reworked, add or update its report and the summary table in the same change. Follow `.claude/skills/cpu-bugs/SKILL.md`.
+4. Do not assume that a schematic fix applies to the real boards. The fabricated boards match the gerbers in commit `61b65db`.
+
 ## Writing
 
 1. Write concise, technical explanations without unnecessary repetition.
