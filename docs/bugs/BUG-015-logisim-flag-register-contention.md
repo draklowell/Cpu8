@@ -7,7 +7,7 @@
 | Modules        | Logisim circuit `FlagRegister`                                                |
 | Parts and nets | 5-bit constant at (280,510), input buffer at (300,570), splitter at (330,480) |
 | Reported       | 2026-12-30, found while comparing Logisim with the microcode                  |
-| Related        | None                                                                          |
+| Related        | [BUG-018](BUG-018-logisim-flags-input-pin.md)                                 |
 
 ## Affected components
 
@@ -26,7 +26,7 @@ The input of the 8-bit register comes from two sources: the data bus through a c
 ## Impact
 
 - This affects every load of `fr` from the bus: `ldi-fr`, `ld-fr`, `ldx-fr`, `pop-fr` and the six `mov-fr` instructions.
-- Bits 0 to 4 of the register become error values if the byte has 1 in those bits. The flags in bits 5 to 7 load correctly, so conditions still work.
+- Bits 0 to 4 of the register become error values if the byte has 1 in those bits. The flags in bits 5 to 7 load correctly in Logisim 4.0.0, so conditions still work. In 3.8.0 and 3.9.0 they fail as well, see BUG-018.
 - A later `mov` from `fr`, `push-fr`, `st` or `stx` with `fr` puts the error values on the data bus and into other registers or memory.
 - Bytes with bits 0 to 4 equal to 0 load correctly. `push-fr` followed by `pop-fr` is safe if the flags were set by the ALU.
 

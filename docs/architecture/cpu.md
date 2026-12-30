@@ -48,11 +48,11 @@ An instruction therefore includes the fetch of its successor. At reset `IR` is `
 
 `NotReset` is active low and asynchronous.
 
-| State                                           | Logisim | Boards (from netlists)                           | Emulator      |
-| ----------------------------------------------- | ------- | ------------------------------------------------ | ------------- |
-| `PC`, `SP`, address, step, `IR`                 | 0       | 0                                                | `SP` `0xFFFF` |
-| `AC`, `XH`, `YH`, `YL`, `ZH`, `ZL`, `FR`, `ARG` | 0       | Undefined. 74574 has no clear input.             | 0             |
-| Interrupt enable                                | Enabled | Enabled only until the first clock edge, BUG-013 | Disabled      |
+| State                                           | Logisim                                                | Boards (from netlists)                           | Emulator      |
+| ----------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------ | ------------- |
+| `PC`, `SP`, address, step, `IR`                 | 0                                                      | 0                                                | `SP` `0xFFFF` |
+| `AC`, `XH`, `YH`, `YL`, `ZH`, `ZL`, `FR`, `ARG` | 0                                                      | Undefined. 74574 has no clear input.             | 0             |
+| Interrupt enable                                | Unchanged, enabled when the simulation starts, BUG-019 | Enabled only until the first clock edge, BUG-013 | Disabled      |
 
 Programs should set `SP` before the first stack access and must not rely on register contents after reset.
 

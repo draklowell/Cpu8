@@ -23,6 +23,8 @@ The fabricated boards match the gerbers in commit `61b65db` (2025-11-20). The PC
 | [BUG-015](BUG-015-logisim-flag-register-contention.md)  | Flag register constant drives against the bus | Logisim                                      | Medium   | Open   | Affected           | Not affected       | Not affected | Not affected       |
 | [BUG-016](BUG-016-logisim-undefined-opcodes.md)         | Undefined opcodes corrupt `FR`                | Logisim                                      | Low      | Open   | Affected           | Not affected       | Not affected | Fixed in `890f3f4` |
 | [BUG-017](BUG-017-program-counter-open-down-input.md)   | Program counter count-down input is open      | program_counter                              | Low      | Open   | Not affected       | Affected           | Affected     | Not affected       |
+| [BUG-018](BUG-018-logisim-flags-input-pin.md)           | Flags input pin drives against the bus        | Logisim                                      | Medium   | Open   | Affected           | Not affected       | Not affected | Not affected       |
+| [BUG-019](BUG-019-logisim-interrupt-mask-reset.md)      | Reset does not enable interrupts              | Logisim                                      | Medium   | Open   | Affected           | Not affected       | Not affected | Not affected       |
 
 A bug is open while at least one component is affected.
 
