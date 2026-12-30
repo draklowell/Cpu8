@@ -13,7 +13,6 @@ set(ASM_SOURCES
         src/asm/SymbolTable.cpp
 
         src/binary_generator/ImageWriter.cpp
-        src/common/Util.cpp
         src/link/Linker.cpp
         src/link/RelocResolver.cpp
         src/link/SectionMerger.cpp
