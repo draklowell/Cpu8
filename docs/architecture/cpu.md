@@ -74,12 +74,11 @@ Two more defects affect this path on the boards. The enable state lasts one cloc
 
 ## Differences between Logisim and the boards
 
-| Item                           | Logisim                                  | Boards (tracked netlists)                                                |
-| ------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------ |
-| Register clocking              | Clock enable, except `ARG`               | Gated clock on every 74574                                               |
-| Counters                       | Synchronous load                         | 74193 with asynchronous load, shaped by `PULSE`                          |
-| Zero flag                      | 8-input NOR                              | Wrong gate cascade, BUG-001                                              |
-| `FR` bits 0 to 4               | Fixed 0, contention when loaded, BUG-015 | Stored when loaded from the bus, cleared by an ALU operation             |
-| Bank bit of the control store  | Address bit 15                           | Output enable of the two EEPROMs in each pair                            |
-| Interrupt constant `0x1C`      | Constant with bus buffer                 | No driver, BUG-014                                                       |
-| Driver and reader select bit 4 | Active high                              | Active low, see [datapath-control.md](datapath-control.md#control-store) |
+| Item                           | Logisim                    | Boards (tracked netlists)                                                |
+| ------------------------------ | -------------------------- | ------------------------------------------------------------------------ |
+| Register clocking              | Clock enable, except `ARG` | Gated clock on every 74574                                               |
+| Counters                       | Synchronous load           | 74193 with asynchronous load, shaped by `PULSE`                          |
+| Zero flag                      | 8-input NOR                | Wrong gate cascade, BUG-001                                              |
+| Bank bit of the control store  | Address bit 15             | Output enable of the two EEPROMs in each pair                            |
+| Interrupt constant `0x1C`      | Constant with bus buffer   | No driver, BUG-014                                                       |
+| Driver and reader select bit 4 | Active high                | Active low, see [datapath-control.md](datapath-control.md#control-store) |
