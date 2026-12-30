@@ -110,14 +110,21 @@ def Pop(to: Component):
     yield code(
         bus_reader=to,
         bus_writer=components.MEMORY,
-        stack_pointer_increment=1,
-        address_increment=1,
     )
 
 
 # 5 ticks
 def PopWord(to: tuple[Component, Component]):
-    yield from Pop(to[0])
+    yield code(
+        stack_pointer_increment=1,
+    )
+    yield from MoveWord(components.ADDRESS, components.STACK_POINTER)
+    yield code(
+        bus_reader=to[0],
+        bus_writer=components.MEMORY,
+        stack_pointer_increment=1,
+        address_increment=1,
+    )
     yield code(
         bus_reader=to[1],
         bus_writer=components.MEMORY,
