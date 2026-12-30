@@ -136,14 +136,11 @@ class CarryMode(IntEnum):
     ALWAYS_ZERO = 0
     ALWAYS_ONE = 1
     TRANSPARENT = 2  # sampe as carry flag
-    INVERTED = 3  # inverted carry flag
 
 
 def ApplyALU(ctx: Context, to: Component, carry_mode: CarryMode, selection: int, mode: int):
     if carry_mode == CarryMode.TRANSPARENT:
         carry = ctx.carry
-    elif carry_mode == CarryMode.INVERTED:
-        carry = 1 - ctx.carry
     else:
         carry = carry_mode.value
 
@@ -468,11 +465,11 @@ for operation, selection, mode, carry_mode, to_mode, is_binary in [
     ("xor", 0x6, 1, CarryMode.ALWAYS_ZERO, 1, True),
     ("nor", 0x1, 1, CarryMode.ALWAYS_ZERO, 1, True),
     ("adc", 0x9, 0, CarryMode.TRANSPARENT, 1, True),
-    ("sbb", 0x6, 0, CarryMode.INVERTED, 1, True),
+    ("sbb", 0x6, 0, CarryMode.TRANSPARENT, 1, True),
     ("inc", 0x0, 0, CarryMode.ALWAYS_ONE, 2, False),
     ("dec", 0xF, 0, CarryMode.ALWAYS_ZERO, 2, False),
     ("icc", 0x0, 0, CarryMode.TRANSPARENT, 2, False),
-    ("dcb", 0xF, 0, CarryMode.INVERTED, 2, False),
+    ("dcb", 0xF, 0, CarryMode.TRANSPARENT, 2, False),
     ("not", 0x0, 1, CarryMode.ALWAYS_ZERO, 2, False),
     ("cmp", 0x6, 0, CarryMode.ALWAYS_ONE, 0, True),
 ]:
