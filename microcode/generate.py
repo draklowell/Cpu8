@@ -132,9 +132,7 @@ class CarryMode(IntEnum):
     INVERTED = 3  # inverted carry flag
 
 
-def ApplyALU(
-    ctx: Context, to: Component, carry_mode: CarryMode, selection: int, mode: int
-):
+def ApplyALU(ctx: Context, to: Component, carry_mode: CarryMode, selection: int, mode: int):
     if carry_mode == CarryMode.TRANSPARENT:
         carry = ctx.carry
     elif carry_mode == CarryMode.INVERTED:
@@ -287,7 +285,7 @@ for register, name in REGISTERS_BYTE:
 for register, name in REGISTERS_WORD_SP:
 
     @compiler.instruction(f"ldi-{name}-[word]")
-    def ldi(ctx: Context):
+    def ldi_word(ctx: Context):
         yield from ReadWord(register)
         yield from NextOperation(ctx)
 
@@ -344,20 +342,20 @@ for from_, from_name in REGISTERS_BYTE:
             yield from NextOperation(ctx)
 
 
-@compiler.instruction(f"mov-sp-z")
-def mov(ctx: Context):
+@compiler.instruction("mov-sp-z")
+def mov_sp_z(ctx: Context):
     yield from MoveWord(components.STACK_POINTER, components.Z)
     yield from NextOperation(ctx)
 
 
-@compiler.instruction(f"mov-z-sp")
-def mov(ctx: Context):
+@compiler.instruction("mov-z-sp")
+def mov_z_sp(ctx: Context):
     yield from MoveWord(components.Z, components.STACK_POINTER)
     yield from NextOperation(ctx)
 
 
-@compiler.instruction(f"mov-z-pc")
-def mov(ctx: Context):
+@compiler.instruction("mov-z-pc")
+def mov_z_pc(ctx: Context):
     yield from MoveWord(components.Z, components.PROGRAM_COUNTER)
     yield from NextOperation(ctx)
 
@@ -374,7 +372,7 @@ for register, name in REGISTERS_BYTE:
 for register, name in REGISTERS_WORD_PC:
 
     @compiler.instruction(f"push-{name}")
-    def push(ctx: Context):
+    def push_word(ctx: Context):
         yield from PushWord(register)
         yield from NextOperation(ctx)
 
@@ -391,7 +389,7 @@ for register, name in REGISTERS_BYTE:
 for register, name in REGISTERS_WORD:
 
     @compiler.instruction(f"pop-{name}")
-    def pop(ctx: Context):
+    def pop_word(ctx: Context):
         yield from PopWord(register)
         yield from NextOperation(ctx)
 
@@ -571,5 +569,5 @@ for component in components.ALL_COMPONENTS:
 
         data["writers"][component.writer] = component.name
 
-with open(f"bin/components.json", "w") as file:
+with open("bin/components.json", "w") as file:
     json.dump(data, file, indent=4)
