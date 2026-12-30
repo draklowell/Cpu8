@@ -14,7 +14,7 @@ The fabricated boards match the gerbers in commit `61b65db` (2025-11-20). The PC
 | [BUG-006](BUG-006-instruction-register-clock-hazard.md) | Decoder glitches can clock the instruction register | core_1         | High     | Open   | Not affected       | Fixed in `f0b0a7a` | Affected     | Not affected       |
 | [BUG-007](BUG-007-instruction-latch-miswired.md)        | 74LS373 instruction latch is wired backwards        | core_1         | Critical | Open   | Not affected       | Affected           | Not affected | Not affected       |
 | [BUG-008](BUG-008-cmp-carry-input.md)                   | `cmp` computes A - B - 1                            | Microcode      | High     | Fixed  | Fixed in `db00d5d` | Not affected       | Not affected | Fixed in `db00d5d` |
-| [BUG-009](BUG-009-untaken-branch-operand.md)            | Untaken jumps and calls execute their operand       | Microcode      | High     | Open   | Affected           | Not affected       | Not affected | Affected           |
+| [BUG-009](BUG-009-untaken-branch-operand.md)            | Untaken jumps and calls execute their operand       | Microcode      | High     | Fixed  | Fixed in `4e8bee4` | Not affected       | Not affected | Fixed in `4e8bee4` |
 
 A bug is open while at least one component is affected.
 
