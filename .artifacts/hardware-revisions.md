@@ -82,7 +82,7 @@ In run 13 the step counter also skipped steps (2 to 4 and 6 to 8). `st [0x4000]`
 
 ## Registry entries by revision
 
-State of the [bug registry](../docs/bugs/README.md) on 2026-12-30. "Manufactured" means the boards without hand modifications.
+State of the [bug registry](../docs/bugs/README.md) on 2026-12-30, `e7ee923`. BUG-008 is fixed in the microcode and in Logisim, but not in ROMs programmed before `db00d5d`. "Manufactured" means the boards without hand modifications.
 
 | Defect group              | Manufactured boards                                       | Current schematics                      | Current layouts |
 | ------------------------- | --------------------------------------------------------- | --------------------------------------- | --------------- |

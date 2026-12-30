@@ -9,7 +9,7 @@ Methods and test programs are in [simulation-results.md](simulation-results.md),
 | Finding | Subject                                                   | Classification                                                      | Canonical location                                                       |
 | ------- | --------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | F1      | Tracked `core_1` and `core_2` netlists are stale          | Tooling                                                             | [Below](#f1-stale-netlists)                                              |
-| F2      | Fresh netlists do not load in the simulator               | Tooling, consequence of BUG-007                                     | [Below](#f2-fresh-netlists-do-not-load)                                  |
+| F2      | Fresh netlists do not load in the simulator               | Tooling, resolved in `73fcc35`. The remaining failures are BUG-007. | [Below](#f2-fresh-netlists-do-not-load)                                  |
 | F3      | Boards differ from their schematics                       | Documented, five root causes                                        | BUG-002, BUG-003, BUG-004, BUG-005, BUG-006                              |
 | F4      | ERC results                                               | `core_1` `U5` documented. The rest is not a defect or not triaged.  | BUG-007, [below](#f4-remaining-erc-results)                              |
 | F5      | `FR` layout in the emulator                               | Emulator fault                                                      | [software-models.md](software-models.md)                                 |
@@ -24,7 +24,7 @@ Methods and test programs are in [simulation-results.md](simulation-results.md),
 | F14     | `FlagRegister` contention in Logisim                      | New confirmed bug                                                   | BUG-015                                                                  |
 | F15     | Operands of not-taken jumps and calls                     | Documented                                                          | BUG-009                                                                  |
 | F16     | Byte `pop`                                                | New confirmed bug                                                   | BUG-010                                                                  |
-| F17     | `cmp`                                                     | Documented                                                          | BUG-008                                                                  |
+| F17     | `cmp`                                                     | Documented, fixed in `db00d5d`                                      | BUG-008                                                                  |
 | F18     | `sbb` and `dcb`                                           | New confirmed bug                                                   | BUG-011                                                                  |
 | F19     | Emulator semantics                                        | Emulator fault                                                      | [software-models.md](software-models.md)                                 |
 | F20     | 74181 carry in the simulator                              | Simulator fault                                                     | [software-models.md](software-models.md)                                 |
@@ -51,9 +51,9 @@ Impact: simulator tests, CI and `dragonfly inspect` describe an older design.
 
 ### F2. Fresh netlists do not load
 
-With fresh netlists in a scratch copy, 7 tests in `test_short_circuit.py` fail and 247 simulator tests pass. The loader raises `Unknown component type 74LS373`. An `ic74373.py` model exists, but [parser.py](../../simulator/simulator/engine/parser.py) does not map the 74LS373 or 74HC373 names. Running `make netlists` in the working tree will cause this.
+At `776c4e7`, fresh netlists did not load, because the simulator did not know the 74LS373. Resolved by `73fcc35`.
 
-Branch `feat/sim-74ls373` (`73fcc35`, not merged at `776c4e7`) adds the 74LS373 to the simulator. A fresh `core_1` netlist would then load and show BUG-007, so `make netlists` stays unsafe until BUG-007 is fixed.
+With fresh netlists at `e7ee923` in a scratch copy, 267 simulator tests pass and 3 tests in `test_short_circuit.py` fail. They report BUG-007: `U5` on `core_1` drives against GND. `make netlists` in the working tree will cause this until BUG-007 is fixed.
 
 ### F4. Remaining ERC results
 
@@ -84,7 +84,7 @@ Not registered as a bug because a handler can start with `intd` and save `FR` it
 ## Open questions
 
 1. Which reworks are fitted on the machine? See [hardware-revisions.md](../hardware-revisions.md#open-questions-for-the-maintainers). Is BUG-001 corrected there?
-1. BUG-008 to BUG-012: do the maintainers accept the expected behaviour in the reports as the specification?
+1. BUG-009 to BUG-012: do the maintainers accept the expected behaviour in the reports as the specification?
 1. Which microcode image is in the EEPROMs, and from which commit?
 1. What clock frequency and duty cycle does the machine use? This decides whether the early load of BUG-006 occurs.
 1. What is `NotWait` for (F13)?

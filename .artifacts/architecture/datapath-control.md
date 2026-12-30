@@ -68,7 +68,7 @@ Polarity below is that of the generated images. Logisim inverts most signals beh
 
 The two bits marked "code bit 4, low" are active high in the ROM contents of `main.circ`, because its decoders need that polarity. Commit `a1e18f0` (2026-01-10) inverted them in the generator for the board decoders. The difference is intentional (F7 in [findings.md](../review/findings.md)).
 
-To load a generated image into Logisim, invert bits 3 and 4 of image 2 (`rom2.bin` XOR `0x18` for every byte). Images 0, 1 and 3 need no change. For all 20,864 defined addresses this reproduces the present ROM contents exactly. Unused addresses differ, because the present contents predate the halt filler (BUG-016).
+To load a generated image into Logisim, invert bits 3 and 4 of image 2 (`rom2.bin` XOR `0x18` for every byte). Images 0, 1 and 3 need no change. For all 20,864 defined addresses this reproduces the present ROM contents exactly. Unused addresses differ, because the present contents predate the halt filler (BUG-016). Checked again at `db00d5d`. A converted set of images ran in Logisim for opcodes `0xC8` to `0xFF` without a difference.
 
 ## ALU
 

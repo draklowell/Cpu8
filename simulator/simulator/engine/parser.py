@@ -10,6 +10,7 @@ from simulator.engine.entities.ics.ic74181 import IC74181
 from simulator.engine.entities.ics.ic74193 import IC74193
 from simulator.engine.entities.ics.ic74245 import IC74245
 from simulator.engine.entities.ics.ic74273 import IC74273
+from simulator.engine.entities.ics.ic74373 import IC74373
 from simulator.engine.entities.ics.ic74573 import IC74573
 from simulator.engine.entities.ics.ic74574 import IC74574
 from simulator.engine.entities.interface import Interface
@@ -33,6 +34,7 @@ MAPPING = {
     "74LS193": IC74193,
     "74LS245": IC74245,
     "74LS273": IC74273,
+    "74LS373": IC74373,
     "74LS573": IC74573,
     "74LS574": IC74574,
     "74HC00": IC7400,

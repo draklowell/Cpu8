@@ -69,4 +69,4 @@ Place the target at an address whose two bytes are harmless opcodes. For example
 - The emulator source at `969ca3d` returns from the untaken branch without reading the operand.
 - Logisim circuit `CPU` shows the same behaviour for all 12 opcodes. The next fetch starts after 3 clocks at the first operand byte.
 - In `asm_toolchain/examples_asm/mul/mul.s` ordinary code follows such jumps, and no document asks for harmless operands. This supports the reading as a bug.
-- The proposed fix was tested in the microcode model with a scratch copy of the generator. `jz` and `cz` continue after the operand when not taken, and a taken `jz` still works. Together with the proposals of BUG-008, BUG-010, BUG-011 and BUG-012, `mul.s` returns 30 for 15 times 2. The fix was not run in Logisim or on a board.
+- The proposed fix was tested in the microcode model with a scratch copy of the generator. `jz` and `cz` continue after the operand when not taken, and a taken `jz` still works. The fix was not run in Logisim or on a board.

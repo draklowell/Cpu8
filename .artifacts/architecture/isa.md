@@ -82,21 +82,21 @@ When a conditional jump or call with an operand is not taken, `PC` is not moved 
 
 Register order R6: `ac, xh, yl, yh, zl, zh`. Binary instructions occupy seven opcodes, R6 followed by the immediate form (`addi`, `subi` and so on). Unary instructions occupy six. Binary: 6 cycles, immediate: 8, unary: 5. All write `S`, `NC` and `Z`.
 
-| Opcodes      | Mnemonic | Result                                | Remark                                                             |
-| ------------ | -------- | ------------------------------------- | ------------------------------------------------------------------ |
-| `85` to `8B` | `add`    | `AC = AC + r`                         |                                                                    |
-| `8C` to `92` | `sub`    | `AC = AC - r`                         |                                                                    |
-| `93` to `99` | `nand`   | `AC = not (AC and r)`                 |                                                                    |
-| `9A` to `A0` | `xor`    | `AC = AC xor r`                       |                                                                    |
-| `A1` to `A7` | `nor`    | `AC = not (AC or r)`                  |                                                                    |
-| `A8` to `AE` | `adc`    | `AC = AC + r + C`                     |                                                                    |
-| `AF` to `B5` | `sbb`    | `AC = AC - r - C`                     | **[D]** BUG-011. Conventional borrow would be `AC - r - 1 + C`.    |
-| `B6` to `BB` | `inc`    | `r = r + 1`                           |                                                                    |
-| `BC` to `C1` | `dec`    | `r = r - 1`                           |                                                                    |
-| `C2` to `C7` | `icc`    | `r = r + C`                           |                                                                    |
-| `C8` to `CD` | `dcb`    | `r = r - C`                           | **[D]** BUG-011. Conventional would be `r - 1 + C`.                |
-| `CE` to `D3` | `not`    | `r = not r`                           |                                                                    |
-| `D4` to `DA` | `cmp`    | Flags of `AC - r - 1`, nothing stored | **[D]** BUG-008. `Z` = 1 when `AC = r + 1`, `C` = 1 when `AC > r`. |
+| Opcodes      | Mnemonic | Result                            | Remark                                                                                  |
+| ------------ | -------- | --------------------------------- | --------------------------------------------------------------------------------------- |
+| `85` to `8B` | `add`    | `AC = AC + r`                     |                                                                                         |
+| `8C` to `92` | `sub`    | `AC = AC - r`                     |                                                                                         |
+| `93` to `99` | `nand`   | `AC = not (AC and r)`             |                                                                                         |
+| `9A` to `A0` | `xor`    | `AC = AC xor r`                   |                                                                                         |
+| `A1` to `A7` | `nor`    | `AC = not (AC or r)`              |                                                                                         |
+| `A8` to `AE` | `adc`    | `AC = AC + r + C`                 |                                                                                         |
+| `AF` to `B5` | `sbb`    | `AC = AC - r - C`                 | **[D]** BUG-011. Conventional borrow would be `AC - r - 1 + C`.                         |
+| `B6` to `BB` | `inc`    | `r = r + 1`                       |                                                                                         |
+| `BC` to `C1` | `dec`    | `r = r - 1`                       |                                                                                         |
+| `C2` to `C7` | `icc`    | `r = r + C`                       |                                                                                         |
+| `C8` to `CD` | `dcb`    | `r = r - C`                       | **[D]** BUG-011. Conventional would be `r - 1 + C`.                                     |
+| `CE` to `D3` | `not`    | `r = not r`                       |                                                                                         |
+| `D4` to `DA` | `cmp`    | Flags of `AC - r`, nothing stored | `Z` = 1 when `AC = r`, `C` = 1 when `AC >= r`. `AC - r - 1` before `db00d5d` (BUG-008). |
 
 | Opcode | Mnemonic | Cycles | Operation                                  |
 | ------ | -------- | ------ | ------------------------------------------ |
@@ -107,26 +107,26 @@ Register order R6: `ac, xh, yl, yh, zl, zh`. Binary instructions occupy seven op
 
 "Boards" means the tracked netlists run in the Python simulator. The current state of the physical machine is not known.
 
-| Topic                | Microcode and Logisim      | Boards                               | Emulator                                  | Finding          |
-| -------------------- | -------------------------- | ------------------------------------ | ----------------------------------------- | ---------------- |
-| `FR` layout          | `S` 5, `NC` 6, `Z` 7       | Same                                 | `Z` 0, `NC` 1, `S` 2                      | F5               |
-| `Z` value            | Result is zero             | Wrong for most results               | Result is zero                            | BUG-001          |
-| Not-taken jump, call | Operand is executed        | Same control store                   | Same                                      | BUG-009          |
-| Byte `pop`           | `SP += 2`                  | Same                                 | `SP += 1`                                 | BUG-010          |
-| `cmp`                | `AC - r - 1`               | Same control store                   | `AC - r`, wrong register for most opcodes | BUG-008, F19     |
-| `sbb`, `dcb`         | Subtract `C`               | Use their own carry output           | Conventional borrow                       | BUG-011, BUG-006 |
-| `adc`, `icc`         | Add `C`                    | Use their own carry output           | Add `C`                                   | BUG-006          |
-| `shl`, `shr`         | Shift, keep flags          | Shift a stale bus value              | Shift, set `S` and `Z`, clear `C`         | BUG-006, F19     |
-| Stack address        | Write, then decrement      | Same                                 | Decrement, then write                     | F19              |
-| `ret`, word `pop`    | Correct                    | Correct                              | Bytes exchanged, `SP += 4`                | F19              |
-| `ldx`                | Loads `mem[Z]`             | Same                                 | Loads the low byte of the address         | F19              |
-| Interrupts           | Implemented, vector defect | Enable state is lost after one clock | Not implemented                           | BUG-012, BUG-013 |
-| Initial `SP`         | 0                          | 0                                    | `0xFFFF`                                  | F19              |
-| ALU cycles           | 6, 8, 5                    | Same                                 | 5, 7, 5. `sbbi` returns 5.                | F6               |
+| Topic                | Microcode and Logisim      | Boards                                       | Emulator                                  | Finding          |
+| -------------------- | -------------------------- | -------------------------------------------- | ----------------------------------------- | ---------------- |
+| `FR` layout          | `S` 5, `NC` 6, `Z` 7       | Same                                         | `Z` 0, `NC` 1, `S` 2                      | F5               |
+| `Z` value            | Result is zero             | Wrong for most results                       | Result is zero                            | BUG-001          |
+| Not-taken jump, call | Operand is executed        | Same control store                           | Same                                      | BUG-009          |
+| Byte `pop`           | `SP += 2`                  | Same                                         | `SP += 1`                                 | BUG-010          |
+| `cmp`                | `AC - r`                   | `AC - r - 1` until the ROMs are reprogrammed | `AC - r`, wrong register for most opcodes | BUG-008, F19     |
+| `sbb`, `dcb`         | Subtract `C`               | Use their own carry output                   | Conventional borrow                       | BUG-011, BUG-006 |
+| `adc`, `icc`         | Add `C`                    | Use their own carry output                   | Add `C`                                   | BUG-006          |
+| `shl`, `shr`         | Shift, keep flags          | Shift a stale bus value                      | Shift, set `S` and `Z`, clear `C`         | BUG-006, F19     |
+| Stack address        | Write, then decrement      | Same                                         | Decrement, then write                     | F19              |
+| `ret`, word `pop`    | Correct                    | Correct                                      | Bytes exchanged, `SP += 4`                | F19              |
+| `ldx`                | Loads `mem[Z]`             | Same                                         | Loads the low byte of the address         | F19              |
+| Interrupts           | Implemented, vector defect | Enable state is lost after one clock         | Not implemented                           | BUG-012, BUG-013 |
+| Initial `SP`         | 0                          | 0                                            | `0xFFFF`                                  | F19              |
+| ALU cycles           | 6, 8, 5                    | Same                                         | 5, 7, 5. `sbbi` returns 5.                | F6               |
 
 ## Decisions needed for a normative specification
 
-1. `cmp`, `sbb`, `dcb`, byte `pop`, not-taken operands and the interrupt vector: correct the microcode, or document the present behaviour?
+1. `sbb`, `dcb`, byte `pop`, not-taken operands and the interrupt vector: correct the microcode, or document the present behaviour?
 1. Carry after logic instructions and flags after shifts.
 1. Reset values of registers and `SP`.
 1. Whether `inth` should disable interrupts and save `FR`.

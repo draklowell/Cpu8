@@ -26,10 +26,9 @@ Exit criterion: a fresh netlist export loads and passes the simulator tests, and
 
 ### Logisim reference CPU
 
-Proposed order for correcting the reference model. Each step needs a maintainer decision on the expected behaviour first.
+BUG-008 (`cmp`) is fixed in `db00d5d` and verified in Logisim. Proposed order for the remaining corrections. Each step needs a maintainer decision on the expected behaviour first.
 
 1. BUG-009: conditional jumps and calls. Every loop needs them.
-1. BUG-008: `cmp`. Equality tests need it.
 1. BUG-010: byte `pop`. Subroutines that save registers need it.
 1. BUG-011: `sbb` and `dcb`. 16-bit arithmetic needs them.
 1. BUG-012: interrupt vector. Decide F22 together with it.

@@ -456,7 +456,7 @@ for operation, selection, mode, carry_mode, to_mode, is_binary in [
     ("icc", 0x0, 0, CarryMode.TRANSPARENT, 2, False),
     ("dcb", 0xF, 0, CarryMode.INVERTED, 2, False),
     ("not", 0x0, 1, CarryMode.ALWAYS_ZERO, 2, False),
-    ("cmp", 0x6, 0, CarryMode.ALWAYS_ZERO, 0, True),
+    ("cmp", 0x6, 0, CarryMode.ALWAYS_ONE, 0, True),
 ]:
     for register, name in REGISTERS_BYTE_ARITHMETICS:
         if to_mode == 0:

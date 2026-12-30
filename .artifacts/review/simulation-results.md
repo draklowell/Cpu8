@@ -47,7 +47,7 @@ No network conflicts were reported in these runs. The check samples once per clo
 
 ## Reproduction programs
 
-Bytes start at address 0. The expected values are those of the microcode and Logisim, followed by the value that a conventional definition would give.
+Bytes start at address 0. "Observed" is the result of the microcode and Logisim at `776c4e7`, "Conventional" the value that a conventional definition would give. At `db00d5d` both BUG-008 programs give the conventional value.
 
 | Program                                 | Shows                             | Observed               | Conventional      |
 | --------------------------------------- | --------------------------------- | ---------------------- | ----------------- |
@@ -59,7 +59,7 @@ Bytes start at address 0. The expected values are those of the microcode and Log
 | `6B 00 12 DD`                           | BUG-009, `jz 0x0012` with `Z` = 0 | Executes `00` and `12` | Continues at `DD` |
 | Vector `12 34` at `0x1C10`, code `0x10` | BUG-012, interrupt entry          | `PC` = `0x1212`        | `0x1234`          |
 
-End to end, `asm_toolchain/examples_asm/mul` (15 times 2) was assembled, linked and run on the reference model. It halts after 1,252 clocks with `ZH:ZL` = `0x03F1` instead of `0x001E`. In the emulator `ret` jumps to `0x0900` instead of `0x0009` and the program does not halt.
+End to end, `asm_toolchain/examples_asm/mul` (15 times 2) was assembled, linked and run on the reference model. At `776c4e7` it halts after 1,252 clocks with `ZH:ZL` = `0x03F1` instead of `0x001E`. At `db00d5d` it halts after 339 clocks with `0x001E`. In the emulator `ret` jumps to `0x0900` instead of `0x0009` and the program does not halt.
 
 Logisim steps can be repeated with the bridge recipe in [logisim.md](../tooling/logisim.md). Emulator: `emulate emulator/instructions/table.csv program.bin 10 TRACE`.
 
@@ -78,7 +78,9 @@ Run on 2026-12-30 at commit `776c4e7` on scratch copies. The repository contains
 | 16-bit `X - Y` with `sub-yl`, `sbb-yh`       | As above                                                                              | 676 of 676 pairs correct. With the present microcode all 676 are wrong.                                             |
 | `Z` and `C` after `cmpi`                     | As above                                                                              | 988 of 988 pairs correct. With the present microcode 112 are wrong.                                                 |
 
-The microcode proposals were tested together, not one by one. They were not run in Logisim.
+"Present microcode" means `776c4e7`. The microcode proposals were tested together, not one by one. They were not run in Logisim.
+
+After the merge of `db00d5d` (BUG-008), all 222 opcodes were compared again between Logisim and the reference model with the new images, two states each, 19,494 clocks in total. There was no difference except the BUG-015 contention.
 
 ROM history: the contents of `main.circ` were compared with images generated from the microcode of the same commit. They are identical at `84c7ac7`, `2f3b4f7`, `5fc4984`, `7c2ff91` and `e0c78b1`. `0f654ff` and later still contain the images of `e0c78b1`.
 

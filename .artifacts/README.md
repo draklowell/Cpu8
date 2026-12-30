@@ -18,7 +18,7 @@ Persistent notes for coding agents and reviewers. Source files remain authoritat
 
 ## Status
 
-2026-12-30, commit `776c4e7`: the digital architecture review is finished and reconciled with the bug registry (BUG-001 to BUG-016). No design or production source was changed and no bug was fixed. Next steps: answers to the open questions in [findings.md](review/findings.md), then the Logisim reference CPU from [roadmap.md](review/roadmap.md), then the KiCad review.
+2026-12-30: the digital architecture review of commit `776c4e7` is finished and reconciled with the bug registry (BUG-001 to BUG-016) as of `e7ee923`. Since the review, `db00d5d` fixed BUG-008 and `73fcc35` added the 74LS373 to the simulator. Next steps: answers to the open questions in [findings.md](review/findings.md), then the Logisim reference CPU from [roadmap.md](review/roadmap.md), then the KiCad review.
 
 The architecture documents stay here until the maintainers approve the instruction set. After that, [isa.md](architecture/isa.md) is a candidate for `docs/`.
 
