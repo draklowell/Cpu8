@@ -552,7 +552,8 @@ int CPU::op_jmp_cond(bool condition) {
         PC = target;
         return 9;
     } else {
-        return 2;
+        PC += 2;
+        return 5;
     }
 }
 
@@ -601,7 +602,8 @@ int CPU::op_call_cond(bool condition) {
         PC = addr;
         return 13;
     } else {
-        return 2;
+        PC += 2;
+        return 5;
     }
 }
 

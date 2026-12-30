@@ -73,4 +73,4 @@ None.
 
 ## Verification
 
-Connections were compared in the gerbers and layout at `61b65db` and the schematics at `61b65db` and `969ca3d`. The fault was not measured on a real board.
+Connections were compared in the gerbers and layout at `61b65db` and the schematics at `61b65db` and `969ca3d`. The fault was not measured on a real board in isolation. In captures of 2026-01-19, `inc-ac` returned 0x74 for 0x64 and 0x70 for 0x60. The ALU path failed in those runs, but this bug alone does not explain a wrong low nibble. See [hardware-revisions.md](../hardware-revisions.md#evidence-of-rework-in-the-captures).

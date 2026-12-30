@@ -11,6 +11,18 @@
 7. Never stage, commit, push, or create branches unless explicitly requested.
 8. Prefer existing project tooling over ad hoc scripts. When an operation is likely to be repeated, consider whether it belongs in the Makefile or Dragonfly CLI.
 
+## Project Knowledge Base
+
+`docs/` holds the shared project documentation. `.artifacts/` is a local, ignored directory for the working notes of AI coding agents. It can be missing in a fresh checkout.
+
+1. Read the relevant documents in `docs/` before starting non-trivial tasks: `docs/architecture/` for the CPU and its instruction set, `docs/hardware-revisions.md` for the manufactured boards, `docs/bugs/` for known defects.
+2. Check in `docs/software-models.md` whether the emulator or simulator can be used as evidence.
+3. If `.artifacts/README.md` exists, read it and reuse recorded investigations instead of repeating them.
+4. Keep plans, investigation logs and intermediate results in `.artifacts/`. Copy results that are verified and useful to other contributors to `docs/`. CPU defects always belong in `docs/bugs/`.
+5. Never commit `.artifacts/`.
+6. Check information that may be outdated against the current source. Source files and verified evidence take precedence over documentation.
+7. Distinguish verified facts, assumptions and open questions. Do not store credentials or machine-specific information.
+
 ## Python Style
 
 1. Target Python 3.14. Write clean, idiomatic, readable Python.
@@ -204,7 +216,7 @@ Report failures rather than weakening checks to make them pass. Distinguish pre-
 
 1. Known CPU bugs are recorded in `docs/bugs/`, one file per bug. `docs/bugs/README.md` summarizes them and shows which components are affected.
 2. Check the existing reports before debugging CPU behavior, changing the Logisim model, schematics, PCB layouts or microcode, and before preparing boards for fabrication.
-3. When a CPU bug is found, fixed or reworked, add or update its report and the summary table in the same change. Follow `.claude/skills/cpu-bugs/SKILL.md`.
+3. When a CPU bug is found, fixed or reworked, add or update its report and the summary table in the same change. Follow `.claude/skills/cpu-bugs/SKILL.md`, and read it before investigating, modifying or resolving a CPU defect.
 4. Do not assume that a schematic fix applies to the real boards. The fabricated boards match the gerbers in commit `61b65db`.
 
 ## Writing
@@ -215,6 +227,7 @@ Report failures rather than weakening checks to make them pass. Distinguish pre-
 4. Prefer clear descriptions of assumptions, decisions, and results over generic commentary.
 5. Avoid promotional language, unnecessary summaries, and statements that do not provide useful information.
 6. Write repository documentation in English and preserve existing terminology.
+7. Do not reference local files in documentation. This includes `.artifacts/`, ignored or untracked files, scratch directories and absolute paths on a personal machine. Reference only files tracked in the repository or public URLs. If a local file contains necessary information, copy that information into the document. Generated files may be named together with the command that creates them.
 
 ## Git Conventions
 

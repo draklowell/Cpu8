@@ -84,6 +84,8 @@ None in microcode, because `ALUZO` does not distinguish zero from 48 non-zero re
 ## Verification
 
 - Gate connections were read from the schematic and layout at `61b65db` and the schematic at `969ca3d`. All 256 results were evaluated.
+- The formula above, together with BUG-006 and the known subtraction fault of the simulator, predicts the flags of all 86 ALU opcodes in the simulator exactly.
+- The Logisim zero flag matched a model of the microcode for all 222 opcodes.
 - The simulator at `969ca3d` confirms the effect. After 5 XOR 5 the ALU output is 0x00 and Z is 0. After 5 XOR 0 the output is 0x05, Z is 1 and `jz` is taken.
 - The original report stated that `ALUZO` is always 0. That is incorrect. Its test used `cmpi`, which also has BUG-008.
 - The fault was not measured on a real board.
