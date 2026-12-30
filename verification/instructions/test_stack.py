@@ -235,43 +235,71 @@ def write_subroutine(register: str) -> Program:
 
 @pytest.fixture(scope="module")
 def pushes(computer: Computer) -> Execution:
-    """Run the pushes of every register."""
+    """Run the pushes of every register.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_pushes())
 
 
 @pytest.fixture(scope="module")
 def byte_pops(computer: Computer) -> Execution:
-    """Run the pops of the byte registers."""
+    """Run the pops of the byte registers.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_byte_pops())
 
 
 @pytest.fixture(scope="module")
 def word_pops(computer: Computer) -> Execution:
-    """Run the pops of the word registers."""
+    """Run the pops of the word registers.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_word_pops())
 
 
 @pytest.fixture(scope="module")
 def pointer_walk(computer: Computer) -> Execution:
-    """Run the pushes over all address lines."""
+    """Run the pushes over all address lines.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_pointer_walk())
 
 
 @pytest.fixture(scope="module")
 def borders(computer: Computer) -> Execution:
-    """Run the pushes and word pops at page borders."""
+    """Run the pushes and word pops at page borders.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_borders())
 
 
 @pytest.fixture(scope="module")
 def byte_pops_at_borders(computer: Computer) -> Execution:
-    """Run the byte pops at page borders."""
+    """Run the byte pops at page borders.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_byte_pops_at_borders())
 
 
 @pytest.fixture(scope="module")
 def round_trip(computer: Computer) -> Execution:
-    """Run the nested pushes and pops."""
+    """Run the nested pushes and pops.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_round_trip())
 
 
@@ -304,7 +332,11 @@ def test_push_writes_a_word_low_byte_first(pushes: Execution, register: str) -> 
 
 
 def test_push_pc_stores_the_address_of_the_next_instruction(pushes: Execution) -> None:
-    """Compare the pushed word with the position of push-pc in the program."""
+    """Compare the pushed word with the position of push-pc in the program.
+
+    Args:
+        pushes: Execution of the push sequence.
+    """
     program = write_pushes()
     address = program.memory.index(program.opcodes["push-pc"], MAIN + 20) + 1
     index = len(BYTE_REGISTERS) + 2 * len(WORD_REGISTERS)
@@ -315,13 +347,21 @@ def test_push_pc_stores_the_address_of_the_next_instruction(pushes: Execution) -
 
 
 def test_push_changes_no_register(pushes: Execution) -> None:
-    """Compare all registers and flags after the pushes."""
+    """Compare all registers and flags after the pushes.
+
+    Args:
+        pushes: Execution of the push sequence.
+    """
     observed, _ = pushes.read_dump(DUMPS)
     assert observed == VALUES
 
 
 def test_pushes_decrement_the_stack_pointer_once_per_byte(pushes: Execution) -> None:
-    """Compare SP after 7 bytes and 4 words."""
+    """Compare SP after 7 bytes and 4 words.
+
+    Args:
+        pushes: Execution of the push sequence.
+    """
     observed, _ = read_stack_pointers(pushes, 0)
     assert observed == STACK - 15
 
@@ -369,7 +409,11 @@ def test_pop_reads_a_big_endian_word(word_pops: Execution, register: str) -> Non
 
 
 def test_word_pops_increment_the_stack_pointer_twice(word_pops: Execution) -> None:
-    """Compare SP after each of three word pops."""
+    """Compare SP after each of three word pops.
+
+    Args:
+        word_pops: Execution of the word pops.
+    """
     observed = [read_stack_pointers(word_pops, i)[0] for i in range(len(POPPED_WORDS))]
     assert observed == [STACK + 2, STACK + 4, STACK + 6]
 
@@ -390,13 +434,21 @@ def test_pop_loads_the_flag_register(computer: Computer, value: int) -> None:
 
 @pytest.mark.bug("BUG-010")
 def test_pop_of_flags_increments_the_stack_pointer_once(computer: Computer) -> None:
-    """Compare SP after a pop of FR with a value that Logisim loads correctly."""
+    """Compare SP after a pop of FR with a value that Logisim loads correctly.
+
+    Args:
+        computer: Design under test.
+    """
     observed, _ = read_stack_pointers(execute(computer, write_flag_pop(0x00)), 0)
     assert observed == STACK + 1
 
 
 def test_push_reaches_every_address_line(pointer_walk: Execution) -> None:
-    """Push through walking ones and walking zeros in SP."""
+    """Push through walking ones and walking zeros in SP.
+
+    Args:
+        pointer_walk: Execution of the pointer walk.
+    """
     assert pointer_walk.run.writes == [(pointer, 0xA6) for pointer in WALKING_POINTERS]
 
 
@@ -420,7 +472,11 @@ def test_stack_pointer_crosses_page_borders(borders: Execution, case: str) -> No
 
 
 def test_byte_pop_reads_across_page_borders(byte_pops_at_borders: Execution) -> None:
-    """Compare bytes popped from 0x0010, 0x0100, 0x1000, 0x8000 and 0x0000."""
+    """Compare bytes popped from 0x0010, 0x0100, 0x1000, 0x8000 and 0x0000.
+
+    Args:
+        byte_pops_at_borders: Execution of byte pops at page borders.
+    """
     observed = list(byte_pops_at_borders.run.memory[RESULTS : RESULTS + len(BORDERS)])
     entry = write_byte_pops_at_borders().memory[0]
     assert observed == [0x6B, 0x74, 0x7D, 0x86, entry]
@@ -428,13 +484,21 @@ def test_byte_pop_reads_across_page_borders(byte_pops_at_borders: Execution) -> 
 
 @pytest.mark.bug("BUG-010")
 def test_byte_pop_stops_at_page_borders(byte_pops_at_borders: Execution) -> None:
-    """Compare SP after byte pops from the first address of a page."""
+    """Compare SP after byte pops from the first address of a page.
+
+    Args:
+        byte_pops_at_borders: Execution of byte pops at page borders.
+    """
     observed = [read_stack_pointers(byte_pops_at_borders, i)[0] for i in range(len(BORDERS))]
     assert observed == list(BORDERS)
 
 
 def test_nested_word_pushes_and_pops_exchange_registers(round_trip: Execution) -> None:
-    """Move Y to X, Z to Y and X to Z through the stack, and return SP to its start."""
+    """Move Y to X, Z to Y and X to Z through the stack, and return SP to its start.
+
+    Args:
+        round_trip: Execution of the round trip.
+    """
     observed, _ = round_trip.read_dump(DUMPS)
     words = {
         name: observed[high] << 8 | observed[low] for name, (high, low) in WORD_REGISTERS.items()

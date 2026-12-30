@@ -389,43 +389,71 @@ def find_changed(group: list[str]) -> list[str]:
 
 @pytest.fixture(scope="module")
 def immediates(computer: Computer) -> Execution:
-    """Run the immediate loads."""
+    """Run the immediate loads.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_immediates())
 
 
 @pytest.fixture(scope="module")
 def byte_moves(computer: Computer) -> Execution:
-    """Run the byte moves."""
+    """Run the byte moves.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_byte_moves())
 
 
 @pytest.fixture(scope="module")
 def word_moves(computer: Computer) -> Execution:
-    """Run the word moves."""
+    """Run the word moves.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_word_moves())
 
 
 @pytest.fixture(scope="module")
 def address_walk(computer: Computer) -> Execution:
-    """Run the copies over all address lines."""
+    """Run the copies over all address lines.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_address_walk())
 
 
 @pytest.fixture(scope="module")
 def memory_access(computer: Computer) -> Execution:
-    """Run the loads and stores of every register."""
+    """Run the loads and stores of every register.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_memory_access())
 
 
 @pytest.fixture(scope="module")
 def straddles(computer: Computer) -> dict[int, Execution]:
-    """Run the instructions at page borders, keyed by the distance from opcode to border."""
+    """Run the instructions at page borders, keyed by the distance from opcode to border.
+
+    Args:
+        computer: Design under test.
+    """
     return {distance: execute(computer, write_straddles(distance)) for distance in (1, 2, 3)}
 
 
 @pytest.fixture(scope="module")
 def preservation(computer: Computer) -> Execution:
-    """Run the register dumps after each kind of data movement."""
+    """Run the register dumps after each kind of data movement.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_preservation())
 
 
@@ -484,7 +512,11 @@ def test_mov_changes_only_its_destination(byte_moves: Execution, destination: st
 
 
 def test_mov_between_sp_and_z_keeps_every_bit(word_moves: Execution) -> None:
-    """Move words to SP and back, with Z complemented in between."""
+    """Move words to SP and back, with Z complemented in between.
+
+    Args:
+        word_moves: Execution of the word moves.
+    """
     observed = read_words(word_moves.run.memory, SLOTS, len(WORD_PATTERNS))
     assert observed == list(WORD_PATTERNS)
 
@@ -504,14 +536,22 @@ def test_mov_z_pc_reads_the_address_of_the_next_instruction(
 
 
 def test_ld_reaches_every_address_line(address_walk: Execution) -> None:
-    """Load a distinct byte through walking ones and walking zeros on the address bus."""
+    """Load a distinct byte through walking ones and walking zeros on the address bus.
+
+    Args:
+        address_walk: Observed address walk.
+    """
     memory = write_address_walk().memory
     observed = [value for _, value in address_walk.run.writes]
     assert observed == [memory[address] for address in WALKING_ADDRESSES]
 
 
 def test_st_reaches_every_address_line(address_walk: Execution) -> None:
-    """Store through walking ones and walking zeros on the address bus."""
+    """Store through walking ones and walking zeros on the address bus.
+
+    Args:
+        address_walk: Observed address walk.
+    """
     observed = [address for address, _ in address_walk.run.writes]
     assert observed == [SLOTS, *WALKING_ADDRESSES[:-1]]
 
@@ -545,14 +585,22 @@ def test_ldx_and_stx_transfer_every_register(memory_access: Execution, register:
 
 
 def test_ldx_uses_every_bit_of_z(memory_access: Execution) -> None:
-    """Load distinct bytes through pointers that walk a one over both halves of Z."""
+    """Load distinct bytes through pointers that walk a one over both halves of Z.
+
+    Args:
+        memory_access: Execution of the memory accesses.
+    """
     start = SLOTS + 0x20
     observed = list(memory_access.run.memory[start : start + len(POINTERS)])
     assert observed == [0x91 + 6 * i for i in range(len(POINTERS))]
 
 
 def test_stx_uses_every_bit_of_z(memory_access: Execution) -> None:
-    """Store distinct bytes through pointers that walk a one over both halves of Z."""
+    """Store distinct bytes through pointers that walk a one over both halves of Z.
+
+    Args:
+        memory_access: Execution of the memory accesses.
+    """
     observed = [memory_access.run.memory[address] for address in POINTERS]
     assert observed == [0x6E - 6 * i for i in range(len(POINTERS))]
 

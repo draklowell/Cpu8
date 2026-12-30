@@ -26,9 +26,14 @@ def write_smoke_program() -> Program:
     return program
 
 
-@pytest.mark.bug("BUG-002", "BUG-004", "BUG-005", "BUG-007")
+@pytest.mark.bug("BUG-001", "BUG-002", "BUG-004", "BUG-005", "BUG-007")
+@pytest.mark.bug("BUG-006", targets=("pcb",))
 def test_unmodified_design_runs_a_program(unmodified_computer: Computer) -> None:
-    """Run the design without any rework."""
+    """Run the design without any rework.
+
+    Args:
+        unmodified_computer: CPU without reworks.
+    """
     execution = execute(unmodified_computer, write_smoke_program())
     observed, expected = execution.read_dump(RESULTS)
     assert execution.run.is_halted
@@ -36,7 +41,11 @@ def test_unmodified_design_runs_a_program(unmodified_computer: Computer) -> None
 
 
 def test_design_with_documented_reworks_runs_a_program(computer: Computer) -> None:
-    """Run the design after the blocking wiring bugs were reworked, ignoring the flags."""
+    """Run the design after the blocking wiring bugs were reworked, ignoring the flags.
+
+    Args:
+        computer: Design under test.
+    """
     execution = execute(computer, write_smoke_program())
     observed, expected = execution.read_dump(RESULTS)
     del observed["fr"], expected["fr"]

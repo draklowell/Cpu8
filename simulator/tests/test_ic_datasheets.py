@@ -134,6 +134,13 @@ def test_two_input_gates(
     gates: tuple[tuple[int, int, int], ...],
     function: Callable[[bool, bool], bool],
 ) -> None:
+    """Check all input combinations of the four gates.
+
+    Args:
+        model: Chip model.
+        gates: Two input pins and the output pin of each gate.
+        function: Logic function of one gate.
+    """
     socket = Socket(model, 14)
     for levels in product(LEVELS, repeat=8):
         inputs = [pin for gate in gates for pin in gate[:2]]
@@ -143,6 +150,7 @@ def test_two_input_gates(
 
 
 def test_7404_inverts_each_input() -> None:
+    """Check all input combinations of the six inverters."""
     socket = Socket(IC7404, 14)
     for value in range(64):
         socket.apply(split_bits(value, 1, 3, 5, 9, 11, 13))
@@ -156,6 +164,17 @@ def test_7404_inverts_each_input() -> None:
 def test_74109_function_table(
     clear: int, j: int, not_k: int, clock: int, preset: int, q: int, not_q: int
 ) -> None:
+    """Check set, clear, hold, toggle and load of both flip-flops.
+
+    Args:
+        clear: Clear pin, active low.
+        j: J pin.
+        not_k: Inverted K pin.
+        clock: Clock pin.
+        preset: Preset pin, active low.
+        q: Output pin.
+        not_q: Inverted output pin.
+    """
     socket = Socket(IC74109, 16)
     idle = {pin: True for pin in (1, 5, 11, 15)} | {pin: False for pin in (2, 3, 4, 12, 13, 14)}
     socket.apply(idle)
@@ -171,6 +190,7 @@ def test_74109_function_table(
 
 
 def test_74109_ignores_a_clock_that_rose_during_clear() -> None:
+    """Release the clear input while the clock is high."""
     socket = Socket(IC74109, 16)
     socket.apply({1: False, 5: True, 2: True, 3: True, 4: False, 11: True, 15: True})
     socket.apply({4: True})
@@ -179,6 +199,7 @@ def test_74109_ignores_a_clock_that_rose_during_clear() -> None:
 
 
 def test_74138_function_table() -> None:
+    """Check all select and enable combinations."""
     socket = Socket(IC74138, 16)
     for value in range(64):
         socket.apply(split_bits(value, 1, 2, 3, 4, 5, 6))
@@ -187,6 +208,7 @@ def test_74138_function_table() -> None:
 
 
 def test_74154_function_table() -> None:
+    """Check all select and enable combinations."""
     socket = Socket(IC74154, 24)
     for value in range(64):
         socket.apply(split_bits(value, 23, 22, 21, 20, 18, 19))
@@ -195,6 +217,7 @@ def test_74154_function_table() -> None:
 
 
 def test_74161_counts_loads_and_clears() -> None:
+    """Check counting, carry, synchronous load and asynchronous clear."""
     socket = Socket(IC74161, 16)
     outputs = (14, 13, 12, 11)
     socket.apply({1: False, 2: False, 7: True, 9: True, 10: True} | split_bits(0, 3, 4, 5, 6))
@@ -220,6 +243,11 @@ def test_74161_counts_loads_and_clears() -> None:
 
 @pytest.mark.parametrize("select", range(16))
 def test_74181_function_table(select: int) -> None:
+    """Compare results and carry with the datasheet functions for all operands.
+
+    Args:
+        select: Function select code.
+    """
     socket = Socket(IC74181, 24)
     for a, b, has_carry in product(range(16), range(16), LEVELS):
         inputs = split_bits(a, 2, 23, 21, 19) | split_bits(b, 1, 22, 20, 18)
@@ -248,6 +276,11 @@ def start_counter(value: int) -> Socket:
 
 @pytest.mark.parametrize("value", range(16))
 def test_74193_counts_on_the_rising_edge(value: int) -> None:
+    """Check both directions, including carry and borrow.
+
+    Args:
+        value: Loaded start value.
+    """
     for pin, step, border, output in ((5, 1, 15, 12), (4, -1, 0, 13)):
         socket = start_counter(value)
         assert (socket.read(3, 2, 6, 7), socket.read(12, 13)) == (value, 3)
@@ -259,6 +292,12 @@ def test_74193_counts_on_the_rising_edge(value: int) -> None:
 
 @pytest.mark.parametrize(("pulsed", "other"), [(5, 4), (4, 5)])
 def test_74193_needs_the_other_count_input_high(pulsed: int, other: int) -> None:
+    """Expect no count while the other count input is low.
+
+    Args:
+        pulsed: Count pin that receives a pulse.
+        other: Count pin that is held low.
+    """
     socket = start_counter(6)
     socket.apply({other: False})
     socket.pulse(pulsed, idle=True)
@@ -266,6 +305,7 @@ def test_74193_needs_the_other_count_input_high(pulsed: int, other: int) -> None
 
 
 def test_74193_clear_overrides_load_and_neither_counts_when_released() -> None:
+    """Clear during a load, then release both inputs."""
     socket = start_counter(9)
     socket.apply({11: False, 14: True, 5: False})
     assert socket.read(3, 2, 6, 7) == 0
@@ -275,6 +315,7 @@ def test_74193_clear_overrides_load_and_neither_counts_when_released() -> None:
 
 
 def test_74245_direction_and_isolation() -> None:
+    """Check both directions and the disabled state."""
     a, b = (2, 3, 4, 5, 6, 7, 8, 9), (18, 17, 16, 15, 14, 13, 12, 11)
     for value in (0x00, 0x01, 0x55, 0x80, 0xAA, 0xFF):
         for is_a_to_b, source, target in ((True, a, b), (False, b, a)):
@@ -286,6 +327,7 @@ def test_74245_direction_and_isolation() -> None:
 
 
 def test_74273_loads_on_the_rising_edge_and_clears() -> None:
+    """Check load, hold and asynchronous clear."""
     socket = Socket(IC74273, 20)
     data, outputs = (3, 4, 7, 8, 13, 14, 17, 18), (2, 5, 6, 9, 12, 15, 16, 19)
     socket.apply({1: True, 11: False} | split_bits(0xA5, *data))
@@ -302,6 +344,12 @@ def test_74273_loads_on_the_rising_edge_and_clears() -> None:
 def test_74573_is_transparent_and_74574_is_edge_triggered(
     model: type[Component], is_latch: bool
 ) -> None:
+    """Change the data while the clock is high and compare the outputs.
+
+    Args:
+        model: Chip model.
+        is_latch: Whether the chip is transparent while the clock is high.
+    """
     socket = Socket(model, 20)
     data, outputs = range(2, 10), range(19, 11, -1)
     socket.apply({1: False, 11: False} | split_bits(0x96, *data))
@@ -321,6 +369,7 @@ def test_74573_is_transparent_and_74574_is_edge_triggered(
 
 
 def test_28c256_address_lines_delay_and_output_enable() -> None:
+    """Check every address line, the access delay and the disabled state."""
     socket = Socket(IC28C256, 28)
     address = (10, 9, 8, 7, 6, 5, 4, 3, 25, 24, 21, 23, 2, 26, 1)
     outputs = (11, 12, 13, 15, 16, 17, 18, 19)

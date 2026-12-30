@@ -183,7 +183,11 @@ def bench(request: pytest.FixtureRequest, boards: dict[str, RawNetlist]) -> Coun
 
 @pytest.mark.parametrize("bench", COUNTERS, indirect=True)
 def test_both_bytes_load_and_read_back(bench: CounterBench) -> None:
-    """Load a different bit pattern into each byte."""
+    """Load a different bit pattern into each byte.
+
+    Args:
+        bench: Simulated board or circuit.
+    """
     expected = [value << 8 | value ^ 0x3C for value in PATTERNS]
     observed = []
     for value in expected:
@@ -222,7 +226,11 @@ def test_load_happens_only_during_the_pulse(bench: CounterBench, byte: str, load
 
 @pytest.mark.parametrize("bench", COUNTERS, indirect=True)
 def test_counter_holds_without_an_enable(bench: CounterBench) -> None:
-    """Clock and pulse the board with a changing bus and inactive controls."""
+    """Clock and pulse the board with a changing bus and inactive controls.
+
+    Args:
+        bench: Simulated board or circuit.
+    """
     bench.load(0x5AC3)
     for value in PATTERNS:
         bench.drive_data(value)
@@ -233,7 +241,11 @@ def test_counter_holds_without_an_enable(bench: CounterBench) -> None:
 
 @pytest.mark.parametrize("bench", COUNTERS, indirect=True)
 def test_load_does_not_count(bench: CounterBench) -> None:
-    """Load one byte across borders where a stray carry or borrow would change the other."""
+    """Load one byte across borders where a stray carry or borrow would change the other.
+
+    Args:
+        bench: Simulated board or circuit.
+    """
     observed = []
     for start, end in BYTE_BORDERS:
         bench.load(start)
@@ -292,7 +304,11 @@ def test_count_changes_once_at_the_rising_edge(
 
 @pytest.mark.parametrize("bench", COUNTERS, indirect=True)
 def test_counts_and_loads_alternate(bench: CounterBench) -> None:
-    """Replace a byte between increments, as a jump after an instruction fetch does."""
+    """Replace a byte between increments, as a jump after an instruction fetch does.
+
+    Args:
+        bench: Simulated board or circuit.
+    """
     observed = []
     for enable, value in ((bench.pins.load_high, 0x7F), (bench.pins.load_low, 0xFF)):
         bench.load_byte(enable, value)
@@ -328,7 +344,11 @@ def test_reset_overrides_loads_and_counts(bench: CounterBench, control: str) -> 
 
 @pytest.mark.parametrize("bench", COUNTERS, indirect=True)
 def test_bus_is_released_when_no_output_is_enabled(bench: CounterBench) -> None:
-    """Expect an undriven bus for idle controls."""
+    """Expect an undriven bus for idle controls.
+
+    Args:
+        bench: Simulated board or circuit.
+    """
     bench.load(0xFF00)
     assert [bench.circuit.read(pad) for pad in DATA] == [None] * 8
 

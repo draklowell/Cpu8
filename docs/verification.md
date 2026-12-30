@@ -46,6 +46,10 @@ When a design is fixed, its tests pass without changes to the suite. Keep the ma
 - Undriven inputs read as low by default. An unconnected 74193 count input reads as high, see [BUG-017](bugs/BUG-017-program-counter-open-down-input.md).
 - The `pcb` target describes the layout files. Reworks made by hand on the real boards are not visible to it.
 - Carry after a logic operation is unspecified and not checked.
+- The memory model stores one byte per clock, after the bus has settled. Address changes while `NotMemWrite` is low are not reported. On the boards the address can change for a gate delay at the start of a write. An asynchronous RAM needs a write strobe that excludes this time.
+- The Logisim circuit `Main`, which connects the CPU to its peripherals, is not tested.
+- The bug table counts only failed assertions. Other exceptions are listed as test bench errors and say nothing about the design.
+- Two of the 38 ground contacts of core_3, A41 and B41, are open. The connectivity test accepts this.
 
 ## Continuous integration
 

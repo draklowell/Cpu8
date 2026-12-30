@@ -167,7 +167,12 @@ def interrupt(
     ],
 )
 def interruption(computer: Computer, request: pytest.FixtureRequest) -> Interruption:
-    """Run one scenario in which interrupts are enabled."""
+    """Run one scenario in which interrupts are enabled.
+
+    Args:
+        computer: Design under test.
+        request: Pytest request with the parameter.
+    """
     return interrupt(computer, request.param, SCENARIOS[request.param][1])
 
 
@@ -194,7 +199,11 @@ def test_reset_during_every_step_restarts_the_program(
 
 
 def test_reset_leaves_the_halt_state(computer: Computer) -> None:
-    """Read the opcode at address 0 first after a halt and a reset."""
+    """Read the opcode at address 0 first after a halt and a reset.
+
+    Args:
+        computer: Design under test.
+    """
     program, _ = write_call_program()
     run = computer.run(bytes(program.memory), 80)
     assert run.is_halted
@@ -224,7 +233,11 @@ def test_halt_is_permanent(computer: Computer, is_interrupting: bool) -> None:
 
 
 def test_disabled_interrupt_is_ignored(computer: Computer) -> None:
-    """Compare every clock with a run without a request."""
+    """Compare every clock with a run without a request.
+
+    Args:
+        computer: Design under test.
+    """
     observed = interrupt(computer, "disabled", 24)
     expected = interrupt(computer, "disabled", None)
     assert observed.run.buses == expected.run.buses
@@ -233,7 +246,11 @@ def test_disabled_interrupt_is_ignored(computer: Computer) -> None:
 
 
 def test_interrupt_pushes_the_next_instruction(interruption: Interruption) -> None:
-    """Push the address after the last executed instruction in big-endian order."""
+    """Push the address after the last executed instruction in big-endian order.
+
+    Args:
+        interruption: Program that was interrupted once.
+    """
     assert interruption.acknowledge is not None
     before = interruption.run.buses[: interruption.acknowledge]
     reads = {bus.address for bus in before if bus.is_reading}
@@ -243,7 +260,11 @@ def test_interrupt_pushes_the_next_instruction(interruption: Interruption) -> No
 
 
 def test_interrupt_reads_the_vector_table(interruption: Interruption) -> None:
-    """Acknowledge once and then read the entry that the interrupt code selects."""
+    """Acknowledge once and then read the entry that the interrupt code selects.
+
+    Args:
+        interruption: Program that was interrupted once.
+    """
     assert interruption.acknowledge is not None
     after = interruption.run.buses[interruption.acknowledge + 1 :]
     assert not any(bus.is_acknowledging for bus in after)
@@ -251,7 +272,11 @@ def test_interrupt_reads_the_vector_table(interruption: Interruption) -> None:
 
 
 def test_interrupted_program_continues(interruption: Interruption) -> None:
-    """Execute the handler once and complete the interrupted program afterwards."""
+    """Execute the handler once and complete the interrupted program afterwards.
+
+    Args:
+        interruption: Program that was interrupted once.
+    """
     run = interruption.run
     assert run.is_halted
     assert run.writes.count((HANDLER_MARK, 0xA9)) == 1
@@ -260,7 +285,11 @@ def test_interrupted_program_continues(interruption: Interruption) -> None:
 
 @pytest.mark.bug("BUG-012", "BUG-014")
 def test_interrupt_vector_is_a_big_endian_word(computer: Computer) -> None:
-    """Start a handler whose address has two different bytes."""
+    """Start a handler whose address has two different bytes.
+
+    Args:
+        computer: Design under test.
+    """
     run = interrupt(computer, "pending", SCENARIOS["pending"][1], 0x3E, HANDLER).run
     assert VECTORS + 0x3E in run.reads
     assert VECTORS + 0x3F in run.reads
@@ -270,7 +299,11 @@ def test_interrupt_vector_is_a_big_endian_word(computer: Computer) -> None:
 
 @pytest.mark.bug("BUG-013", "BUG-014")
 def test_request_in_any_step_waits_for_the_next_instruction(computer: Computer) -> None:
-    """Raise requests in ten consecutive clocks and expect the same program result."""
+    """Raise requests in ten consecutive clocks and expect the same program result.
+
+    Args:
+        computer: Design under test.
+    """
     for clock in range(24, 34):
         code = 0x11 * (clock - 24)
         interruption = interrupt(computer, "enabled", clock, code)
@@ -283,3 +316,30 @@ def test_request_in_any_step_waits_for_the_next_instruction(computer: Computer) 
         assert run.writes.count((HANDLER_MARK, 0xA9)) == 1, clock
         assert run.memory[OUTPUTS : OUTPUTS + len(VALUES)] == bytes(VALUES), clock
         assert run.is_halted, clock
+
+
+def test_wait_repeats_a_write_without_side_effects(computer: Computer) -> None:
+    """Hold the wait input during a write and expect the same bus traffic, only stretched.
+
+    The write step of st changes neither PC nor SP, so its repetition is harmless.
+
+    Args:
+        computer: Design under test.
+    """
+    program = Program()
+    program.emit("ldi-ac-[byte]", 0x96)
+    program.emit("st-[word]-ac", OUTPUTS)
+    program.emit("st-[word]-ac", OUTPUTS + 1)
+    program.emit("hlt")
+    expected = computer.run(bytes(program.memory), 80).buses
+    write = next(clock for clock, bus in enumerate(expected) if bus.is_writing)
+    memory = program.memory
+    computer.restart(memory, 0)
+    reset(computer)
+    observed = [advance(computer, memory, Signals()) for _ in range(write + 1)]
+    computer.apply(False, Signals(is_waiting=True))
+    observed += [advance(computer, memory, Signals(is_waiting=True)) for _ in range(5)]
+    computer.apply(False, Signals())
+    observed += [advance(computer, memory, Signals()) for _ in expected[write + 1 :]]
+    assert observed == [*expected[:write], *[expected[write]] * 6, *expected[write + 1 :]]
+    assert observed[-1].is_halted

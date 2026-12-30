@@ -274,7 +274,14 @@ def check_random_program(computer: Computer, seed: int, mnemonics: list[str]) ->
 def leveled_computer(
     request: pytest.FixtureRequest, computer: Computer, target: str, netlists: Path
 ) -> Computer:
-    """Select the level that undriven inputs read, which exists only on KiCad targets."""
+    """Select the level that undriven inputs read, which exists only on KiCad targets.
+
+    Args:
+        request: Pytest request with the parameter.
+        computer: Design under test.
+        target: Design under test.
+        netlists: Directory with schematic exports.
+    """
     if request.param == "low":
         return computer
     return KicadComputer(target, netlists, floating_level=True)
@@ -295,7 +302,11 @@ def test_multiplication(leveled_computer: Computer, left: int, right: int) -> No
 
 
 def test_memory_copy(leveled_computer: Computer) -> None:
-    """Copy bytes across a page border."""
+    """Copy bytes across a page border.
+
+    Args:
+        leveled_computer: CPU whose undriven nodes read as the given level.
+    """
     data = bytes([0x5A, 0x00, 0xFF, 0x81, 0x7E])
     run = execute(leveled_computer, write_memory_copy(0x80FD, data)).run
     assert run.is_halted
@@ -305,7 +316,11 @@ def test_memory_copy(leveled_computer: Computer) -> None:
 
 @pytest.mark.bug("BUG-006", targets=KICAD)
 def test_fibonacci(leveled_computer: Computer) -> None:
-    """Compare the pushed sums, whose low bytes carry into the high bytes from 377 on."""
+    """Compare the pushed sums, whose low bytes carry into the high bytes from 377 on.
+
+    Args:
+        leveled_computer: CPU whose undriven nodes read as the given level.
+    """
     numbers = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597]
     run = execute(leveled_computer, write_fibonacci(len(numbers))).run
     observed = run.memory[STACK - 2 * len(numbers) + 1 : STACK + 1]

@@ -427,7 +427,11 @@ def test_drive_code_activates_only_its_line(core_1: Circuit, code: int) -> None:
 
 
 def test_instruction_register_loads_every_bit_at_the_rising_edge(core_1: Circuit) -> None:
-    """Load all bytes and check that the register changes at the rising edge only."""
+    """Load all bytes and check that the register changes at the rising edge only.
+
+    Args:
+        core_1: Simulated core_1 board.
+    """
     previous = 0
     failures = []
     for value in [*range(1, 256), 0]:
@@ -443,7 +447,11 @@ def test_instruction_register_loads_every_bit_at_the_rising_edge(core_1: Circuit
 
 
 def test_reset_clears_the_instruction_register(core_1: Circuit) -> None:
-    """Check that reset works without a clock edge."""
+    """Check that reset works without a clock edge.
+
+    Args:
+        core_1: Simulated core_1 board.
+    """
     apply_levels(core_1, encode_load(LOAD_INSTRUCTION_CODE) | split_bits(BUS, 0xFF))
     apply_levels(core_1, {NOT_CLOCK: False})
     assert read_number(core_1, OPCODE) == 0xFF
@@ -453,7 +461,11 @@ def test_reset_clears_the_instruction_register(core_1: Circuit) -> None:
 
 @pytest.mark.bug("BUG-007")
 def test_instruction_register_holds_without_its_strobe(core_1: Circuit) -> None:
-    """Clock the register with every other load code and changed bus data."""
+    """Clock the register with every other load code and changed bus data.
+
+    Args:
+        core_1: Simulated core_1 board.
+    """
     apply_levels(core_1, split_bits(BUS, 0xFF))
     loaded = []
     for code in set(range(32)) - {LOAD_INSTRUCTION_CODE}:
@@ -466,7 +478,11 @@ def test_instruction_register_holds_without_its_strobe(core_1: Circuit) -> None:
 
 @pytest.mark.bug("BUG-006")
 def test_instruction_register_ignores_a_strobe_during_the_high_phase(core_1: Circuit) -> None:
-    """Let the strobe of the next step arrive while the clock is high and the bus is stale."""
+    """Let the strobe of the next step arrive while the clock is high and the bus is stale.
+
+    Args:
+        core_1: Simulated core_1 board.
+    """
     apply_levels(core_1, {NOT_CLOCK: False})
     apply_levels(core_1, split_bits(BUS, 0xFF))
     apply_levels(core_1, encode_load(LOAD_INSTRUCTION_CODE))
@@ -559,7 +575,11 @@ def test_pulse_follows_only_the_rising_edge(
 
 
 def test_step_counter_counts_all_steps(core_2: Circuit) -> None:
-    """Count through all 16 steps and around to zero."""
+    """Count through all 16 steps and around to zero.
+
+    Args:
+        core_2: Simulated core_2 board.
+    """
     steps = [read_number(core_2, STEP)]
     for _ in range(17):
         run_clock(core_2)
@@ -568,7 +588,11 @@ def test_step_counter_counts_all_steps(core_2: Circuit) -> None:
 
 
 def test_step_counter_clears_at_the_next_rising_edge(core_2: Circuit) -> None:
-    """Check that the clear is synchronous and works from every step."""
+    """Check that the clear is synchronous and works from every step.
+
+    Args:
+        core_2: Simulated core_2 board.
+    """
     observed = []
     for step in range(16):
         for _ in range(step):
@@ -582,7 +606,11 @@ def test_step_counter_clears_at_the_next_rising_edge(core_2: Circuit) -> None:
 
 
 def test_reset_clears_the_step_counter_without_a_clock(core_2: Circuit) -> None:
-    """Check the asynchronous clear at a step with all bits set."""
+    """Check the asynchronous clear at a step with all bits set.
+
+    Args:
+        core_2: Simulated core_2 board.
+    """
     for _ in range(15):
         run_clock(core_2)
     assert read_number(core_2, STEP) == 15
@@ -610,7 +638,11 @@ def test_step_counter_stops_and_continues(core_2: Circuit, line: str) -> None:
 
 
 def test_flag_register_loads_from_the_bus_and_reads_back(core_2: Circuit) -> None:
-    """Move every byte through the register and check the ROM address lines."""
+    """Move every byte through the register and check the ROM address lines.
+
+    Args:
+        core_2: Simulated core_2 board.
+    """
     failures = []
     for value in range(256):
         load_flags(core_2, value)
@@ -637,7 +669,11 @@ def test_flag_register_loads_from_the_alu(core_2: Circuit, flags: int) -> None:
 
 
 def test_flag_register_holds_without_a_strobe(core_2: Circuit) -> None:
-    """Clock the board with inverted data on both sources."""
+    """Clock the board with inverted data on both sources.
+
+    Args:
+        core_2: Simulated core_2 board.
+    """
     load_flags(core_2, 0xA5)
     apply_levels(core_2, split_bits(BUS, 0x5A) | split_bits(ALU_FLAGS, 0b010))
     for _ in range(3):
@@ -647,7 +683,11 @@ def test_flag_register_holds_without_a_strobe(core_2: Circuit) -> None:
 
 
 def test_flag_register_releases_the_bus(core_2: Circuit) -> None:
-    """Check that no bus line is driven while the register is not selected."""
+    """Check that no bus line is driven while the register is not selected.
+
+    Args:
+        core_2: Simulated core_2 board.
+    """
     load_flags(core_2, 0xA5)
     assert [core_2.read(pad) for pad in BUS] == [None] * 8
 
@@ -715,7 +755,11 @@ def test_rom_contents_reach_the_backplane(readout: RomReadout, image: int, bank:
 
 
 def test_only_one_rom_bank_drives_the_control_lines(readout: RomReadout) -> None:
-    """Check that no control line has two drivers in either bank."""
+    """Check that no control line has two drivers in either bank.
+
+    Args:
+        readout: Observed register values.
+    """
     assert {address: pins for address, pins in readout.conflicts.items() if pins} == {}
 
 

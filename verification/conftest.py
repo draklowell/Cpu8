@@ -1,5 +1,5 @@
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from pathlib import Path
 
 import pytest
@@ -92,6 +92,30 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
                 ]
 
 
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(
+    call: pytest.CallInfo[None],
+) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """Separate failed checks of the design from faults of the test bench.
+
+    Only a failed assertion says something about the design. All other exceptions lose their bug
+    identifiers, so a missing tool or a crashed simulator never looks like a known CPU bug.
+
+    Args:
+        call: Result of one test phase.
+
+    Yields:
+        Nothing. Pytest sends the report of the phase.
+
+    Returns:
+        The report.
+    """
+    report = yield
+    if call.excinfo is not None and not call.excinfo.errisinstance(AssertionError):
+        report.user_properties = [("fault", call.excinfo.typename)]
+    return report
+
+
 @pytest.fixture(scope="session")
 def target(request: pytest.FixtureRequest) -> str:
     """Name the design under test.
@@ -179,17 +203,20 @@ def pytest_terminal_summary(
     passes = [r for r in terminalreporter.stats.get("passed", []) if r.when == "call"]
     outcomes: dict[str, list[bool]] = defaultdict(list)
     unexplained = []
+    faults = []
     for report in passes + failures:
         bugs = [value for name, value in report.user_properties if name == "bug"]
         for bug in bugs:
             outcomes[bug].append(report.passed)
-        if report.failed and not bugs:
+        if any(name == "fault" for name, _ in report.user_properties):
+            faults.append(report)
+        elif report.failed and not bugs:
             unexplained.append(report)
 
     lines = [
         f"## {TARGETS[config.getoption('--target')]}",
         "",
-        f"{len(passes)} passed, {len(failures)} failed.",
+        f"{len(passes)} passed, {len(failures) - len(faults)} failed, {len(faults)} bench errors.",
         "",
         "| Known bug | Failing tests | Passing tests |",
         "| --- | ---: | ---: |",
@@ -200,10 +227,12 @@ def pytest_terminal_summary(
         ),
         "",
     ]
-    if unexplained:
-        lines += ["Failures without a known bug:", ""]
-        lines += [f"- `{report.nodeid}`" for report in unexplained]
-        lines.append("")
+    for title, reports in (
+        ("Failures without a known bug:", unexplained),
+        ("Test bench errors, which say nothing about the design:", faults),
+    ):
+        if reports:
+            lines += [title, "", *(f"- `{report.nodeid}`" for report in reports), ""]
     text = "\n".join(lines)
     terminalreporter.write_line("")
     terminalreporter.write_line(text)

@@ -160,7 +160,13 @@ def flags(request: pytest.FixtureRequest) -> int:
 
 @pytest.fixture(scope="module")
 def survey(computer: Computer, target: str, flags: int) -> Survey:
-    """Run all control transfers with one flag combination."""
+    """Run all control transfers with one flag combination.
+
+    Args:
+        computer: Design under test.
+        target: Design under test.
+        flags: Flag register value.
+    """
     return run_survey(computer, target, flags)
 
 
@@ -192,7 +198,11 @@ def test_calls_push_the_return_address(survey: Survey, flags: int) -> None:
 
 
 def test_transfers_reach_the_end_without_contention(survey: Survey) -> None:
-    """Reach the instruction after the last transfer and halt there."""
+    """Reach the instruction after the last transfer and halt there.
+
+    Args:
+        survey: Observed results of the survey.
+    """
     assert survey.next_site in survey.run.reads
     assert survey.run.is_halted
     assert not survey.run.contentions
@@ -223,7 +233,11 @@ def test_untaken_transfer_skips_its_operand(computer: Computer, target: str, mne
 
 @pytest.fixture(scope="module")
 def nested_calls(computer: Computer) -> Execution:
-    """Run three nested subroutines twice, each with a word of its own on the stack."""
+    """Run three nested subroutines twice, each with a word of its own on the stack.
+
+    Args:
+        computer: Design under test.
+    """
     program = Program()
     program.emit("jmp-[word]", MAIN)
     program.address = MAIN
@@ -244,7 +258,11 @@ def nested_calls(computer: Computer) -> Execution:
 
 
 def test_nested_calls_return_in_reverse_order(nested_calls: Execution) -> None:
-    """Compare every pushed address with the model and the depth with two bytes per word."""
+    """Compare every pushed address with the model and the depth with two bytes per word.
+
+    Args:
+        nested_calls: Execution of the nested calls.
+    """
     writes = nested_calls.run.writes[:-DUMP_SIZE]
     assert (
         writes
@@ -254,7 +272,11 @@ def test_nested_calls_return_in_reverse_order(nested_calls: Execution) -> None:
 
 
 def test_nested_calls_keep_the_registers(nested_calls: Execution) -> None:
-    """Change only X, which the subroutines load."""
+    """Change only X, which the subroutines load.
+
+    Args:
+        nested_calls: Execution of the nested calls.
+    """
     observed, _ = nested_calls.read_dump(DUMPS)
     high, low = (SUBROUTINES[0] + 1).to_bytes(2)
     assert observed == VALUES | {"xh": high, "ac": low}

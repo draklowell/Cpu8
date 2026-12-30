@@ -152,7 +152,11 @@ def words() -> list[int]:
 
 @pytest.fixture(scope="module")
 def defined(words: list[int]) -> list[int]:
-    """Provide the control store addresses of all defined instructions."""
+    """Provide the control store addresses of all defined instructions.
+
+    Args:
+        words: Generated control words.
+    """
     return find_defined_addresses(words)
 
 

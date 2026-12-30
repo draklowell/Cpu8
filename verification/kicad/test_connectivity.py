@@ -9,7 +9,10 @@ from verification.netlists import BOARDS, ROOT, SCHEMATICS, iterate_terminals, r
 
 BACKPLANE = SCHEMATICS / "backplane" / "backplane.kicad_pcb"
 SLOTS = [f"MOD{number}" for number in range(1, 9)]
+SUPPLIES = ("VCC", "GND")
 HEADER_INPUTS = {f"PAD2.{pin}" for pin in (2, *range(4, 12), 15, 16, 18)}
+HEADER_GROUNDS = {"1", "3", "19", "20", "21", "38"}
+OPEN_GROUNDS = {"C3": {"A41", "B41"}}
 UNUSED_FLIP_FLOP = {f"C1:U3.{pin}" for pin in (11, 12, 13, 14)}
 GERBERS = {
     "alu": BOARDS["ALU"][1],
@@ -339,6 +342,42 @@ def test_every_ic_is_powered(pins: list[Pin], board: str) -> None:
     supplies = [pin for pin in pins if pin.board == board and pin.supply is not None]
     assert supplies
     assert [p.name for p in supplies if p.wire is None or p.wire.supply is not p.supply] == []
+
+
+@pytest.mark.parametrize("board", BOARDS)
+def test_board_takes_its_supply_from_the_backplane(
+    boards: dict[str, RawNetlist], slots: dict[str, dict[str, str]], board: str
+) -> None:
+    """Compare all supply contacts of the edge connector with the backplane slot.
+
+    Args:
+        boards: Unmodified boards.
+        slots: Nets of the backplane slots.
+        board: Module prefix.
+    """
+    supplies = {pin: nets["MOD1"] for pin, nets in slots.items() if nets["MOD1"] in SUPPLIES}
+    contacts = {
+        pin: net
+        for reference, pin, net in iterate_terminals(boards[board])
+        if boards[board].components[reference][0] == "BusConnector"
+        and (net in SUPPLIES or pin in supplies)
+    }
+    open_grounds = OPEN_GROUNDS.get(board, set())
+    assert contacts == {pin: net for pin, net in supplies.items() if pin not in open_grounds}
+
+
+def test_external_header_is_grounded(boards: dict[str, RawNetlist]) -> None:
+    """Check the ground pins of the header, and that no other pin carries a supply.
+
+    Args:
+        boards: Unmodified boards.
+    """
+    supplies = {
+        (pin, net)
+        for reference, pin, net in iterate_terminals(boards["I"])
+        if reference == "PAD2" and net in SUPPLIES
+    }
+    assert supplies == {(pin, "GND") for pin in HEADER_GROUNDS}
 
 
 @pytest.mark.parametrize("board", mark_boards(C1="BUG-007"))

@@ -6,6 +6,7 @@ on:
     paths: &paths
       - .github/workflows/verification.yml
       - Makefile
+      - docs/bugs/**
       - gerbers/**
       - logisim/**
       - microcode/**

@@ -566,31 +566,51 @@ OPERATION_GROUPS = dict.fromkeys((case.operation, classify_carry(case)) for case
 
 @pytest.fixture(scope="module")
 def execution(computer: Computer) -> Execution:
-    """Run all single instructions."""
+    """Run all single instructions.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_cases(ALL_CASES))
 
 
 @pytest.fixture(scope="module")
 def outcomes(execution: Execution) -> dict[Case, Outcome]:
-    """Read the results of all single instructions."""
+    """Read the results of all single instructions.
+
+    Args:
+        execution: Executed program.
+    """
     return read_outcomes(execution, ALL_CASES)
 
 
 @pytest.fixture(scope="module")
 def preservation(computer: Computer) -> Execution:
-    """Run the register dumps after each operation."""
+    """Run the register dumps after each operation.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_preservation(TOTALS))
 
 
 @pytest.fixture(scope="module")
 def comparisons(computer: Computer) -> Execution:
-    """Run the comparisons with their conditional jumps."""
+    """Run the comparisons with their conditional jumps.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_comparisons())
 
 
 @pytest.fixture(scope="module")
 def chains(computer: Computer) -> Execution:
-    """Run the multi-byte calculations."""
+    """Run the multi-byte calculations.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_chains())
 
 
@@ -675,14 +695,22 @@ def test_zero_flag(outcomes: dict[Case, Outcome], operation: str, is_zero: bool)
 
 @pytest.mark.bug("BUG-008")
 def test_cmp_of_equal_operands_sets_carry_and_clears_sign(outcomes: dict[Case, Outcome]) -> None:
-    """Guard against a comparison that subtracts one too much."""
+    """Guard against a comparison that subtracts one too much.
+
+    Args:
+        outcomes: Observed outcomes.
+    """
     cases = [case for case in CASES["cmp"] if case.left == case.right]
     observed = {str(case): outcomes[case].flags & (NOT_CARRY | SIGN) for case in cases}
     assert observed == {str(case): 0 for case in cases}
 
 
 def test_alu_instruction_clears_the_unused_flag_bits(computer: Computer) -> None:
-    """Load ones into bits 0 to 4 of the flag register before an addition."""
+    """Load ones into bits 0 to 4 of the flag register before an addition.
+
+    Args:
+        computer: Design under test.
+    """
     program = start_program()
     load_registers(program, fr=0x1F, ac=0x12)
     program.emit("addi-[byte]", 0x34)
@@ -735,7 +763,11 @@ def test_conditional_jump_after_cmp(comparisons: Execution, condition: str) -> N
 
 @pytest.mark.bug("BUG-001")
 def test_countdown_loop_ends_at_zero(computer: Computer) -> None:
-    """Count the iterations of a loop with dec and jnz."""
+    """Count the iterations of a loop with dec and jnz.
+
+    Args:
+        computer: Design under test.
+    """
     execution = execute(computer, write_countdown())
     assert read_pushes(execution, 1) == [LOOP_COUNT]
 

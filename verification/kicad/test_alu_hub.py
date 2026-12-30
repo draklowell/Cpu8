@@ -181,7 +181,11 @@ def outcomes(alu: Circuit) -> Outcomes:
 
 
 def test_argument_registers_load_and_read_back(alu: Circuit) -> None:
-    """Keep two different bytes in the registers and read both over the bus."""
+    """Keep two different bytes in the registers and read both over the bus.
+
+    Args:
+        alu: Simulated alu_hub board.
+    """
     expected = [(value, value ^ 0x3C) for value in PATTERNS]
     observed = []
     for a, b in expected:
@@ -236,7 +240,11 @@ def test_strobe_during_high_clock_does_not_load(alu: Circuit, operand: str) -> N
 
 
 def test_bus_is_released_when_no_output_is_enabled(alu: Circuit) -> None:
-    """Expect an undriven bus for idle controls."""
+    """Expect an undriven bus for idle controls.
+
+    Args:
+        alu: Simulated alu_hub board.
+    """
     load_operand(alu, "A", 0xFF)
     load_operand(alu, "B", 0x00)
     assert [alu.read(pad) for pad in DATA] == [None] * 8
@@ -341,7 +349,11 @@ def test_sign_equals_the_top_result_bit(outcomes: Outcomes, name: str) -> None:
 
 
 def test_carry_crosses_the_slices(alu: Circuit) -> None:
-    """Add across the nibble border with operands that no nibble swap changes."""
+    """Add across the nibble border with operands that no nibble swap changes.
+
+    Args:
+        alu: Simulated alu_hub board.
+    """
     observed = {}
     for value in (0x77, 0x88, 0xFF):
         load_operand(alu, "A", value)
@@ -359,6 +371,9 @@ def test_zero_flag_for_every_result(alu: Circuit) -> None:
 
     The low nibble of B repeats the high nibble of A, so crossed operand nibbles do not change
     the result.
+
+    Args:
+        alu: Simulated alu_hub board.
     """
     results = []
     zeros = []

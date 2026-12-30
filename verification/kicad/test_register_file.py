@@ -156,7 +156,11 @@ def test_load_changes_only_the_enabled_register(registers: Circuit, name: str) -
 
 
 def test_registers_hold_without_an_enable(registers: Circuit) -> None:
-    """Clock the board with a changing bus and no enable."""
+    """Clock the board with a changing bus and no enable.
+
+    Args:
+        registers: Register names.
+    """
     for value in PATTERNS:
         drive_data(registers, value)
         drive_levels(registers, (NOT_CLOCK, False), (NOT_CLOCK, True))

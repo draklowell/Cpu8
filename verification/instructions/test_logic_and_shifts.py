@@ -170,37 +170,61 @@ ALL_CASES = [case for cases in CASES.values() for case in cases]
 
 @pytest.fixture(scope="module")
 def execution(computer: Computer) -> Execution:
-    """Run all single logic instructions."""
+    """Run all single logic instructions.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_cases(ALL_CASES))
 
 
 @pytest.fixture(scope="module")
 def outcomes(execution: Execution) -> dict[Case, Outcome]:
-    """Read the results of all single logic instructions."""
+    """Read the results of all single logic instructions.
+
+    Args:
+        execution: Executed program.
+    """
     return read_outcomes(execution, ALL_CASES)
 
 
 @pytest.fixture(scope="module")
 def preservation(computer: Computer) -> Execution:
-    """Run the register dumps after each logic operation."""
+    """Run the register dumps after each logic operation.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_preservation(LOGIC))
 
 
 @pytest.fixture(scope="module")
 def shifts(computer: Computer) -> Execution:
-    """Run all single shifts."""
+    """Run all single shifts.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_shifts())
 
 
 @pytest.fixture(scope="module")
 def shift_sequences(computer: Computer) -> Execution:
-    """Run the repeated shifts."""
+    """Run the repeated shifts.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_shift_sequences())
 
 
 @pytest.fixture(scope="module")
 def jumps(computer: Computer) -> Execution:
-    """Run the logic instructions with their conditional jumps."""
+    """Run the logic instructions with their conditional jumps.
+
+    Args:
+        computer: Design under test.
+    """
     return execute(computer, write_jumps())
 
 
@@ -344,7 +368,11 @@ def test_shift_sequence(shift_sequences: Execution, name: str) -> None:
 
 
 def test_shift_keeps_other_registers(shift_sequences: Execution) -> None:
-    """Compare all registers except the accumulator after both shifts."""
+    """Compare all registers except the accumulator after both shifts.
+
+    Args:
+        shift_sequences: Execution of the shift sequences.
+    """
     count = len(ARITHMETIC_REGISTERS)
     pushes = read_pushes(shift_sequences, len(SHIFT_SEQUENCES) + count)[-count:]
     observed = dict(zip(ARITHMETIC_REGISTERS, pushes))

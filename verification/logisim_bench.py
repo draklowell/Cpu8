@@ -1,4 +1,6 @@
 import subprocess
+import tempfile
+import threading
 from pathlib import Path
 from types import TracebackType
 from typing import Self
@@ -9,6 +11,7 @@ from verification.netlists import ROOT
 
 BENCH = Path(__file__).parent / "Bench.java"
 MODEL = ROOT / "logisim" / "main.circ"
+REPLY_TIMEOUT = 120
 
 
 class LogisimCircuit:
@@ -25,19 +28,18 @@ class LogisimCircuit:
 
     def __init__(self, name: str, model: Path = MODEL) -> None:
         jar = config("LOGISIM_JAR", default=str(ROOT / "build" / "logisim-evolution.jar"))
+        self.errors = tempfile.TemporaryFile("w+")
         self.process = subprocess.Popen(
             ["java", "-Djava.awt.headless=true", "-cp", jar, str(BENCH), str(model), name],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=self.errors,
             text=True,
         )
-        assert self.process.stdin and self.process.stdout and self.process.stderr
+        assert self.process.stdin and self.process.stdout
         self.requests = self.process.stdin
         self.replies = self.process.stdout
-        pins = [pin.split(":") for pin in self.replies.readline().split()]
-        if not pins:
-            raise RuntimeError(self.process.stderr.read())
+        pins = [pin.split(":") for pin in self._read_line()]
         self.inputs = {label: int(width) for kind, label, width in pins if kind == "in"}
         self.outputs = {label: int(width) for kind, label, width in pins if kind == "out"}
 
@@ -56,6 +58,7 @@ class LogisimCircuit:
         """Stop the Logisim process."""
         self.process.kill()
         self.process.communicate()
+        self.errors.close()
 
     def reset(self) -> None:
         """Discard all state, as if the circuit had been opened again."""
@@ -92,11 +95,20 @@ class LogisimCircuit:
             replies += [self._read_reply() for _ in batch]
         return replies
 
+    def _read_line(self) -> list[str]:
+        watchdog = threading.Timer(REPLY_TIMEOUT, self.process.kill)
+        watchdog.start()
+        try:
+            words = self.replies.readline().split()
+        finally:
+            watchdog.cancel()
+        if not words:
+            self.errors.seek(0)
+            raise RuntimeError(f"Logisim stopped or did not answer: {self.errors.read()}")
+        return words
+
     def _read_reply(self) -> dict[str, str]:
-        reply = self.replies.readline().split()
-        if not reply:
-            assert self.process.stderr
-            raise RuntimeError(self.process.stderr.read())
+        reply = self._read_line()
         if reply == ["oscillating"]:
             raise RuntimeError("The circuit does not settle")
         return dict(output.split("=") for output in reply)

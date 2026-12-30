@@ -221,7 +221,11 @@ def test_transceiver_releases_the_bus_after_a_transfer(interface: Circuit, trans
 
 
 def test_address_loads_both_bytes(interface: Circuit) -> None:
-    """Load a different bit pattern into each byte and sample the address pins."""
+    """Load a different bit pattern into each byte and sample the address pins.
+
+    Args:
+        interface: Simulated interface board.
+    """
     expected = [value << 8 | value ^ 0x3C for value in PATTERNS]
     observed = []
     for value in expected:
@@ -255,7 +259,11 @@ def test_address_loads_only_during_the_pulse(interface: Circuit, enable: str, lo
 
 
 def test_address_holds_without_an_enable(interface: Circuit) -> None:
-    """Clock and pulse the board with a changing bus and inactive controls."""
+    """Clock and pulse the board with a changing bus and inactive controls.
+
+    Args:
+        interface: Simulated interface board.
+    """
     load_address(interface, 0x5AC3)
     for value in PATTERNS:
         drive_word(interface, BUS, value)
@@ -264,7 +272,11 @@ def test_address_holds_without_an_enable(interface: Circuit) -> None:
 
 
 def test_address_load_does_not_count(interface: Circuit) -> None:
-    """Load one byte across borders where a stray carry or borrow would change the other."""
+    """Load one byte across borders where a stray carry or borrow would change the other.
+
+    Args:
+        interface: Simulated interface board.
+    """
     observed = []
     for start, end in BYTE_BORDERS:
         load_address(interface, start)
