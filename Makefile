@@ -55,7 +55,8 @@ verify-logisim: $(LOGISIM_JAR)
 verify-schematic verify-pcb: kicad-export
 verify-logisim verify-schematic verify-pcb: microcode
 	LOGISIM_JAR="$(LOGISIM_JAR)" $(UV_RUN) python -m pytest verification \
-		--target $(@:verify-%=%) --numprocesses $(VERIFY_WORKERS) $(VERIFY_OPTIONS)
+		--target $(@:verify-%=%) --numprocesses $(VERIFY_WORKERS) \
+		--dist loadscope $(VERIFY_OPTIONS)
 
 lint:
 	$(UV_RUN) ruff check .

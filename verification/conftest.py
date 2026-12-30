@@ -168,6 +168,7 @@ def pytest_terminal_summary(
         *(
             f"| {bug} | {results.count(False)} | {results.count(True)} |"
             for bug, results in sorted(outcomes.items())
+            if False in results
         ),
         "",
     ]
