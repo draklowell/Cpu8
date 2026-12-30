@@ -5,6 +5,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from export import MODULES, export
 
@@ -17,7 +18,8 @@ logger = logging.getLogger(__name__)
 def check_rules(schematic: Path, name: str, output: Path) -> None:
     """Write the KiCad rule check reports of one board.
 
-    Violations do not fail the command. The tests evaluate the reports.
+    Violations do not fail the command. The tests evaluate the reports. Each check has its own KiCad
+    settings, because parallel processes overwrite each other's library tables.
 
     Args:
         schematic: Schematic file next to the layout with the same stem.
@@ -29,11 +31,13 @@ def check_rules(schematic: Path, name: str, output: Path) -> None:
         (["pcb", "drc", "--schematic-parity"], schematic.with_suffix(".kicad_pcb")),
     ):
         report = output / f"{name}-{command[1]}.json"
-        subprocess.run(
-            ["kicad-cli", *command, "--format", "json", "--output", str(report), str(source)],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+        with TemporaryDirectory() as settings:
+            subprocess.run(
+                ["kicad-cli", *command, "--format", "json", "--output", str(report), str(source)],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                env=os.environ | {"KICAD_CONFIG_HOME": settings},
+            )
 
 
 def main() -> None:
