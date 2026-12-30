@@ -1,0 +1,26 @@
+# Known CPU bugs
+
+Each bug has its own report. Check this table before debugging the CPU, changing the design or ordering boards. The [cpu-bugs skill](../../.claude/skills/cpu-bugs/SKILL.md) describes how to add and update reports.
+
+The fabricated boards match the gerbers in commit `61b65db` (2025-11-20). The PCB column describes the layouts and these boards without hand modifications. No layout has changed since that commit.
+
+| ID                                                      | Bug                                                 | Modules        | Severity | Status | Logisim      | Schematics         | PCB          | Microcode    |
+| ------------------------------------------------------- | --------------------------------------------------- | -------------- | -------- | ------ | ------------ | ------------------ | ------------ | ------------ |
+| [BUG-001](BUG-001-zero-flag-detection.md)               | Zero flag is wrong for 208 of 256 ALU results       | alu_hub        | High     | Open   | Not affected | Affected           | Affected     | Not affected |
+| [BUG-002](BUG-002-microcode-rom-write-enable.md)        | Microcode ROM `/WE` is tied to GND                  | core_2, core_3 | Critical | Open   | Not affected | Fixed in `4e932b4` | Affected     | Not affected |
+| [BUG-003](BUG-003-alu-operand-nibbles.md)               | ALU operand nibbles are crossed                     | alu_hub        | High     | Open   | Not affected | Fixed in `4e932b4` | Affected     | Not affected |
+| [BUG-004](BUG-004-interface-d5-d6-short.md)             | External D5 and D6 share `BUS5`                     | interface      | High     | Open   | Not affected | Fixed in `3e2a521` | Affected     | Not affected |
+| [BUG-005](BUG-005-pulse-polarity-and-edge.md)           | `PULSE` has the wrong polarity and clock edge       | core_2         | High     | Open   | Not affected | Fixed in `67c8b89` | Affected     | Not affected |
+| [BUG-006](BUG-006-instruction-register-clock-hazard.md) | Decoder glitches can clock the instruction register | core_1         | High     | Open   | Not affected | Fixed in `f0b0a7a` | Affected     | Not affected |
+| [BUG-007](BUG-007-instruction-latch-miswired.md)        | 74LS373 instruction latch is wired backwards        | core_1         | Critical | Open   | Not affected | Affected           | Not affected | Not affected |
+| [BUG-008](BUG-008-cmp-carry-input.md)                   | `cmp` computes A - B - 1                            | Microcode      | High     | Open   | Affected     | Not affected       | Not affected | Affected     |
+| [BUG-009](BUG-009-untaken-branch-operand.md)            | Untaken jumps and calls execute their operand       | Microcode      | High     | Open   | Affected     | Not affected       | Not affected | Affected     |
+
+A bug is open while at least one component is affected.
+
+| Severity | Meaning                                                        |
+| -------- | -------------------------------------------------------------- |
+| Critical | The CPU cannot run, or hardware or ROM contents can be damaged |
+| High     | Instructions, data or flags are wrong                          |
+| Medium   | Limited function is lost and a practical workaround exists     |
+| Low      | No functional effect                                           |

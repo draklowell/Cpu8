@@ -1,1 +1,1 @@
-exclude = ["AGENTS.md"]
+exclude = ["AGENTS.md", ".claude/skills/**"]
