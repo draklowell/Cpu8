@@ -58,12 +58,12 @@ Register order R7: `ac, xh, yl, yh, fr, zl, zh`. R5: the first five of R7.
 
 ### Stack
 
-| Opcode              | Mnemonic        | Cycles | Operation                                                         |
-| ------------------- | --------------- | ------ | ----------------------------------------------------------------- |
-| `54` to `5A`        | `push r`        | 6      | `mem[SP] = r`, `SP -= 1`, R7                                      |
-| `5B` `5C` `5D` `5E` | `push x/y/z/pc` | 7      | Push low, push high. `pc` is the address of the next instruction. |
-| `5F` to `65`        | `pop r`         | 7      | `r = mem[SP+1]`, `SP += 2` **[D]** BUG-010, R7                    |
-| `66` `67` `68`      | `pop x/y/z`     | 8      | High = `mem[SP+1]`, low = `mem[SP+2]`, `SP += 2`                  |
+| Opcode              | Mnemonic        | Cycles | Operation                                                             |
+| ------------------- | --------------- | ------ | --------------------------------------------------------------------- |
+| `54` to `5A`        | `push r`        | 6      | `mem[SP] = r`, `SP -= 1`, R7                                          |
+| `5B` `5C` `5D` `5E` | `push x/y/z/pc` | 7      | Push low, push high. `pc` is the address of the next instruction.     |
+| `5F` to `65`        | `pop r`         | 7      | `r = mem[SP+1]`, `SP += 1`, R7. `SP += 2` before `ba3d454` (BUG-010). |
+| `66` `67` `68`      | `pop x/y/z`     | 8      | High = `mem[SP+1]`, low = `mem[SP+2]`, `SP += 2`                      |
 
 ### Jumps, calls, returns
 
@@ -112,7 +112,7 @@ Register order R6: `ac, xh, yl, yh, zl, zh`. Binary instructions occupy seven op
 | `FR` layout          | `S` 5, `NC` 6, `Z` 7       | Same                                                 | `Z` 0, `NC` 1, `S` 2                      | Emulator fault          |
 | `Z` value            | Result is zero             | Wrong for most results                               | Result is zero                            | BUG-001                 |
 | Not-taken jump, call | Skips the operand          | Executes the operand until the ROMs are reprogrammed | Skips the operand                         | BUG-009                 |
-| Byte `pop`           | `SP += 2`                  | Same                                                 | `SP += 1`                                 | BUG-010                 |
+| Byte `pop`           | `SP += 1`                  | `SP += 2` until the ROMs are reprogrammed            | `SP += 1`                                 | BUG-010                 |
 | `cmp`                | `AC - r`                   | `AC - r - 1` until the ROMs are reprogrammed         | `AC - r`, wrong register for most opcodes | BUG-008, emulator fault |
 | `sbb`, `dcb`         | Subtract `C`               | Use their own carry output                           | Conventional borrow                       | BUG-011, BUG-006        |
 | `adc`, `icc`         | Add `C`                    | Use their own carry output                           | Add `C`                                   | BUG-006                 |
@@ -126,7 +126,7 @@ Register order R6: `ac, xh, yl, yh, zl, zh`. Binary instructions occupy seven op
 
 ## Decisions needed for a normative specification
 
-1. `sbb`, `dcb`, byte `pop` and the interrupt vector: correct the microcode, or document the present behaviour?
+1. `sbb`, `dcb` and the interrupt vector: correct the microcode, or document the present behaviour?
 1. Carry after logic instructions and flags after shifts.
 1. Reset values of registers and `SP`.
 1. Whether `inth` should disable interrupts and save `FR`.
