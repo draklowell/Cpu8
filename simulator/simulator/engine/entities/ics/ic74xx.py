@@ -181,6 +181,9 @@ class IC74109(Component):
 
         next_q = current_q
 
+        clk = self.get(clk_pin)
+        prev_clk = self.prev_clk1 if idx == 1 else self.prev_clk2
+
         if not clr and pre:
             next_q = False
         elif clr and not pre:
@@ -189,9 +192,6 @@ class IC74109(Component):
             next_q = True  # or False, undefined in real IC
 
         else:
-            clk = self.get(clk_pin)
-            prev_clk = self.prev_clk1 if idx == 1 else self.prev_clk2
-
             if clk and not prev_clk:
                 j = self.get(j_pin)
                 nk = self.get(nk_pin)
@@ -205,15 +205,12 @@ class IC74109(Component):
                 elif j and not nk:
                     next_q = not current_q
 
-            if idx == 1:
-                self.prev_clk1 = clk
-            else:
-                self.prev_clk2 = clk
-
         if idx == 1:
             self.state1 = next_q
+            self.prev_clk1 = clk
         else:
             self.state2 = next_q
+            self.prev_clk2 = clk
 
         self.set(q_pin, next_q)
         self.set(nq_pin, not next_q)

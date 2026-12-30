@@ -83,6 +83,13 @@ class IC74193(Component):
         if not self.get(self.VCC) or self.get(self.GND):
             return
 
+        up = self.get(self.N_UP)
+        down = self.get(self.N_DOWN)
+        is_up_edge = up and not self.prev_up
+        is_down_edge = down and not self.prev_down
+        self.prev_up = up
+        self.prev_down = down
+
         if self.get(self.CLR):  # Clear
             self.set_value(0)
             return
@@ -91,17 +98,4 @@ class IC74193(Component):
             self.set_value(self.get_value())
             return
 
-        up = self.get(self.N_UP)
-        down = self.get(self.N_DOWN)
-
-        value = self.value
-        if up and not self.prev_up:
-            # Rising edge on UP
-            value += 1
-        if down and not self.prev_down:
-            # Rising edge on DOWN
-            value -= 1
-
-        self.set_value(value)
-        self.prev_up = up
-        self.prev_down = down
+        self.set_value(self.value + is_up_edge - is_down_edge)

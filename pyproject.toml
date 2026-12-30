@@ -16,7 +16,16 @@ module-name = "dragonfly"
 module-root = ""
 
 [dependency-groups]
-dev = ["mdformat", "mdformat-gfm", "pre-commit", "pytest", "ruff", "ty"]
+dev = [
+    "mdformat",
+    "mdformat-gfm",
+    "pre-commit",
+    "pytest",
+    "pytest-xdist>=3.9.0",
+    "python-decouple>=3.8",
+    "ruff",
+    "ty",
+]
 
 [tool.ruff]
 line-length = 100
@@ -25,12 +34,12 @@ line-length = 100
 select = ["E", "F", "I"]
 
 [tool.ty.src]
-include = ["dragonfly", "tests", "simulator", "microcode", "periphery", "asm_toolchain/src/tools"]
+include = ["dragonfly", "tests", "verification", "simulator", "microcode", "periphery", "asm_toolchain/src/tools"]
 
 [tool.ty.environment]
 extra-paths = ["simulator", "microcode"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "simulator/tests"]
-pythonpath = ["simulator"]
+pythonpath = [".", "simulator"]
 markers = ["short_circuit: marks tests for short circuit detection (for CI pipeline)"]
