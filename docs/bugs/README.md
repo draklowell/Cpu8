@@ -32,4 +32,4 @@ A bug is open while at least one component is affected.
 | Medium   | Limited function is lost and a practical workaround exists     |
 | Low      | No functional effect                                           |
 
-The registry does not cover faults that exist only in the emulator or the netlist simulator. They are listed in [software-models.md](../../.artifacts/review/software-models.md), because they affect how test results must be read. Test methods and results are in [simulation-results.md](../../.artifacts/review/simulation-results.md).
+The registry does not cover faults that exist only in the emulator or the netlist simulator. They are listed in [software-models.md](../software-models.md), because they affect how test results must be read.

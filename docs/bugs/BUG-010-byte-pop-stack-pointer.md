@@ -47,7 +47,7 @@ The increments in step 4 are needed by `PopWord`, which calls `Pop` for the high
 
 ### Logisim
 
-Not fixed. Load the ROM contents generated from the corrected microcode. Invert bits 3 and 4 of image 2 first, see [datapath-control.md](../../.artifacts/architecture/datapath-control.md#control-store).
+Not fixed. Load the ROM contents generated from the corrected microcode. Invert bits 3 and 4 of image 2 first, see [datapath-control.md](../architecture/datapath-control.md#control-store).
 
 ### Schematics
 

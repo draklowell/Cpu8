@@ -6,8 +6,8 @@ Investigated on 2026-12-30 at commit `969ca3d`. KiCad 10.0.9 was used on copies.
 
 - Verified: the Gerbers, boards and schematics of `61b65db` (2025-11-20, "made order in jlcpcb") agree with each other on all nine boards.
 - Verified: no Gerber and no `.kicad_pcb` under `schematics/` changed after `61b65db`. All later fixes exist only in schematics.
-- Verified: every difference in F3 of [findings.md](review/findings.md) comes from those later schematic commits. At `61b65db` there were none.
-- The boards as delivered therefore contain every F3 difference. The registry tracks them as BUG-002 to BUG-006. Whether each one was reworked by hand is not documented. Logic captures from January 2026 give partial evidence, see below.
+- Verified: every electrical difference between the boards and the current schematics comes from those later schematic commits. At `61b65db` there were none.
+- The boards as delivered therefore contain every one of these differences. The registry tracks them as BUG-002 to BUG-006. Whether each one was reworked by hand is not documented. Logic captures from January 2026 give partial evidence, see below.
 - The only evidence that this revision was ordered is the commit message. The repository contains no order confirmation, photograph or rework note.
 
 ## Manufactured revision
@@ -25,7 +25,7 @@ The committed Gerbers were plotted on 2025-11-19 between 18:07 and 18:54.
 
 ## Changes after manufacturing
 
-Compared by exporting a netlist from every revision. All commits are by Andriy Kryvyi. None changed a board file.
+Compared by exporting a netlist from every revision. No commit changed a board file.
 
 | Commit    | Date       | Message                           | Board       | Electrical change                                                                                                 |
 | --------- | ---------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -80,40 +80,9 @@ Verified by comparing the symbol instances in `f0b0a7a` and `70c3eae`. The 74LS5
 
 In run 13 the step counter also skipped steps (2 to 4 and 6 to 8). `st [0x4000]` wrote to `0x4040` as a result. The cause was not investigated.
 
-## Registry entries by revision
-
-State of the [bug registry](../docs/bugs/README.md) on 2026-12-30, `e7ee923`. BUG-008 is fixed in the microcode and in Logisim, but not in ROMs programmed before `db00d5d`. "Manufactured" means the boards without hand modifications.
-
-| Defect group              | Manufactured boards                                       | Current schematics                      | Current layouts |
-| ------------------------- | --------------------------------------------------------- | --------------------------------------- | --------------- |
-| BUG-002 to BUG-005        | Affected                                                  | Fixed                                   | Affected        |
-| BUG-006                   | Affected                                                  | Fixed for the instruction register only | Affected        |
-| BUG-001, BUG-013, BUG-014 | Affected                                                  | Affected                                | Affected        |
-| BUG-007                   | Not affected                                              | Affected                                | Not affected    |
-| BUG-008 to BUG-012        | Only through the programmed ROMs                          | Not affected                            | Not affected    |
-| BUG-015, BUG-016          | Not affected, except possibly by old ROM images (BUG-016) | Not affected                            | Not affected    |
-
-## Classification of F1 to F4
-
-(a) present on manufactured boards, (b) only in the current design files, (c) unresolved.
-
-| Item                                         | Class | Explanation                                                                                                                                                |
-| -------------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F1 `core_1` netlist                          | (b)   | The tracked netlist is `f0b0a7a`, the schematic is `70c3eae`. The manufactured board has neither latch.                                                    |
-| F1 `core_2` netlist                          | (b)   | Reference name of one unused NAND gate                                                                                                                     |
-| F2                                           | (b)   | Consequence of `70c3eae`. Mapping the 74LS373 name alone would probably not be enough, because the model would then drive GND and `/~{InstructionReader}`. |
-| F3 `core_1`, `core_2`, `core_3`, `alu_hub`   | (a)   | Defects of the manufactured revision, corrected later in the schematic only. Rework state is (c) except for the `core_1` latch.                            |
-| F3 `interface`                               | (a)   | As above. Corrected on the machine by 16 January.                                                                                                          |
-| F4 `core_1` `U5`                             | (b)   | Mirror error in `70c3eae`. ERC at `61b65db` has no such errors.                                                                                            |
-| F4 `backplane` power flags                   | (a)   | Identical at `61b65db`. ERC annotation only, both rails come from `J1`.                                                                                    |
-| F4 `pin_to_pin` warnings on the other boards | (a)   | Same counts at `61b65db`. Not triaged.                                                                                                                     |
-| F4 `core_2` `STATE8` to `STATE10`            | (a)   | Same nets at `61b65db`. They are the flag register outputs with a second label, not a short.                                                               |
-
-Side result for F5, verified on `core_2` at `61b65db` and `HEAD`: the hardware places sign, inverted carry and zero on data bits 5, 6 and 7 (`B_OUT0`, `B_IN0`, `B_IN1`). This matches Logisim.
-
 ## Reproduction
 
-Prepare the configuration directory and the corrected library tables as in [kicad.md](tooling/kicad.md#erc-and-drc). Then, with `rev` set to a commit and `work` to a scratch directory:
+With `rev` set to a commit and `work` to a scratch directory:
 
 ```bash
 mkdir -p "$work/$rev" && git archive "$rev" schematics gerbers | tar -x -C "$work/$rev"

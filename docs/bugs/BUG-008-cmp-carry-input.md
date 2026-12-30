@@ -24,7 +24,7 @@ Logisim was affected through its embedded ROM contents. They matched the microco
 
 `cmp` used the 74LS181 subtract function (S = 0x6, M = 0) with `CarryMode.ALWAYS_ZERO`. Without a carry input this function computes A - B - 1. `sub` had the same error until `e0c78b1`, where it changed to `CarryMode.ALWAYS_ONE`. `cmp` was not changed until `db00d5d`.
 
-The emulator computes A - B for `cmp`, but its handlers for 0xD5 to 0xD9 compare the wrong register. That is a separate emulator fault, see [software-models.md](../../.artifacts/review/software-models.md).
+The emulator computes A - B for `cmp`, but its handlers for 0xD5 to 0xD9 compare the wrong register. That is a separate emulator fault, see [software-models.md](../software-models.md).
 
 ## Impact
 
@@ -47,7 +47,7 @@ Fixed in `db00d5d`. In the ROM at (510,360) of `InstructionDecoder`, which holds
 | `cmp` with a register | 0xD4 to 0xD9 | 2    |
 | `cmpi`                | 0xDA         | 4    |
 
-Only these words were patched. The rest of the four ROMs still matches the microcode at `e0c78b1`. Do not load a complete image from the current generator without conversion. It also inverts bit 4 of the `FromDBus` and `ToDBus` selects, which are bits 3 and 4 of `rom2.bin`, and fills unused words with a halt. After inverting these two bits, a complete image can be loaded, see [datapath-control.md](../../.artifacts/architecture/datapath-control.md#control-store). The halt words are harmless and fix BUG-016.
+Only these words were patched. The rest of the four ROMs still matches the microcode at `e0c78b1`. Do not load a complete image from the current generator without conversion. It also inverts bit 4 of the `FromDBus` and `ToDBus` selects, which are bits 3 and 4 of `rom2.bin`, and fills unused words with a halt. After inverting these two bits, a complete image can be loaded, see [datapath-control.md](../architecture/datapath-control.md#control-store). The halt words are harmless and fix BUG-016.
 
 ### Schematics
 

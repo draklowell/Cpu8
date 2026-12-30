@@ -2,7 +2,7 @@
 
 Reconstructed on 2026-12-30 at commit `969ca3d`. This is a description of implemented behaviour, not an approved specification.
 
-Basis: the semantics below are those of [generate.py](../../microcode/generate.py) executed on the Logisim datapath. They were written down as an independent model and compared with the microcode for all opcodes, and the microcode was compared with Logisim clock by clock. Method and counts are in [simulation-results.md](../review/simulation-results.md). BUG numbers refer to the [bug registry](../../docs/bugs/README.md), F numbers to [software-models.md](../review/software-models.md). Behaviour marked **[D]** contradicts the probable intent or another implementation. Do not treat those entries as normative before the maintainers decide.
+Basis: the semantics below are those of [generate.py](../../microcode/generate.py) executed on the Logisim datapath. They were written down as an independent model and compared with the microcode for all opcodes, and the microcode was compared with Logisim clock by clock. All 222 opcodes matched, with random register and memory contents. BUG numbers refer to the [bug registry](../bugs/README.md). Behaviour marked **[D]** contradicts the probable intent or another implementation. Do not treat those entries as normative before the maintainers decide.
 
 ## Encoding
 
@@ -13,7 +13,7 @@ Basis: the semantics below are those of [generate.py](../../microcode/generate.p
 
 ## Flags
 
-`FR` bit 5 is sign `S`, bit 6 is inverted carry `NC`, bit 7 is zero `Z`. `C` below means `not NC`. Logisim and the boards agree on this layout. The emulator does not (F5).
+`FR` bit 5 is sign `S`, bit 6 is inverted carry `NC`, bit 7 is zero `Z`. `C` below means `not NC`. Logisim and the boards agree on this layout. The emulator does not, see [software-models.md](../software-models.md#flag-register-layout).
 
 - Only the ALU instructions (`0x85` to `0xDA`) and explicit loads of `FR` change flags. Moves, loads, `shl` and `shr` do not.
 - After subtraction `C` = 1 means "no borrow".
@@ -105,24 +105,24 @@ Register order R6: `ac, xh, yl, yh, zl, zh`. Binary instructions occupy seven op
 
 ## Disagreements between implementations
 
-"Boards" means the tracked netlists run in the Python simulator. The current state of the physical machine is not known.
+"Boards" means the tracked netlists run in the Python simulator. The current state of the physical machine is not known. Emulator faults are described in [software-models.md](../software-models.md).
 
-| Topic                | Microcode and Logisim      | Boards                                       | Emulator                                  | Finding          |
-| -------------------- | -------------------------- | -------------------------------------------- | ----------------------------------------- | ---------------- |
-| `FR` layout          | `S` 5, `NC` 6, `Z` 7       | Same                                         | `Z` 0, `NC` 1, `S` 2                      | F5               |
-| `Z` value            | Result is zero             | Wrong for most results                       | Result is zero                            | BUG-001          |
-| Not-taken jump, call | Operand is executed        | Same control store                           | Same                                      | BUG-009          |
-| Byte `pop`           | `SP += 2`                  | Same                                         | `SP += 1`                                 | BUG-010          |
-| `cmp`                | `AC - r`                   | `AC - r - 1` until the ROMs are reprogrammed | `AC - r`, wrong register for most opcodes | BUG-008, F19     |
-| `sbb`, `dcb`         | Subtract `C`               | Use their own carry output                   | Conventional borrow                       | BUG-011, BUG-006 |
-| `adc`, `icc`         | Add `C`                    | Use their own carry output                   | Add `C`                                   | BUG-006          |
-| `shl`, `shr`         | Shift, keep flags          | Shift a stale bus value                      | Shift, set `S` and `Z`, clear `C`         | BUG-006, F19     |
-| Stack address        | Write, then decrement      | Same                                         | Decrement, then write                     | F19              |
-| `ret`, word `pop`    | Correct                    | Correct                                      | Bytes exchanged, `SP += 4`                | F19              |
-| `ldx`                | Loads `mem[Z]`             | Same                                         | Loads the low byte of the address         | F19              |
-| Interrupts           | Implemented, vector defect | Enable state is lost after one clock         | Not implemented                           | BUG-012, BUG-013 |
-| Initial `SP`         | 0                          | 0                                            | `0xFFFF`                                  | F19              |
-| ALU cycles           | 6, 8, 5                    | Same                                         | 5, 7, 5. `sbbi` returns 5.                | F6               |
+| Topic                | Microcode and Logisim      | Boards                                       | Emulator                                  | Reference               |
+| -------------------- | -------------------------- | -------------------------------------------- | ----------------------------------------- | ----------------------- |
+| `FR` layout          | `S` 5, `NC` 6, `Z` 7       | Same                                         | `Z` 0, `NC` 1, `S` 2                      | Emulator fault          |
+| `Z` value            | Result is zero             | Wrong for most results                       | Result is zero                            | BUG-001                 |
+| Not-taken jump, call | Operand is executed        | Same control store                           | Same                                      | BUG-009                 |
+| Byte `pop`           | `SP += 2`                  | Same                                         | `SP += 1`                                 | BUG-010                 |
+| `cmp`                | `AC - r`                   | `AC - r - 1` until the ROMs are reprogrammed | `AC - r`, wrong register for most opcodes | BUG-008, emulator fault |
+| `sbb`, `dcb`         | Subtract `C`               | Use their own carry output                   | Conventional borrow                       | BUG-011, BUG-006        |
+| `adc`, `icc`         | Add `C`                    | Use their own carry output                   | Add `C`                                   | BUG-006                 |
+| `shl`, `shr`         | Shift, keep flags          | Shift a stale bus value                      | Shift, set `S` and `Z`, clear `C`         | BUG-006, emulator fault |
+| Stack address        | Write, then decrement      | Same                                         | Decrement, then write                     | Emulator fault          |
+| `ret`, word `pop`    | Correct                    | Correct                                      | Bytes exchanged, `SP += 4`                | Emulator fault          |
+| `ldx`                | Loads `mem[Z]`             | Same                                         | Loads the low byte of the address         | Emulator fault          |
+| Interrupts           | Implemented, vector defect | Enable state is lost after one clock         | Not implemented                           | BUG-012, BUG-013        |
+| Initial `SP`         | 0                          | 0                                            | `0xFFFF`                                  | Emulator fault          |
+| ALU cycles           | 6, 8, 5                    | Same                                         | 5, 7, 5. `sbbi` returns 5.                | Emulator fault          |
 
 ## Decisions needed for a normative specification
 
@@ -130,4 +130,5 @@ Register order R6: `ac, xh, yl, yh, zl, zh`. Binary instructions occupy seven op
 1. Carry after logic instructions and flags after shifts.
 1. Reset values of registers and `SP`.
 1. Whether `inth` should disable interrupts and save `FR`.
+1. Purpose of `NotWait`, which repeats the current microinstruction instead of pausing it. See [cpu.md](cpu.md#halt-and-wait).
 1. Behaviour of undefined opcodes.

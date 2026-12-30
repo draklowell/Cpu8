@@ -1,8 +1,8 @@
 # CPU architecture
 
-Reconstructed from [main.circ](../../logisim/main.circ) and [generate.py](../../microcode/generate.py) on 2026-12-30 at commit `969ca3d`. Statements are verified unless marked otherwise. "Verified" means that the net was traced in the circuit and that the behaviour matched in simulation, see [simulation-results.md](../review/simulation-results.md). Where the boards differ from Logisim, the text says so.
+Reconstructed from [main.circ](../../logisim/main.circ) and [generate.py](../../microcode/generate.py) on 2026-12-30 at commit `969ca3d`. Statements are verified unless marked otherwise. "Verified" means that the net was traced in the circuit and that the behaviour matched in simulation. Where the boards differ from Logisim, the text says so.
 
-Defects are named by their BUG number in the [bug registry](../../docs/bugs/README.md).
+Defects are named by their BUG number in the [bug registry](../bugs/README.md).
 
 Related: [datapath-control.md](datapath-control.md) for signals, [isa.md](isa.md) for instructions.
 
@@ -59,7 +59,7 @@ Programs should set `SP` before the first stack access and must not rely on regi
 ## Halt and wait
 
 - `NotHalt` = 0 stops the step counter. The control word of `hlt` does nothing else and is the same with a pending interrupt, so only reset leaves the halt state.
-- `NotWait` = 0 also stops only the step counter. Registers, counters and memory writes keep working, so the current microinstruction is repeated in every wait cycle. Any step that increments `PC`, `SP` or the address counts once per wait cycle. See F13.
+- `NotWait` = 0 also stops only the step counter. Registers, counters and memory writes keep working, so the current microinstruction is repeated in every wait cycle. Any step that increments `PC`, `SP` or the address counts once per wait cycle. For example, a wait cycle in the operand read of `ldi ac, 0x12` loads the next byte and advances `PC` once too often. On the boards the signal also reaches only the step counter control on `core_2`. No document states what the signal is for, so this is not registered as a bug.
 
 ## Interrupts
 
@@ -68,7 +68,7 @@ Programs should set `SP` before the first stack access and must not rely on regi
 1. `inth` pushes `PC`, sets the address to `0x1C00` plus the code that the device drives during `IntAck`, and loads both `PC` bytes from memory.
 1. `inth` fetches the first handler instruction without looking at the request.
 
-`inth` does not disable interrupts and does not save `FR`. With the request still active, the handler is entered again after its first instruction unless that instruction is `intd`. There is no combined return and enable instruction. Whether this is intended is open.
+`inth` does not disable interrupts and does not save `FR`. With the request still active, the handler is entered again after its first instruction unless that instruction is `intd`. There is no combined return and enable instruction. No document describes a handler protocol, so this is an open decision and not a registered bug.
 
 Three defects affect this path. Both `PC` bytes come from the same address (BUG-012). On the boards the enable state lasts one clock (BUG-013) and no part drives the constant `0x1C` (BUG-014), so `inth` cannot be entered there.
 

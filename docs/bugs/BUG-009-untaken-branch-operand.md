@@ -37,7 +37,7 @@ Conditional jumps and calls are followed by a two-byte address. When the conditi
 
 ### Logisim
 
-Not fixed. Load the ROM contents generated from the corrected microcode. Invert bits 3 and 4 of image 2 first. Since `a1e18f0` the generator writes them for the active-low decoders of the boards, while Logisim still needs them active high. See [datapath-control.md](../../.artifacts/architecture/datapath-control.md#control-store).
+Not fixed. Load the ROM contents generated from the corrected microcode. Invert bits 3 and 4 of image 2 first. Since `a1e18f0` the generator writes them for the active-low decoders of the boards, while Logisim still needs them active high. See [datapath-control.md](../architecture/datapath-control.md#control-store).
 
 ### Schematics
 

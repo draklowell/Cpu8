@@ -13,13 +13,15 @@
 
 ## Project Knowledge Base
 
-`.artifacts/` is the persistent knowledge base for AI coding agents. It records architecture, tooling, investigations, verification evidence and the review plan. Confirmed CPU defects belong in `docs/bugs/` instead, see CPU Bug Reports.
+`docs/` holds the shared project documentation. `.artifacts/` is a local, ignored directory for the working notes of AI coding agents. It can be missing in a fresh checkout.
 
-1. Read `.artifacts/README.md` and the relevant documents before starting non-trivial tasks.
-2. Reuse recorded investigations and verified findings instead of repeating them. Check in `.artifacts/review/software-models.md` whether the emulator or simulator can be used as evidence.
-3. Check information that may be outdated against the current source. Source files and verified evidence take precedence over documentation.
-4. Record new results where they belong: CPU defects in `docs/bugs/`, architecture and tooling knowledge in the matching `.artifacts/` document, design questions and other findings in `.artifacts/review/findings.md`. Refer to defects by their BUG number.
-5. Distinguish verified facts, assumptions and open questions. Do not store credentials or machine-specific information.
+1. Read the relevant documents in `docs/` before starting non-trivial tasks: `docs/architecture/` for the CPU and its instruction set, `docs/hardware-revisions.md` for the manufactured boards, `docs/bugs/` for known defects.
+2. Check in `docs/software-models.md` whether the emulator or simulator can be used as evidence.
+3. If `.artifacts/README.md` exists, read it and reuse recorded investigations instead of repeating them.
+4. Keep plans, investigation logs and intermediate results in `.artifacts/`. Copy results that are verified and useful to other contributors to `docs/`. CPU defects always belong in `docs/bugs/`.
+5. Never commit `.artifacts/`, and do not link to it from committed files.
+6. Check information that may be outdated against the current source. Source files and verified evidence take precedence over documentation.
+7. Distinguish verified facts, assumptions and open questions. Do not store credentials or machine-specific information.
 
 ## Python Style
 

@@ -46,7 +46,7 @@ On the boards, BUG-006 can change the carry input again during the same instruct
 
 ### Logisim
 
-Not fixed. Load the ROM contents generated from the corrected microcode. Invert bits 3 and 4 of image 2 first, see [datapath-control.md](../../.artifacts/architecture/datapath-control.md#control-store).
+Not fixed. Load the ROM contents generated from the corrected microcode. Invert bits 3 and 4 of image 2 first, see [datapath-control.md](../architecture/datapath-control.md#control-store).
 
 ### Schematics
 

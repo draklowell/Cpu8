@@ -33,7 +33,7 @@ Opcodes 0xDE to 0xFF have no microcode. The current generator fills their addres
 
 ### Logisim
 
-Not fixed. Load the ROM contents from the current generator. Invert bits 3 and 4 of image 2 first, see [datapath-control.md](../../.artifacts/architecture/datapath-control.md#control-store). Any ROM update for another microcode bug also fixes this one.
+Not fixed. Load the ROM contents from the current generator. Invert bits 3 and 4 of image 2 first, see [datapath-control.md](../architecture/datapath-control.md#control-store). Any ROM update for another microcode bug also fixes this one.
 
 ### Schematics
 
