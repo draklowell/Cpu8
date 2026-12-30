@@ -58,16 +58,6 @@ class IC74193(Component):
         return (d3 << 3) | (d2 << 2) | (d1 << 1) | d0
 
     def set_value(self, value: int):
-        if value > 15:
-            self.set(self.N_CO, False)
-        else:
-            self.set(self.N_CO, True)
-
-        if value < 0:
-            self.set(self.N_BO, False)
-        else:
-            self.set(self.N_BO, True)
-
         self.value = value & 0x0F  # 4 bits
 
         d0 = (self.value >> 0) & 1
@@ -78,15 +68,20 @@ class IC74193(Component):
         self.set(self.Q1, bool(d1))
         self.set(self.Q2, bool(d2))
         self.set(self.Q3, bool(d3))
+        self.set(self.N_CO, self.value != 15 or self.prev_up)
+        self.set(self.N_BO, self.value != 0 or self.prev_down)
+
+    def is_count_input_high(self, pin: str) -> bool:
+        return pin not in self.pins or self.get(pin)
 
     def propagate(self):
         if not self.get(self.VCC) or self.get(self.GND):
             return
 
-        up = self.get(self.N_UP)
-        down = self.get(self.N_DOWN)
-        is_up_edge = up and not self.prev_up
-        is_down_edge = down and not self.prev_down
+        up = self.is_count_input_high(self.N_UP)
+        down = self.is_count_input_high(self.N_DOWN)
+        should_count_up = up and not self.prev_up and down and self.prev_down
+        should_count_down = down and not self.prev_down and up and self.prev_up
         self.prev_up = up
         self.prev_down = down
 
@@ -98,4 +93,4 @@ class IC74193(Component):
             self.set_value(self.get_value())
             return
 
-        self.set_value(self.value + is_up_edge - is_down_edge)
+        self.set_value(self.value + should_count_up - should_count_down)
