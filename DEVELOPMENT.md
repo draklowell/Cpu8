@@ -33,6 +33,8 @@ uv run dragonfly doctor --json
 
 The editable installation resolves project files relative to the Python package. With the project environment activated, use `dragonfly` directly. Make owns setup, builds, generation and tests. Dragonfly reports the current state of the checkout. It runs version probes and reads files. It never runs the suggested Make targets.
 
+Use [CADSTAR inspection](docs/inspection.md) to look up original board connections.
+
 ### Reading the report
 
 - Required tools include Python, uv, Git, Make, CMake and the C++ compiler selected by `CXX` or `c++`. Python and CMake versions are checked against project constraints. Other tool probes check availability. The compiler probe does not compile a sample.
@@ -43,7 +45,7 @@ The editable installation resolves project files relative to the Python package.
 
 ### JSON and exit codes
 
-`--json` writes one object to stdout. Diagnostics go to stderr. The object contains `schema_version` (1) and `exit_code`. A completed inspection includes an ordered `checks` array, even when a required tool is missing. Each check has five string fields:
+`--json` writes one object to stdout. Diagnostics go to stderr. The object contains `schema_version` (1) and `exit_code`. A completed doctor report includes an ordered `checks` array, even when a required tool is missing. Each check has five string fields:
 
 | Field        | Meaning                                                   |
 | ------------ | --------------------------------------------------------- |

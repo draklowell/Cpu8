@@ -10,9 +10,8 @@ from pathlib import Path
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
+from dragonfly import ROOT as ROOT
 from simulator.export import DARWIN, DARWIN_KICAD_CLI_PATH, MODULES
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 @dataclass(frozen=True)
