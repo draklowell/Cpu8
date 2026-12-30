@@ -19,7 +19,7 @@
 2. Check in `docs/software-models.md` whether the emulator or simulator can be used as evidence.
 3. If `.artifacts/README.md` exists, read it and reuse recorded investigations instead of repeating them.
 4. Keep plans, investigation logs and intermediate results in `.artifacts/`. Copy results that are verified and useful to other contributors to `docs/`. CPU defects always belong in `docs/bugs/`.
-5. Never commit `.artifacts/`, and do not link to it from committed files.
+5. Never commit `.artifacts/`.
 6. Check information that may be outdated against the current source. Source files and verified evidence take precedence over documentation.
 7. Distinguish verified facts, assumptions and open questions. Do not store credentials or machine-specific information.
 
@@ -227,6 +227,7 @@ Report failures rather than weakening checks to make them pass. Distinguish pre-
 4. Prefer clear descriptions of assumptions, decisions, and results over generic commentary.
 5. Avoid promotional language, unnecessary summaries, and statements that do not provide useful information.
 6. Write repository documentation in English and preserve existing terminology.
+7. Do not reference local files in documentation. This includes `.artifacts/`, ignored or untracked files, scratch directories and absolute paths on a personal machine. Reference only files tracked in the repository or public URLs. If a local file contains necessary information, copy that information into the document. Generated files may be named together with the command that creates them.
 
 ## Git Conventions
 
