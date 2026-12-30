@@ -1306,3 +1306,6 @@ fp-info-cache
 
 .vscode/
 trace_mul.py
+
+!/Makefile
+.ty_cache/
