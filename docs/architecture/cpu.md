@@ -65,12 +65,12 @@ Programs should set `SP` before the first stack access and must not rely on regi
 
 1. `IntReq` is active high and level sensitive. The control store sees `NAND(IntReq, enabled)`.
 1. A pending interrupt is accepted only in the first fetch step. The step loads `IR` with `0x1C` and clears the step counter. `PC` still points to the next instruction. A request that arrives later in the fetch waits for the next instruction.
-1. `inth` pushes `PC`, sets the address to `0x1C00` plus the code that the device drives during `IntAck`, and loads both `PC` bytes from memory.
+1. `inth` pushes `PC`, sets the address to `0x1C00` plus the code that the device drives during `IntAck`, and loads `PC` from the two bytes at this address, high byte first. Interrupt codes must therefore be at least two apart. Before `5decbf2` both bytes came from the same address (BUG-012).
 1. `inth` fetches the first handler instruction without looking at the request.
 
 `inth` does not disable interrupts and does not save `FR`. With the request still active, the handler is entered again after its first instruction unless that instruction is `intd`. There is no combined return and enable instruction. No document describes a handler protocol, so this is an open decision and not a registered bug.
 
-Three defects affect this path. Both `PC` bytes come from the same address (BUG-012). On the boards the enable state lasts one clock (BUG-013) and no part drives the constant `0x1C` (BUG-014), so `inth` cannot be entered there.
+Two more defects affect this path on the boards. The enable state lasts one clock (BUG-013), and no part drives the constant `0x1C` (BUG-014), so `inth` cannot be entered there.
 
 ## Differences between Logisim and the boards
 
