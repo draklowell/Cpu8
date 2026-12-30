@@ -1747,6 +1747,11 @@
     <a name="circuit" val="FlagRegister"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
     <a name="simulationFrequency" val="1.0"/>
+    <comp lib="0" loc="(210,540)" name="Constant">
+      <a name="facing" val="north"/>
+      <a name="value" val="0x0"/>
+      <a name="width" val="5"/>
+    </comp>
     <comp lib="0" loc="(230,470)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="label" val="FlagsIn"/>
@@ -1776,11 +1781,6 @@
       <a name="appearance" val="classic"/>
       <a name="label" val="DIn"/>
       <a name="width" val="8"/>
-    </comp>
-    <comp lib="0" loc="(280,510)" name="Constant">
-      <a name="facing" val="north"/>
-      <a name="value" val="0x0"/>
-      <a name="width" val="5"/>
     </comp>
     <comp lib="0" loc="(330,480)" name="Splitter">
       <a name="appear" val="center"/>
@@ -1822,6 +1822,10 @@
       <a name="output" val="true"/>
       <a name="width" val="8"/>
     </comp>
+    <comp lib="1" loc="(280,530)" name="Controlled Buffer">
+      <a name="facing" val="north"/>
+      <a name="width" val="5"/>
+    </comp>
     <comp lib="1" loc="(300,570)" name="Controlled Buffer">
       <a name="width" val="8"/>
     </comp>
@@ -1836,20 +1840,26 @@
     <comp lib="4" loc="(430,540)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
     </comp>
+    <wire from="(210,510)" to="(210,540)"/>
+    <wire from="(210,510)" to="(240,510)"/>
     <wire from="(230,470)" to="(310,470)"/>
     <wire from="(230,640)" to="(290,640)"/>
     <wire from="(230,670)" to="(310,670)"/>
     <wire from="(230,700)" to="(380,700)"/>
     <wire from="(230,730)" to="(420,730)"/>
     <wire from="(230,760)" to="(460,760)"/>
+    <wire from="(240,510)" to="(240,550)"/>
+    <wire from="(240,550)" to="(280,550)"/>
     <wire from="(250,570)" to="(250,580)"/>
     <wire from="(250,570)" to="(280,570)"/>
-    <wire from="(280,480)" to="(280,510)"/>
+    <wire from="(280,480)" to="(280,530)"/>
     <wire from="(280,480)" to="(310,480)"/>
+    <wire from="(290,540)" to="(310,540)"/>
     <wire from="(290,580)" to="(290,590)"/>
     <wire from="(290,590)" to="(290,640)"/>
     <wire from="(290,590)" to="(340,590)"/>
     <wire from="(300,570)" to="(390,570)"/>
+    <wire from="(310,540)" to="(310,630)"/>
     <wire from="(310,630)" to="(310,670)"/>
     <wire from="(310,630)" to="(340,630)"/>
     <wire from="(330,480)" to="(390,480)"/>
