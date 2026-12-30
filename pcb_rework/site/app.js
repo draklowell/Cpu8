@@ -20,6 +20,7 @@ const isOpen = (net) => !net || net.startsWith("unconnected-");
 const plainNet = (net) => {
   if (isOpen(net)) return "not connected";
   if (board.id === "core_1" && net === "Net-(U5-D0)") return "latched IR enable";
+  if (/^\/~\{?clk\}?$/i.test(net)) return "~{CLK}";
   if (net === "Net-(R2-Pad2)") return "R2 pull-up";
   if (net === "Net-(U1-Pad8)") return "delayed clock";
   const named = net.match(/^Net-\((\w+)-(.+)\)$/);
@@ -68,6 +69,8 @@ function collectSteps() {
     const isStraight = jumper.kind === "straight";
     add({ type: "jump", jumper, n: isStraight ? null : ++n, bug: jumper.bug, box: boxOf([jumper.a, jumper.b], 6) });
   }
+  const externals = board.externals.toSorted((first, second) => first.pin.localeCompare(second.pin, "en", { numeric: true }));
+  for (const external of externals) add({ type: "external", external, bug: external.bug, box: boxOf([external.at], 8) });
   return list;
 }
 
@@ -127,6 +130,12 @@ function drawChip(group, part, isNew) {
       : el("circle", { cx: x, cy: y, r: 0.8 }, group);
     shape.setAttribute("class", "newpin");
     shape.dataset.newpin = pin;
+    if (board.externals.some((external) => external.pin === pin)) {
+      const side = isWide ? Math.sign(y - middle[1]) : Math.sign(x - middle[0]);
+      if (isWide) label(group, x, y - side * 1.9, number, "pinnum");
+      else label(group, x - side * 1.7, y, number, "pinnum");
+      continue;
+    }
     const text = isOpen(net) ? "open" : netText(net);
     if (isWide) {
       const side = y < middle[1] ? -1 : 1;
@@ -147,6 +156,24 @@ function badge(layer, step, x, y, dx, dy) {
   const inner = el("g", { transform: `translate(${isFlipped ? -dx : dx} ${dy})` }, group);
   el("circle", { r: 8.5 }, inner);
   label(inner, 0, 0.5, step.n, "");
+}
+
+function drawExternal(layer, step) {
+  const { pin, net, at: [x, y], kind } = step.external;
+  const part = board.parts.find((item) => pin in item.pins);
+  const text = netText(net), width = text.length * 7 + 10;
+  const group = el("g", { class: `external ${kind}`, "data-step": step.id, "data-x": x, "data-y": y }, layer);
+  let dx = isFlipped ? -30 : 30, dy = -17, turn = 0;
+  if (part) {
+    const box = pinBox(part.pins), isWide = box.w > box.h;
+    const side = isWide ? Math.sign(y - box.y - box.h / 2) : Math.sign(x - box.x - box.w / 2);
+    [dx, dy, turn] = isWide ? [0, side * (width / 2 + 9), -90] : [side * (width / 2 + 9), 0, 0];
+  }
+  el("path", { class: "lead", d: `M0 0L${dx} ${dy}` }, group);
+  el("circle", { class: "dot", r: 3.5 }, group);
+  const tag = el("g", { transform: `translate(${dx} ${dy})` }, group);
+  el("rect", { x: -width / 2, y: -7, width, height: 14, rx: 3, transform: `rotate(${turn})` }, tag);
+  label(tag, 0, 0.5, text, "", { turn });
 }
 
 function drawOverlay(root) {
@@ -171,6 +198,8 @@ function drawOverlay(root) {
       badge(layers.marks, step, ...step.cut.marks[0], isStacked ? -18 : 0, isStacked ? 0 : 18);
     } else if (step.type === "old" || step.type === "new") {
       drawChip(el("g", attributes, layers.parts), step.part, step.type === "new");
+    } else if (step.type === "external") {
+      drawExternal(layers.marks, step);
     } else {
       const { jumper } = step, path = wirePath(jumper), isStraight = jumper.kind === "straight";
       const group = el("g", attributes, isStraight ? layers.straight : layers.wires);
@@ -262,10 +291,16 @@ function stepHtml(step) {
     const side = `${cut.l === "F" ? "front" : "back"} side${cut.under ? `, under the ${cut.under} socket` : ""}`;
     return ["cut", step.n, `<b>${pinHtml(cut.pin)}</b>`, `${what}${cut.toward ? ` to ${markup(cut.toward)}` : ""} on the ${side}`, netHtml(cut.net)];
   }
+  if (step.type === "external") {
+    const { pin, net, kind } = step.external;
+    const details = [];
+    if (kind === "repair") details.push("Supplies the copper that the cuts separate from the rest of the net");
+    if (netText(net) === "/CLK") details.push("Inverted clock, backplane pin B73");
+    return ["external", "◆", `<b>${isNewPin(pin) ? "new " : ""}${pinHtml(pin)} → ${netHtml(net)}</b>`, details.join(". "), ""];
+  }
   const { jumper } = step;
-  const isInner = isNewPin(jumper.from) && isNewPin(jumper.to);
   const isVia = [jumper.from, jumper.to].some((pin) => pin.startsWith("via"));
-  const why = isVia ? "Scrape the solder mask off the via first" : jumper.kind === "repair" ? "Restores this net after the cuts" : isInner ? "Between pins of the new part" : "";
+  const why = isVia ? "Scrape the solder mask off the via first" : jumper.kind === "repair" ? "Restores this net after the cuts" : "";
   const [from, to] = [jumper.from, jumper.to].map((pin) => (isNewPin(pin) ? `new ${pinHtml(pin)}` : pinHtml(pin)));
   return ["jump", step.n ?? "·", `<b>${from} → ${to}</b>`, why, netHtml(jumper.net)];
 }
@@ -277,10 +312,10 @@ function rowHtml(step) {
 
 const NOTES = {
   interface: "The track sits between two pads under the U4 socket. If the socket is already soldered, lift pin 12 out of it instead of cutting and wire the lifted leg to BUS6.",
-  alu_hub: "All needed nets are already on the two old sockets, so no track has to be cut. Each new ALU pin gets one wire to a socket hole. Bright wires go to a different hole than before.",
+  alu_hub: "All needed nets are already on the two old sockets, so no track has to be cut. Each new ALU signal pin gets one wire to a socket hole. Bright wires go to a different hole than before. VCC and GND come from off the board.",
   core_1: "The latch is wired with the BUG-007 correction: D on pin 3, O on pin 2. The current schematic has these reversed, so do not copy the pins from it.",
-  core_2: "Cutting pin 27 of TABLE8 splits the ground pour, and wire B_IN0.1 → B_IN0.18 joins it again. If you lift pin 27 out of the socket instead of cutting, both the cut and that wire are unnecessary.",
-  core_3: "Pin 27 of TABLE2, TABLE3 and TABLE5 also carries ground from one part of the board to another, so two wires must restore GND after the cuts. If you lift every pin 27 out of its socket instead of cutting, the cuts and both GND wires are unnecessary.",
+  core_2: "Cutting pin 27 of TABLE8 separates part of the ground pour, so B_IN0.1 needs its own GND connection. If you lift pin 27 out of the socket instead of cutting, both are unnecessary.",
+  core_3: "Pin 27 of TABLE2, TABLE3 and TABLE5 also carries ground from one part of the board to another, so two more pins need a GND connection after the cuts. If you lift every pin 27 out of its socket instead of cutting, the cuts and both GND connections are unnecessary.",
 };
 
 const NOT_FIXED = {
@@ -307,6 +342,7 @@ function drawSteps() {
     section("Cut", cuts.length, cuts);
     section("Add parts", "", steps.filter((step) => step.type === "new"));
     section(board.id === "alu_hub" ? "Rewired pins" : "Jumpers", wires.length, wires);
+    section("Connect off the board", board.externals.length, steps.filter((step) => step.type === "external"));
     if (straight.length) sections.push(`<details><summary style="margin:18px 16px 4px;cursor:pointer;font-weight:650">Unchanged pins, wired to the same socket hole (${straight.length})</summary>${straight.map(rowHtml).join("")}</details>`);
   }
   const footer = [`Layout as fabricated (<code>61b65db</code>), compared with the ${index.revision ? `schematics at <code>${escapeHtml(index.revision)}</code>` : "current schematics"}.`];

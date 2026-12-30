@@ -109,13 +109,14 @@ def log_plan(board_id: str, plan: ReworkPlan) -> None:
     kinds = Counter(jumper["kind"] for jumper in plan.jumpers)
     logger.info(
         "%s: %d changed pins, %d cuts, %d new wires, %d repair wires, %d unchanged wires, "
-        "%d nets match",
+        "%d external connections, %d nets match",
         board_id,
         len(plan.changes),
         len(plan.cuts),
         kinds["changed"],
         kinds["repair"],
         kinds["straight"],
+        len(plan.externals),
         plan.verified,
     )
     for cut in plan.cuts:
@@ -123,6 +124,8 @@ def log_plan(board_id: str, plan: ReworkPlan) -> None:
     for jumper in plan.jumpers:
         if jumper["kind"] != "straight":
             logger.info("%s: %s to %s, %s", board_id, jumper["from"], jumper["to"], jumper["net"])
+    for external in plan.externals:
+        logger.info("%s: %s to external %s", board_id, external["pin"], external["net"])
 
 
 def generate_board(entry: tuple[str, str], schematics: Path, netlists: Path, output: Path) -> dict:
@@ -151,13 +154,14 @@ def generate_board(entry: tuple[str, str], schematics: Path, netlists: Path, out
         **describe_copper(graph, netlist.functions),
         "cuts": plan.cuts,
         "jumpers": plan.jumpers,
+        "externals": plan.externals,
         "parts": plan.parts,
         "changes": plan.changes,
         "targets": plan.targets,
         "verified": plan.verified,
     }
     (output / f"{board_id}.json").write_text(json.dumps(data, separators=(",", ":")))
-    bugs = sorted({item["bug"] for item in plan.cuts + plan.jumpers})
+    bugs = sorted({item["bug"] for item in plan.cuts + plan.jumpers + plan.externals})
     return {"id": board_id, "title": title, "bugs": bugs}
 
 

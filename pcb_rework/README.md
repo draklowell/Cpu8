@@ -2,6 +2,8 @@
 
 An interactive drawing of the fabricated boards and the hand changes that bring them to the current schematics. It shows the copper to cut, the jumpers to add and the parts to replace, with a list of steps for each board.
 
+VCC, GND and the clock are available off the processor boards. Pins that need them are marked with the net name and have no jumper. The clock in these fixes is the inverted clock `~CLK` on backplane pin B73.
+
 The site applies every fix that is already in the schematics, plus the correction of [BUG-007](../docs/bugs/BUG-007-instruction-latch-miswired.md). Bugs that the schematics do not fix are not included. See the [bug registry](../docs/bugs/README.md).
 
 ## Run
@@ -29,7 +31,7 @@ The build reads `../schematics` and runs these steps. It fails if any check fail
 
 1. `kicad-cli` exports the netlist of each schematic.
 1. `tools/generate.py` compares the netlists with the layouts, then plans the cuts and jumpers. It applies them to a model of the copper and requires every net to match the target netlist.
-1. `tools/verify.py` checks the result with KiCad. Cutting only at the marks must isolate every changed pin, and the number of open connections must equal the number of planned jumpers.
+1. `tools/verify.py` checks the result with KiCad. Cutting only at the marks must isolate every changed pin, and the number of open connections must equal the number of planned jumpers and external connections.
 1. nginx serves `site/` and the generated data.
 
 | File               | Content                                                                          |

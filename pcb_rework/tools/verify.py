@@ -152,10 +152,18 @@ def find_problems(path: str, schematics: Path, data: Path) -> list[str]:
         for jumper in plan["jumpers"]
         if all(end in pins or end.startswith("via") for end in (jumper["from"], jumper["to"]))
     ]
+    externals = [external for external in plan["externals"] if external["pin"] in pins]
+    planned = len(wires) + len(externals)
     missing = count_missing_connections(board, plan)
-    if missing != len(wires):
-        problems.append(f"{board_id}: KiCad needs {missing} wires, the plan has {len(wires)}")
-    logger.info("%s: %d pins and %d wires checked", board_id, len(plan["changes"]), len(wires))
+    if missing != planned:
+        problems.append(f"{board_id}: KiCad needs {missing} connections, the plan has {planned}")
+    logger.info(
+        "%s: %d pins, %d wires and %d external connections checked",
+        board_id,
+        len(plan["changes"]),
+        len(wires),
+        len(externals),
+    )
     return problems
 
 

@@ -91,6 +91,18 @@ def is_open(net: str) -> bool:
     return not net or net.startswith("unconnected-")
 
 
+def is_external(net: str) -> bool:
+    """Check whether a net is available off the processor boards.
+
+    Args:
+        net: Net name.
+
+    Returns:
+        True for VCC, GND and the clock in either polarity.
+    """
+    return re.sub(r"[/~{}]", "", net).upper() in {"VCC", "GND", "CLK"}
+
+
 def reference_of(pin: str) -> str:
     """Get the component reference of a pin.
 

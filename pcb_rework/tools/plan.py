@@ -1,5 +1,5 @@
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import pcbnew
 from copper import (
@@ -10,7 +10,7 @@ from copper import (
     find_covering_socket,
     to_point,
 )
-from netlist import Netlist, is_open, reference_of
+from netlist import Netlist, is_external, is_open, reference_of
 
 PIN_PITCH = 2.54
 INTERNAL_WIRE_COST = 0.1
@@ -98,16 +98,16 @@ def connect_groups(groups: list[dict[str, Point]], new_pins: set[str]) -> list[t
 def find_mismatches(
     graph: CopperGraph,
     islands: dict[str, int],
-    jumpers: list[dict],
+    wires: list[tuple[str, str]],
     target: dict[str, str],
     sockets: set[str],
 ) -> list[str]:
-    """Compare copper and jumpers with a netlist.
+    """Compare copper and wires with a netlist.
 
     Args:
         graph: Copper of the board.
         islands: Copper islands after the cuts.
-        jumpers: Planned wires.
+        wires: Pins joined by jumpers and external connections.
         target: Expected net of each pin.
         sockets: Pads of removed parts, which carry no pin of the target netlist.
 
@@ -131,8 +131,8 @@ def find_mismatches(
     for keys in graph.pads.values():
         for key in keys[1:]:
             parent[find_root(islands[key])] = find_root(islands[keys[0]])
-    for jumper in jumpers:
-        parent[find_root(locate(jumper["from"]))] = find_root(locate(jumper["to"]))
+    for start, end in wires:
+        parent[find_root(locate(start))] = find_root(locate(end))
     nets_by_root, roots_by_net = defaultdict(set), defaultdict(set)
     for pin, net in target.items():
         if net:
@@ -150,6 +150,8 @@ class ReworkPlan:
     Attributes:
         cuts: Copper to remove, with the marks where a cut isolates the pad.
         jumpers: Wires to add.
+        externals: Pins to connect to VCC, GND or the clock off the board. The connector pad names
+            the net that the connection stands for.
         parts: New parts, with the pads of the part that they replace.
         changes: Pins of the layout that move to another net.
         targets: Target net of each pin of a new part.
@@ -167,6 +169,7 @@ class ReworkPlan:
     ) -> None:
         self.cuts: list[dict] = []
         self.jumpers: list[dict] = []
+        self.externals: list[dict] = []
         self.parts: list[dict] = []
         self._board_id = board_id
         self._board = board
@@ -278,6 +281,9 @@ class ReworkPlan:
                 net = self._target[pin]
                 if is_open(net):
                     continue
+                if is_external(net):
+                    self._add_external(pin, net, new[pin], self._find_connector_pad(net))
+                    continue
                 socket = pin
                 if self._is_changed(pin):
                     socket = next(pad for pad in sorted(self._sockets) if self._current[pad] == net)
@@ -308,6 +314,31 @@ class ReworkPlan:
             )
         return nominal
 
+    def _find_connector_pad(self, net: str) -> str:
+        pads = [
+            pin
+            for pin, name in self._target.items()
+            if name == net and pin in self._graph.pads and pin not in self._solderable
+        ]
+        sizes = Counter(self._islands.values())
+        return max(pads, key=lambda pin: sizes[self._islands[self._graph.pads[pin][0]]])
+
+    def _add_external(self, pin: str, net: str, at: Point, connector: str) -> None:
+        is_repair = pin not in self._changed and pin in self._solderable - self._sockets
+        source = pin
+        if is_repair:
+            source = next(other for other in self._moved if self._current[other] == net)
+        self.externals.append(
+            {
+                "pin": pin,
+                "net": net,
+                "bug": identify_bug(self._board_id, source),
+                "kind": "repair" if is_repair else "changed",
+                "at": at,
+                "connector": connector,
+            }
+        )
+
     def _wire_nets(self, nominal: dict[str, Point]) -> None:
         if self._replaced:
             return
@@ -321,6 +352,12 @@ class ReworkPlan:
                     continue
                 key = self._graph.pads[pin][0] if pin in self._graph.pads else pin
                 groups[self._islands.get(key, pin)][pin] = nominal[pin]
+            if is_external(net):
+                connector = self._find_connector_pad(net)
+                supplied = groups.pop(self._islands[self._graph.pads[connector][0]])
+                for pin, _ in connect_groups([supplied, *groups.values()], set()):
+                    self._add_external(pin, net, self._position[pin], connector)
+                continue
             ordered = sorted(groups.values(), key=len, reverse=True)
             for wire in connect_groups(ordered, new_pins):
                 start, end = sorted(wire, key=lambda pin: pin not in self._changed)
@@ -343,9 +380,9 @@ class ReworkPlan:
     def _verify(self) -> int:
         untouched = self._graph.label_islands(set(), set())
         problems = find_mismatches(self._graph, untouched, [], self._current, set())
-        problems += find_mismatches(
-            self._graph, self._islands, self.jumpers, self._target, self._sockets
-        )
+        wires = [(jumper["from"], jumper["to"]) for jumper in self.jumpers]
+        wires += [(external["pin"], external["connector"]) for external in self.externals]
+        problems += find_mismatches(self._graph, self._islands, wires, self._target, self._sockets)
         if problems:
             raise ValueError(f"{self._board_id}: {problems}")
         return len({net for net in self._target.values() if not is_open(net)})
