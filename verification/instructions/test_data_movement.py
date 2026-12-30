@@ -118,7 +118,7 @@ def mark_flag_load(value: int) -> list[pytest.MarkDecorator]:
     Returns:
         One marker for the flags and one for the unused bits, when any of these bits is set.
     """
-    bugs = {"NEW-logisim-flags-input-pin": 0xE0, "BUG-015": 0x1F}
+    bugs = {"BUG-018": 0xE0, "BUG-015": 0x1F}
     return [pytest.mark.bug(bug) for bug, mask in bugs.items() if value & mask]
 
 
