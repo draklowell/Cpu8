@@ -249,7 +249,11 @@ def inth(ctx: Context):
     yield from PushWord(components.PROGRAM_COUNTER)
     yield from Move(components.ADDRESS_LOW, components.INTERRUPT_CODE)
     yield from Move(components.ADDRESS_HIGH, components.INTERRUPT_HANDLE_CONSTANT)
-    yield from Move(components.PROGRAM_COUNTER_HIGH, components.MEMORY)
+    yield code(
+        bus_reader=components.PROGRAM_COUNTER_HIGH,
+        bus_writer=components.MEMORY,
+        address_increment=1,
+    )
     yield from Move(components.PROGRAM_COUNTER_LOW, components.MEMORY)
     yield from NextOperation(ctx, ignore_interrupts=True)
 
