@@ -11,6 +11,16 @@
 7. Never stage, commit, push, or create branches unless explicitly requested.
 8. Prefer existing project tooling over ad hoc scripts. When an operation is likely to be repeated, consider whether it belongs in the Makefile or Dragonfly CLI.
 
+## Project Knowledge Base
+
+`.artifacts/` is the persistent knowledge base for AI coding agents. It records architecture, tooling, investigations, verification evidence and the review plan. Confirmed CPU defects belong in `docs/bugs/` instead, see CPU Bug Reports.
+
+1. Read `.artifacts/README.md` and the relevant documents before starting non-trivial tasks.
+2. Reuse recorded investigations and verified findings instead of repeating them. Check in `.artifacts/review/software-models.md` whether the emulator or simulator can be used as evidence.
+3. Check information that may be outdated against the current source. Source files and verified evidence take precedence over documentation.
+4. Record new results where they belong: CPU defects in `docs/bugs/`, architecture and tooling knowledge in the matching `.artifacts/` document, design questions and other findings in `.artifacts/review/findings.md`. Refer to defects by their BUG number.
+5. Distinguish verified facts, assumptions and open questions. Do not store credentials or machine-specific information.
+
 ## Python Style
 
 1. Target Python 3.14. Write clean, idiomatic, readable Python.
@@ -204,7 +214,7 @@ Report failures rather than weakening checks to make them pass. Distinguish pre-
 
 1. Known CPU bugs are recorded in `docs/bugs/`, one file per bug. `docs/bugs/README.md` summarizes them and shows which components are affected.
 2. Check the existing reports before debugging CPU behavior, changing the Logisim model, schematics, PCB layouts or microcode, and before preparing boards for fabrication.
-3. When a CPU bug is found, fixed or reworked, add or update its report and the summary table in the same change. Follow `.claude/skills/cpu-bugs/SKILL.md`.
+3. When a CPU bug is found, fixed or reworked, add or update its report and the summary table in the same change. Follow `.claude/skills/cpu-bugs/SKILL.md`, and read it before investigating, modifying or resolving a CPU defect.
 4. Do not assume that a schematic fix applies to the real boards. The fabricated boards match the gerbers in commit `61b65db`.
 
 ## Writing
