@@ -68,7 +68,7 @@ Not recorded. Only the microcode ROMs need reprogramming.
 
 ## Workaround
 
-Subtract the high bytes with `sub` and apply `dec` to the high byte if the low byte produced a borrow. Test for the borrow with `jcx` or `jncx`, because of BUG-009.
+Subtract the high bytes with `sub` and apply `dec` to the high byte if the low byte produced a borrow. With ROMs programmed before `4e8bee4`, test for the borrow with `jcx` or `jncx`, because of BUG-009.
 
 ## Verification
 

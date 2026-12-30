@@ -1,6 +1,6 @@
 # Faults of the emulator and the netlist simulator
 
-Verified on 2026-12-30 at commit `969ca3d`. These faults exist only in software models, so they are not in the [bug registry](bugs/README.md). They decide which test results can be used as evidence about the CPU. Nothing was fixed.
+Verified on 2026-12-30 at commit `969ca3d`. These faults exist only in software models, so they are not in the [bug registry](bugs/README.md). They decide which test results can be used as evidence about the CPU. None of the faults below is fixed at `08287ae`.
 
 ## Which model to trust
 
@@ -32,7 +32,7 @@ Found by comparison with the instruction model in [isa.md](architecture/isa.md).
 
 `SP` starts at `0xFFFF` and interrupts start disabled. Logisim starts with `SP` = 0 and interrupts enabled.
 
-The emulator shares BUG-009 with the microcode. It does not have BUG-008, BUG-010 or BUG-011.
+The emulator shared BUG-009 with the microcode until `4e8bee4` fixed both. It never had BUG-008, BUG-010 or BUG-011.
 
 ### Flag register layout
 
@@ -40,7 +40,7 @@ Logisim (`FlagRegister` splitters) and the boards (`core_2` `B_IN0`, `B_IN1`, `B
 
 ### Cycle counts
 
-The emulator returns 5 cycles for binary and 7 for immediate ALU instructions. Microcode takes 6 and 8, confirmed in Logisim and the netlist simulator. Commit `e0c78b1` (2025-12-07) added the step that copies `AC` to `ARG` high, which is exactly the missing cycle. The emulator table was not updated. Its code also returns 5 for `sbbi` and 2 instead of 3 for not-taken conditions. Conclusion: emulator defect caused by an old microcode version.
+The emulator returns 5 cycles for binary and 7 for immediate ALU instructions. Microcode takes 6 and 8, confirmed in Logisim and the netlist simulator. Commit `e0c78b1` (2025-12-07) added the step that copies `AC` to `ARG` high, which is exactly the missing cycle. The emulator table was not updated. Its code also returns 5 for `sbbi` and 2 instead of 3 for conditional returns and `x` variants that are not taken. Conclusion: emulator defect caused by an old microcode version.
 
 ## Netlist simulator
 
