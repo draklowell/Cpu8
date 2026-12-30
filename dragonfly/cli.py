@@ -5,6 +5,7 @@ from dataclasses import asdict
 from importlib.metadata import version
 
 from dragonfly.doctor import Check, doctor, exit_code
+from dragonfly.inspection_cli import add_inspection_commands, inspect_records
 
 
 def print_report(checks: list[Check]) -> None:
@@ -37,7 +38,7 @@ def main() -> int:
     )
     parser.add_argument("--version", action="store_true", help="Show the installed version.")
     commands = parser.add_subparsers(dest="command")
-    inspect = commands.add_parser(
+    diagnostic = commands.add_parser(
         "doctor",
         help="Check tools, hardware files and build outputs.",
         description="Check prerequisites and artifacts without building or installing anything.",
@@ -47,14 +48,26 @@ def main() -> int:
         color=False,
         exit_on_error=False,
     )
-    for command in (parser, inspect):
+    inspect = commands.add_parser(
+        "inspect",
+        help="Read original CADSTAR connectivity.",
+        description="Inspect CADSTAR exports. Use exact names from the netlist.",
+        epilog="Start with dragonfly inspect modules. Quote net names in the shell.",
+        add_help=False,
+        allow_abbrev=False,
+        color=False,
+        exit_on_error=False,
+    )
+    add_inspection_commands(inspect)
+    for command in (parser, diagnostic, inspect):
+        command.set_defaults(help_parser=command)
         command.add_argument("-h", "--help", action="store_true", help="Show this help.")
         command.add_argument("--json", action="store_true", help="Write a JSON result to stdout.")
     report: dict[str, object] = {"schema_version": 1}
     try:
         options = parser.parse_args(args)
-        if options.help or not args:
-            help_text = (inspect if options.command else parser).format_help()
+        if options.help or not args or (options.command == "inspect" and not options.query):
+            help_text = options.help_parser.format_help()
             if not is_json:
                 print(help_text, end="")
                 return 0
@@ -67,6 +80,11 @@ def main() -> int:
                 return 0
             report["version"] = installed
             code = 0
+        elif options.command == "inspect":
+            report.update(inspect_records(options, is_json))
+            if not is_json:
+                return 0
+            code = 0
         elif options.command == "doctor":
             checks = doctor()
             code = exit_code(checks)
@@ -76,8 +94,10 @@ def main() -> int:
             report["checks"] = [asdict(check) for check in checks]
         else:
             raise argparse.ArgumentError(None, "Specify a command. See dragonfly --help.")
-    except (argparse.ArgumentError, OSError, ValueError) as error:
-        code = 2 if isinstance(error, argparse.ArgumentError) else 1
+    except (argparse.ArgumentError, LookupError, OSError, ValueError) as error:
+        code = 2 if isinstance(error, (argparse.ArgumentError, LookupError)) else 1
+        if isinstance(error, FileNotFoundError):
+            code = 3
         print(f"dragonfly: {error}", file=sys.stderr)
         if not is_json:
             return code

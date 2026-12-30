@@ -1,3 +1,4 @@
+from simulator.engine.cadstar import Components, Nets, RawNetlist, parse_raw
 from simulator.engine.entities.base import Component, Network
 from simulator.engine.entities.busconnector import BusConnector
 from simulator.engine.entities.ics.ic28c256 import IC28C256
@@ -53,62 +54,7 @@ MAPPING = {
 }
 
 
-def _parse(
-    data: str,
-) -> tuple[dict[str, tuple[str, str]], dict[str, list[tuple[str, str]]]]:
-    lines = [line.strip() for line in data.splitlines() if line.strip()]
-
-    last_net = None
-
-    components = {}
-    networks = {}
-
-    for line in lines:
-        if line.startswith(".ADD_COM"):
-            line = line.removeprefix(".ADD_COM").strip()
-            uuid, type_, footprint = line.split("     ")
-
-            if uuid in components:
-                raise ValueError(f"Component {uuid} defined multiple times")
-
-            components[uuid] = (type_[1:-1], footprint[1:-1])  # Remove quotes
-        elif line.startswith(".ADD_TER"):
-            line = line.removeprefix(".ADD_TER").strip()
-
-            data, net_name = line.split("     ")
-            net_name = net_name[1:-1]  # Remove quotes
-            component_uuid, pin_name = data.split("   ")
-
-            if net_name in networks:
-                raise ValueError(f"Network {net_name} defined multiple times")
-
-            if component_uuid not in components:
-                raise ValueError(f"Component {component_uuid} not defined")
-
-            networks[net_name] = [(component_uuid, pin_name)]
-            last_net = net_name
-        elif line.startswith(".TER") or not line.startswith("."):
-            line = line.removeprefix(".TER").strip()
-
-            component_uuid, pin_name = line.split("   ")
-
-            if last_net is None:
-                raise ValueError(".TER found before any .ADD_TER")
-
-            if component_uuid not in components:
-                raise ValueError(f"Component {component_uuid} not defined")
-
-            networks[last_net].append((component_uuid, pin_name))
-        elif line.startswith("."):
-            continue  # Ignore other directives
-
-    return components, networks
-
-
-def _replace_resistors(
-    components_data: dict[str, tuple[str, str]],
-    networks_data: dict[str, list[tuple[str, str]]],
-) -> dict[str, tuple[str, str]]:
+def _replace_resistors(components_data: Components, networks_data: Nets) -> RawNetlist:
     to_remove = []
     for uuid, (type_name, _) in components_data.items():
         if type_name not in NAMES_RESISTOR:
@@ -144,14 +90,14 @@ def _replace_resistors(
     for uuid in to_remove:
         del components_data[uuid]
 
-    return components_data, networks_data
+    return RawNetlist(components_data, networks_data)
 
 
 def parse(data: str) -> tuple[list[Component], list[Network]]:
-    components_data, networks_data = _parse(data)
+    components_data, networks_data = parse_raw(data)
     components_data, networks_data = _replace_resistors(components_data, networks_data)
 
-    pinouts: dict[str, dict[str, str]] = {}
+    pinouts: dict[str, dict[str, Network]] = {}
 
     components = []
     networks = []
