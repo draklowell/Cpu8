@@ -8,7 +8,7 @@ Basis: the semantics below are those of [generate.py](../../microcode/generate.p
 
 - One opcode byte, `0x00` to `0xDD`, followed by zero, one or two operand bytes. 16-bit operands are big endian. No opcode field structure, numbers were assigned in generation order.
 - `[byte]` is an immediate. `[word]` is an immediate for `ldi`, and an absolute address for `ld`, `st`, jumps and calls. The `x` suffix means "address in `Z`".
-- `0xDE` to `0xFF` are undefined. The generated ROM halts. Logisim halts and corrupts `FR` (BUG-016).
+- `0xDE` to `0xFF` are undefined. The CPU halts and keeps `FR`. Before `d373582`, Logisim corrupted `FR` (BUG-016).
 - The complete list with mnemonics is generated as `microcode/bin/table.csv` by `make microcode`. [table.csv](../../asm_toolchain/src/tools/table.csv) of the assembler has the same opcodes and cycles.
 
 ## Flags
