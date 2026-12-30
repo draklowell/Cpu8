@@ -46,7 +46,7 @@ Not required.
 
 ### Schematics
 
-Not fixed. Proposal: mirror the U5 symbol or rewire it as in the "Correct net" column. Pins 1 and 10 stay on GND, pin 11 on `~{Clk}` and pin 20 on VCC. Then run `make netlists`.
+Not fixed. Proposal: mirror the U5 symbol or rewire it as in the "Correct net" column. Pins 1 and 10 stay on GND, pin 11 on `~{Clk}` and pin 20 on VCC. Then run `make netlists`. The simulator must support the 74LS373 first, see Verification.
 
 ### PCB
 
@@ -64,3 +64,4 @@ Use the 74LS573 circuit from `f0b0a7a`.
 
 - The symbol placement and pins were read from the schematics at `f0b0a7a`, `70c3eae` and `969ca3d`.
 - `simulator/netlists/core_1.frp` still contains the 74LS573, so the simulator does not show this fault.
+- A netlist exported from the current schematic does not load at `776c4e7`, because the simulator does not know the 74LS373. Branch `feat/sim-74ls373` adds the part. The simulated CPU would then show this fault.

@@ -45,7 +45,7 @@ Not fixed. U4 pin 12 must move from `BUS5` to `BUS6`.
 
 ### Physical board rework
 
-Not recorded. The logs from 2026-01-19 contain writes of 0x33 and 0x40. D5 and D6 differ in both values, which an unmodified board cannot produce, so a rework is likely. Untested proposal: bend U4 pin 12 out of its socket and connect it to BC1 pin A57 (`BUS6`).
+Not recorded. The logs from 2026-01-19 contain writes of 0x33 and 0x40. D5 and D6 differ in both values, which an unmodified board cannot produce. Captures from 2026-01-16 already show 0x21 and 0x33 passing unchanged from memory to the internal bus. A rework by that date is therefore likely, but nobody confirmed it. Untested proposal: bend U4 pin 12 out of its socket and connect it to BC1 pin A57 (`BUS6`).
 
 ## Workaround
 

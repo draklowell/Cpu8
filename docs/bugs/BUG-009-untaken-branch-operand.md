@@ -29,7 +29,7 @@ Conditional jumps and calls are followed by a two-byte address. When the conditi
 
 ## Impact
 
-- This affects the 12 conditional instructions `jnz`, `jz`, `jnc`, `jc`, `jp`, `jm`, `cnz`, `cz`, `cnc`, `cc`, `cp` and `cm` with a word operand.
+- This affects the 12 conditional instructions `jnz`, `jz`, `jnc`, `jc`, `jp`, `jm`, `cnz`, `cz`, `cnc`, `cc`, `cp` and `cm` with a word operand. The opcodes are the odd values from 0x69 to 0x73 and 0x77 to 0x7C.
 - The effect depends on the target address. An address byte of 0x00 executes `nop`. Other values can change registers, write to memory or consume the following bytes as operands.
 - `jmp`, `call`, the `x` variants and conditional returns are not affected.
 
@@ -37,7 +37,7 @@ Conditional jumps and calls are followed by a two-byte address. When the conditi
 
 ### Logisim
 
-Not fixed. Load the ROM contents generated from the corrected microcode.
+Not fixed. Load the ROM contents generated from the corrected microcode. Invert bits 3 and 4 of image 2 first. Since `a1e18f0` the generator writes them for the active-low decoders of the boards, while Logisim still needs them active high. See [datapath-control.md](../../.artifacts/architecture/datapath-control.md#control-store).
 
 ### Schematics
 
@@ -67,4 +67,6 @@ Place the target at an address whose two bytes are harmless opcodes. For example
 
 - The simulator ran `jz` with operand 0x0020 and Z = 0. It executed 0x00 as `nop` and then 0x20 as `st-[word]-zl`, which caused an invalid memory write.
 - The emulator source at `969ca3d` returns from the untaken branch without reading the operand.
-- The proposed fix was not tested.
+- Logisim circuit `CPU` shows the same behaviour for all 12 opcodes. The next fetch starts after 3 clocks at the first operand byte.
+- In `asm_toolchain/examples_asm/mul/mul.s` ordinary code follows such jumps, and no document asks for harmless operands. This supports the reading as a bug.
+- The proposed fix was tested in the microcode model with a scratch copy of the generator. `jz` and `cz` continue after the operand when not taken, and a taken `jz` still works. Together with the proposals of BUG-008, BUG-010, BUG-011 and BUG-012, `mul.s` returns 30 for 15 times 2. The fix was not run in Logisim or on a board.

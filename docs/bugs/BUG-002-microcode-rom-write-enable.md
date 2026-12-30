@@ -25,8 +25,8 @@ Pin 27 (`/WE`, active low) of all eight 28C256 chips is connected to GND. Readin
 
 ## Impact
 
-- The CPU cannot read its microcode reliably, so it cannot be expected to run.
-- When `/OE` (pin 22) is high, the chip meets the conditions for a write cycle. `STATE15` and `STATE16` are complementary, so half of the ROMs are in this state at any time. The stored microcode can be corrupted.
+- The selected ROM does not meet the read condition of the datasheet, so the CPU cannot be expected to run reliably. Its `/OE` is low, which inhibits writing. The captures show that instructions ran, on boards whose rework state is unknown.
+- When `/OE` (pin 22) is high, the chip meets the conditions for a write cycle. `STATE15` and `STATE16` are complementary, so half of the ROMs are in this state at any time. Without a pending interrupt these are TABLE1, TABLE3, TABLE5 and TABLE7. The stored microcode can be corrupted.
 - Reprogram and verify the ROMs if they were powered on an unmodified board.
 
 ## Fix
@@ -45,7 +45,7 @@ Not fixed. Pin 27 must move from GND to VCC on all eight footprints.
 
 ### Physical board rework
 
-Not recorded. The boards executed instructions in January 2026, which suggests that they were modified. Untested proposal: bend pin 27 of each ROM out of its socket and connect it to pin 28 (VCC).
+Not recorded. The boards executed `nop`, `ldi`, `inc`, `st` and `hlt` in January 2026, which suggests that they were modified. This is not conclusive. These instructions use only the ROMs selected by `STATE15` = 1 (TABLE2, TABLE4, TABLE6 and TABLE8). Their `/OE` is low, which inhibits writing even with `/WE` low. Untested proposal: bend pin 27 of each ROM out of its socket and connect it to pin 28 (VCC).
 
 ## Workaround
 

@@ -59,7 +59,7 @@ Not fixed. The layout needs the same six changes.
 
 ### Physical board rework
 
-Not recorded. Untested proposal: bend the six listed pins out of the sockets and wire them to the new nets. U5 pin 11 stays open.
+Not recorded. The captures suggest that the circuit changed during testing. On 2026-01-19 all 44 address loads near a clock edge follow the rising `~CLK` edge, which matches neither the manufactured nor the current circuit. On 2026-01-20 the address changes at the start of the step, which fits the manufactured circuit or a `PULSE` input held high. See [hardware-revisions.md](../../.artifacts/hardware-revisions.md#evidence-of-rework-in-the-captures). Untested proposal: bend the six listed pins out of the sockets and wire them to the new nets. U5 pin 11 stays open.
 
 ## Workaround
 
