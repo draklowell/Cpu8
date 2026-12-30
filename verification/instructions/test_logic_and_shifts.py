@@ -292,7 +292,7 @@ def test_conditional_jump_after_logic(jumps: Execution, condition: str) -> None:
     assert observed == [int(decisions[condition](calculate_result(case))) for case in JUMP_CASES]
 
 
-@pytest.mark.bug("BUG-006")
+@pytest.mark.bug("BUG-006", targets=("schematic", "pcb"))
 @pytest.mark.parametrize("case", SHIFT_CASES, ids=lambda case: f"{case.mnemonic}-{case.left:02X}")
 def test_shift_result(shifts: Execution, case: Case) -> None:
     """Shift by one position and fill with zero, whatever the carry flag is.
@@ -330,7 +330,7 @@ def test_shift_keeps_the_flags(shifts: Execution, mnemonic: str) -> None:
     }
 
 
-@pytest.mark.bug("BUG-006")
+@pytest.mark.bug("BUG-006", targets=("schematic", "pcb"))
 @pytest.mark.parametrize("name", SHIFT_SEQUENCES)
 def test_shift_sequence(shift_sequences: Execution, name: str) -> None:
     """Compare the accumulator after several shifts.

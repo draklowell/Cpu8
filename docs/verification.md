@@ -36,7 +36,7 @@ A test that fails because of a recorded bug carries its identifier:
 @pytest.mark.bug("BUG-001")
 ```
 
-The marker only labels the report. The test still fails. The summary lists the failures per bug and, separately, every failure without a known bug. A failure of the second kind is a new bug or a regression. Record it as described in the [bug registry](bugs/README.md).
+The marker only labels the report. The test still fails. A label counts only for the designs that the table in the [bug registry](bugs/README.md) lists as affected, so a fixed bug that returns is reported as unknown. Use `targets=("schematic", "pcb")` when a bug exists in a design without affecting the tested behavior. The summary lists the failures per bug and, separately, every failure without a known bug. A failure of the second kind is a new bug or a regression. Record it in the registry.
 
 When a design is fixed, its tests pass without changes to the suite. Keep the marker, because the tests guard against a regression.
 

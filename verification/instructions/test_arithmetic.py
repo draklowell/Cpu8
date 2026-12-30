@@ -496,13 +496,20 @@ def write_chains() -> Program:
 def mark_bugs(bugs: Sequence[str]) -> list[pytest.MarkDecorator]:
     """Build the marks of a test parameter.
 
+    BUG-006 changes instruction results only on the boards.
+
     Args:
         bugs: Identifiers of known bugs, which can be empty.
 
     Returns:
-        One bug marker, or nothing without bugs.
+        One marker per bug.
     """
-    return [pytest.mark.bug(*bugs)] if bugs else []
+    return [
+        pytest.mark.bug(bug, targets=("schematic", "pcb"))
+        if bug == "BUG-006"
+        else pytest.mark.bug(bug)
+        for bug in bugs
+    ]
 
 
 def read_results(outcomes: dict[Case, Outcome], operation: str) -> dict[Case, int]:

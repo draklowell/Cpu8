@@ -13,6 +13,8 @@ TARGETS = {
     "schematic": "KiCad schematics",
     "pcb": "KiCad PCB layouts",
 }
+REGISTRY = ROOT / "docs" / "bugs" / "README.md"
+REGISTRY_COLUMNS = {"logisim": "Logisim", "schematic": "Schematics", "pcb": "PCB"}
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -39,9 +41,31 @@ def pytest_configure(config: pytest.Config) -> None:
         config: Pytest configuration.
     """
     config.addinivalue_line(
-        "markers", "bug(*identifiers): the test fails while one of these CPU bugs is present"
+        "markers",
+        "bug(*identifiers, targets): the test fails while one of these CPU bugs is present, "
+        "by default in every design that the bug registry lists as affected",
     )
     config.addinivalue_line("markers", "target(name): the test applies only to this design")
+
+
+def read_open_bugs(target: str) -> set[str]:
+    """List the bugs that the registry reports for a design or for the microcode it runs.
+
+    Args:
+        target: Design under test.
+
+    Returns:
+        Bug identifiers.
+    """
+    lines = REGISTRY.read_text().splitlines()
+    rows = [[cell.strip() for cell in line.split("|")[1:-1]] for line in lines if "| " in line]
+    header = next(row for row in rows if "Bug" in row)
+    columns = [header.index(REGISTRY_COLUMNS[target]), header.index("Microcode")]
+    return {
+        row[0][1:8]
+        for row in rows
+        if row[0].startswith("[BUG-") and "Affected" in {row[column] for column in columns}
+    }
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
@@ -52,6 +76,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         items: Collected tests, changed in place.
     """
     target = config.getoption("--target")
+    open_bugs = read_open_bugs(target)
     other = "kicad" if target == "logisim" else "logisim"
     items[:] = [
         item
@@ -61,7 +86,10 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     ]
     for item in items:
         for marker in item.iter_markers("bug"):
-            item.user_properties += [("bug", identifier) for identifier in marker.args]
+            if target in marker.kwargs.get("targets", TARGETS):
+                item.user_properties += [
+                    ("bug", identifier) for identifier in marker.args if identifier in open_bugs
+                ]
 
 
 @pytest.fixture(scope="session")
