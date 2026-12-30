@@ -12,6 +12,8 @@ Run `make setup` from the repository root with Git, Make and uv on PATH. It inst
 | `make microcode`                           | Regenerate the simulator tables and ROM images in `microcode/bin`.                                                       |
 | `make netlists`                            | Replace the eight tracked CADSTAR netlists in `simulator/netlists` using KiCad CLI.                                      |
 | `make test`                                | Generate microcode and run the CLI and simulator tests with the current netlists.                                        |
+| `make kicad-export`                        | Write fresh netlists and KiCad ERC and DRC reports to `build` with the pinned KiCad container. Requires Docker.          |
+| `make verify`                              | Verify the Logisim model, the schematics and the PCB layouts. See [docs/verification.md](docs/verification.md).          |
 | `make lint`, `make typecheck`              | Run Ruff or ty.                                                                                                          |
 | `make format-check`, `make markdown-check` | Check Python or Markdown formatting.                                                                                     |
 | `make -k check`                            | Run all four quality checks and report failures.                                                                         |

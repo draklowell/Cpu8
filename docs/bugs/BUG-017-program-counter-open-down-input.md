@@ -3,7 +3,7 @@
 | Field          | Value                                                              |
 | -------------- | ------------------------------------------------------------------ |
 | Status         | Open                                                               |
-| Severity       | High                                                               |
+| Severity       | Low                                                                |
 | Modules        | program_counter                                                    |
 | Parts and nets | U4 (74HC193) pin 4 (DOWN)                                          |
 | Reported       | 2026-12-30, found while checking the boards against the datasheets |
@@ -43,11 +43,16 @@ Datasheets:
 
 ## Impact
 
-- While the pin floats low, `PC` does not count. The CPU reads the same byte again instead of the next opcode or operand.
-- Each time the pin drifts from low to high while UP is high, `PC` is decremented once.
-- Every instruction uses the `PC` increment, so any program can fail.
-- The failure can be intermittent. It depends on leakage, noise and the installed chip. The CPU works while the pin floats high.
-- Loading `PC` by jumps, calls and returns is not affected.
+No functional effect was observed. The machine counted correctly in all captures from January 2026, see Verification. The open pin is a design rule violation and a possible cause of intermittent faults.
+
+The effect depends on the logic family of U4, which is not recorded:
+
+| Family | Level of an open input                                                                                                                                                     | Expected result                      |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 74LS   | High. The input sources current (SDLS074, page 8: up to 0.4 mA at 0.4 V).                                                                                                  | `PC` counts, with less noise margin  |
+| 74HC   | Undefined. The input only leaks, up to 1 µA over temperature in either direction (SCLS122D and SCHS163F). SCLS122D, page 5, note 3 requires every unused input to be tied. | `PC` counts while the pin stays high |
+
+If the pin of a 74HC193 floats low, `PC` does not count. If it then rises while UP is high, `PC` is decremented once. Loading `PC` by jumps, calls and returns is not affected.
 
 ## Fix
 
@@ -82,5 +87,9 @@ None in software.
 - Pin 4 was read in every tracked revision of `pc.kicad_pcb` since `81896a6`.
 - The unconnected inputs of all eight boards were listed. The only others are on the unused half of core_1 U3 (74LS109).
 - The action table was derived from the datasheets.
-- The netlist simulator does not show this bug. Its 74193 model counts up without checking the other count input.
-- The level of the pin and the installed logic family are unknown. Nothing was measured on a real board, and no failure was observed.
+- The captures in `periphery/` contain the `PC` increment signal and the internal bus, on which `PC` low appears during each fetch. Of the increments that a script could compare, 222 in 14 captures advanced `PC` low by exactly the number of clocks with an active increment. This includes carries out of U4, for example from 0x0F to 0x10.
+- The script reported 39 other cases. In 38 of them the next sampled byte was 0. The cases that began at `PC` = 0 were read by hand: the step counter skipped a step and the sample was `PC` high, or the CPU had been reset. The remaining case, on 20 January, changed `PC` from 0x0004 to 0x02CB. The high byte changed as well, so it is not a count error of U4. Its cause is unknown.
+- Several captures of 16 and 19 January read the same external address repeatedly. `PC` low still advances on the internal bus in them, so the address register was not loaded. This is not an effect of the open pin.
+- These captures use a slow clock and cover 16 to 20 January. They do not exclude a fault at another speed, temperature or with another chip. A wire added by hand would give the same result.
+- The level of the pin was not measured. The test is a voltmeter with high input impedance on U4 pin 4, and the marking on U4 gives the family.
+- The simulator model of the 74193 treats an unconnected count input as high, which matches the captures. A connected input that is low blocks counting.

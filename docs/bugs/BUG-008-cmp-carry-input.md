@@ -78,4 +78,4 @@ With the old ROM contents, use `subi` or `sub` when the accumulator value is no 
 - In the same model, `AC` = 5 and `cmpi 5` (`03 05 DA 05 DD`) give `FR` = 0x80, so Z = 1. Before the fix this gave 0x60. `cmpi 4` now gives 0x00 and `cmpi 6` gives 0x60.
 - `asm_toolchain/examples_asm/mul/mul.s` uses `cmpi 0` and `jz` as an equality test. In the microcode model, 15 times 2 returned 0x03F1 before the fix and returns 0x001E after it.
 - No board was tested.
-- The simulator cannot confirm this bug. Its 74LS181 model passes the wrong carry between slices during subtraction, so 5 compared with 5 gives 0x0F instead of 0xFF.
+- The simulator could not confirm this bug, because its 74LS181 model passed the wrong carry between slices during subtraction. The model was corrected with the verification suite, whose `cmp` tests pass on all three designs.

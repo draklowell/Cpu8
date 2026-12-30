@@ -44,12 +44,6 @@ The emulator returns 5 cycles for binary and 7 for immediate ALU instructions. M
 
 ## Netlist simulator
 
-### 74181 carry
-
-[ic74181.py](../simulator/simulator/engine/entities/ics/ic74181.py) reports a carry when the intermediate result is negative. A 74181 computes A plus not B, so `Cn+4` is active when there is no borrow. The high nibble of `sub`, `dec`, `sbb`, `dcb` and the flags of `cmp` are therefore wrong in the simulator, for example `0x17 - 0x17 = 0xF0`. Logisim agrees with an independent gate-level model for 256 vectors. In logic mode the simulator always reports no carry, while Logisim and the gate-level model compute it. Existing tests do not detect either.
-
-BUG-001 was first reported with a `cmpi` example that combined BUG-001, BUG-008 and this fault.
-
 ### Interrupts
 
 The interface component holds the request input low and does not supply an interrupt code. Interrupt entry cannot be tested without changing it.

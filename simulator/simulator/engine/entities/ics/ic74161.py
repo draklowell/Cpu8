@@ -53,15 +53,17 @@ class IC74161(Component):
         if not self.get(self.VCC) or self.get(self.GND):
             return
 
+        clk = self.get(self.CLK)
+        is_clock_edge = clk and not self.prev_clk
+        self.prev_clk = clk
+
         if not self.get(self.N_MR):
             self.count = 0
             self._update_outputs()
             self.set(self.TC, False)
             return
 
-        clk = self.get(self.CLK)
-
-        if clk and not self.prev_clk:
+        if is_clock_edge:
             if not self.get(self.N_PE):
                 val = 0
                 if self.get(self.D0):
@@ -81,8 +83,6 @@ class IC74161(Component):
         # High when Count=15 AND CET=High
         tc = (self.count == 15) and self.get(self.CET)
         self.set(self.TC, tc)
-
-        self.prev_clk = clk
 
     def _update_outputs(self):
         self.set(self.Q0, bool(self.count & 1))

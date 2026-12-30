@@ -47,66 +47,14 @@ class IC74181(Component):
         s = self._get_select()
         m = self.get(self.M)
 
-        carry_in = 1 if not self.get(self.N_CN) else 0
+        carry_in = not self.get(self.N_CN)
+        s0, s1, s2, s3 = (0xF if s >> i & 1 else 0 for i in range(4))
 
-        result = 0
-        carry_out = 0
+        propagate = a | (b & s0) | (~b & s1 & 0xF)
+        generate = (a & ~b & s2) | (a & b & s3)
+        total = propagate + generate + carry_in
 
-        if m:
-            # logic mode
-            # no carry in this mode
-            carry_out = 0
-
-            logic_ops = [
-                lambda: ~a,  # S=0:  NOT A
-                lambda: ~(a | b),  # S=1:  NOR
-                lambda: (~a) & b,  # S=2:  (NOT A) AND B
-                lambda: 0,  # S=3:  Logic 0
-                lambda: ~(a & b),  # S=4:  NAND
-                lambda: ~b,  # S=5:  NOT B
-                lambda: a ^ b,  # S=6:  XOR
-                lambda: a & (~b),  # S=7:  A AND (NOT B)
-                lambda: (~a) | b,  # S=8:  (NOT A) OR B
-                lambda: ~(a ^ b),  # S=9:  XNOR
-                lambda: b,  # S=10: B
-                lambda: a & b,  # S=11: AND
-                lambda: 0xF,  # S=12: Logic 1 (All High)
-                lambda: a | (~b),  # S=13: A OR (NOT B)
-                lambda: a | b,  # S=14: OR
-                lambda: a,  # S=15: A
-            ]
-            result = logic_ops[s]() & 0xF
-
-        else:
-            # arithmetic mode
-            ab_and = a & b
-            ab_or = a | b
-
-            arith_ops = [
-                lambda: a,  # S=0:  A
-                lambda: ab_or,  # S=1:  A + B (Logical OR sum)
-                lambda: a | (~b),  # S=2:  A + (NOT B)
-                lambda: -1,  # S=3:  Minus 1 (0x0F)
-                lambda: a + (a & (~b)),  # S=4:  A plus (A AND NOT B)
-                lambda: (a | b) + (a & (~b)),  # S=5:  (A OR B) plus (A AND NOT B)
-                lambda: a - b - 1,  # S=6:  A minus B minus 1 (SUB)
-                lambda: (a & (~b)) - 1,  # S=7:  (A AND NOT B) minus 1
-                lambda: a + ab_and,  # S=8:  A plus (A AND B)
-                lambda: a + b,  # S=9:  A plus B (ADD)
-                lambda: (a | (~b)) + ab_and,  # S=10: (A OR NOT B) plus (A AND B)
-                lambda: ab_and - 1,  # S=11: (A AND B) minus 1
-                lambda: a + a,  # S=12: A plus A (SHIFT LEFT)
-                lambda: (a | b) + a,  # S=13: (A OR B) plus A
-                lambda: (a | (~b)) + a,  # S=14: (A OR NOT B) plus A
-                lambda: a - 1,  # S=15: A minus 1
-            ]
-
-            val = arith_ops[s]() + carry_in
-
-            if val > 15 or val < 0:
-                carry_out = 1
-
-            result = val & 0xF
+        result = ~(propagate ^ generate) & 0xF if m else total & 0xF
 
         self._set_output(result)
-        self.set(self.N_CN4, not carry_out)
+        self.set(self.N_CN4, total <= 0xF)
