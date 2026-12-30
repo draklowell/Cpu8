@@ -40,7 +40,7 @@ Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm
 
 Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7
 
-### Screw Terminal DG126/5.0-02P-14.00Z-H**
+### Screw Terminal DG126/5.0-02P-14.00Z-H\*\*
 
 <https://www.rcscomponents.kiev.ua/product/klemnyk-dg126-5-0-02p-14-00z-h_18375.html>
 

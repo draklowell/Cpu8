@@ -31,7 +31,7 @@ Conditional jumps and calls are followed by a two-byte address. When the conditi
 
 With the old microcode:
 
-- This affects the 12 conditional instructions `jnz`, `jz`, `jnc`, `jc`, `jp`, `jm`, `cnz`, `cz`, `cnc`, `cc`, `cp` and `cm` with a word operand.
+- This affects the 12 conditional instructions `jnz`, `jz`, `jnc`, `jc`, `jp`, `jm`, `cnz`, `cz`, `cnc`, `cc`, `cp` and `cm` with a word operand. The opcodes are the odd values from 0x69 to 0x73 and 0x77 to 0x7C.
 - The effect depends on the target address. An address byte of 0x00 executes `nop`. Other values can change registers, write to memory or consume the following bytes as operands.
 - `jmp`, `call`, the `x` variants and conditional returns are not affected.
 
@@ -48,7 +48,7 @@ Fixed in `4e8bee4`. The four ROMs of `InstructionDecoder` in `logisim/main.circ`
 | (520,840)    | `rom2.bin` | 288           |
 | (530,1080)   | `rom3.bin` | 192           |
 
-The new words use the encoding of the microcode at `e0c78b1`, which the rest of these ROMs follows. Do not load a complete image from the current generator. `logisim/dragonfly.circ` contains no microcode.
+The new words use the encoding of the microcode at `e0c78b1`, which the rest of these ROMs follows. Do not load a complete image from the current generator without the conversion in [datapath-control.md](../architecture/datapath-control.md#control-store). `logisim/dragonfly.circ` contains no microcode.
 
 ### Schematics
 
@@ -82,4 +82,6 @@ With the old ROM contents, place the target at an address whose two bytes are ha
 - `tests/test_branch_microcode.py` checks the generated control words and runs all 12 untaken instructions in the simulator with an operand that halts the CPU if it is executed. It fails without the fix.
 - Logisim-evolution 3.9.0 ran each of the 12 instructions with a false condition. The unpatched model never reached the instruction after the operand. The patched model did. The reset and wait switches were replaced with constants in a temporary copy.
 - The emulator was built and ran all 12 instructions. Untaken instructions continue after the operand, and taken instructions behave as before.
+- Logisim 4.0.0 ran all 222 opcodes on the patched `main.circ` with two random states per opcode. Every clock matched a model of the current microcode. The known contention of BUG-015 was excluded.
+- In `asm_toolchain/examples_asm/mul/mul.s` ordinary code follows such jumps, which supports the reading as a bug. In the microcode model, 15 times 2 returns 0x001E.
 - No board was tested.
