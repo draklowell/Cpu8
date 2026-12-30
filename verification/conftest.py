@@ -33,7 +33,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Register the marker that links a test to a bug report.
+    """Register the markers that link tests to bug reports and restrict them to one design.
 
     Args:
         config: Pytest configuration.
@@ -41,17 +41,24 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line(
         "markers", "bug(*identifiers): the test fails while one of these CPU bugs is present"
     )
+    config.addinivalue_line("markers", "target(name): the test applies only to this design")
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Drop tests of the other design family and attach bug identifiers to the reports.
+    """Drop tests of other designs and attach bug identifiers to the reports.
 
     Args:
         config: Pytest configuration.
         items: Collected tests, changed in place.
     """
-    other = "kicad" if config.getoption("--target") == "logisim" else "logisim"
-    items[:] = [item for item in items if item.path.parent.name != other]
+    target = config.getoption("--target")
+    other = "kicad" if target == "logisim" else "logisim"
+    items[:] = [
+        item
+        for item in items
+        if item.path.parent.name != other
+        and all(marker.args == (target,) for marker in item.iter_markers("target"))
+    ]
     for item in items:
         for marker in item.iter_markers("bug"):
             item.user_properties += [("bug", identifier) for identifier in marker.args]
