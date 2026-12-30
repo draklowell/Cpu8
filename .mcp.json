@@ -13,6 +13,15 @@
         "-c",
         "from kicad_mcp_server.server import mcp\nmcp.enable(names={'get_schematic_info', 'list_schematic_components', 'generate_netlist', 'get_netlist_nets', 'get_netlist_components', 'trace_netlist_connection', 'get_pcb_statistics', 'list_pcb_footprints'}, only=True)\nmcp.run(show_banner=False)"
       ]
+    },
+    "waveq": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/IshaanDugar/waveq",
+        "waveq",
+        "mcp"
+      ]
     }
   }
 }
