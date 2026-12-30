@@ -1,0 +1,14 @@
+[mcp_servers.kicad]
+command = "uv"
+args = [
+    "run",
+    "--no-project",
+    "--python",
+    "3.14",
+    "--with",
+    "git+https://github.com/Seeed-Studio/kicad-mcp-server@eecfc0786f10b1f908d1a80d4e9149aa48a93513",
+    "python",
+    "-c",
+    "from kicad_mcp_server.server import mcp\nmcp.enable(names={'get_schematic_info', 'list_schematic_components', 'generate_netlist', 'get_netlist_nets', 'get_netlist_components', 'trace_netlist_connection', 'get_pcb_statistics', 'list_pcb_footprints'}, only=True)\nmcp.run(show_banner=False)",
+]
+startup_timeout_sec = 90

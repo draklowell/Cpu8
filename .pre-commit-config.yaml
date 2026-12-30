@@ -1,0 +1,41 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        files: &editable '\.(py|pyi|md|toml|ya?ml|json)$|(^|/)(Makefile|\.gitignore|\.python-version)$'
+      - id: end-of-file-fixer
+        files: *editable
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff linting
+        entry: uv run --locked --no-sync ruff check
+        language: system
+        types_or: [python, pyi]
+
+      - id: ruff-format
+        name: ruff formatting
+        entry: uv run --locked --no-sync ruff format
+        language: system
+        types_or: [python, pyi]
+
+      - id: ty
+        name: ty type checking
+        entry: uv run --locked --no-sync ty check
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: mdformat
+        name: mdformat
+        entry: uv run --locked --no-sync mdformat
+        language: system
+        types: [markdown]
