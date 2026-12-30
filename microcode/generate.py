@@ -1,7 +1,8 @@
 import json
+from collections.abc import Generator
 from enum import IntEnum
 
-from compiler import Compiler, Component, Context, code, components
+from compiler import Code, Compiler, Component, Context, code, components
 
 compiler = Compiler()
 
@@ -41,6 +42,16 @@ def ReadWord(to: tuple[Component, Component]):
         bus_writer=components.MEMORY,
         program_counter_increment=1,
     )
+
+
+def SkipWord() -> Generator[Code, None, None]:
+    """Advance the program counter past a word operand without reading it.
+
+    Yields:
+        The control codes of two consecutive increment steps.
+    """
+    yield code(program_counter_increment=1)
+    yield code(program_counter_increment=1)
 
 
 # 3 ticks
@@ -392,6 +403,7 @@ for condition, name in CONDITIONS:
     @compiler.instruction(f"j{name}-[word]")
     def jmp(ctx: Context):
         if not condition(ctx):
+            yield from SkipWord()
             yield from NextOperation(ctx)
             return
 
@@ -416,6 +428,7 @@ for condition, name in CONDITIONS:
     @compiler.instruction(f"c{name}-[word]")
     def call(ctx: Context):
         if not condition(ctx):
+            yield from SkipWord()
             yield from NextOperation(ctx)
             return
 
