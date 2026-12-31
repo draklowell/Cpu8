@@ -340,12 +340,8 @@ class Reference:
         Returns:
             True for instructions that depend on carry.
         """
-        return name in ("adc", "adci", "sbb", "sbbi", "icc", "dcb") or name[1:] in (
-            "nc",
-            "ncx",
-            "c",
-            "cx",
-        )
+        is_transfer = name[0] in "jcr" and name[1:].removesuffix("x") in ("nc", "c")
+        return is_transfer or name in ("adc", "adci", "sbb", "sbbi", "icc", "dcb")
 
     def calculate(self, operation: str, register: str, operand: int) -> None:
         """Execute an ALU instruction.
