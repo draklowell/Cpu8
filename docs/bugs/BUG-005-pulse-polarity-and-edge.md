@@ -7,7 +7,7 @@
 | Modules        | core_2, with effects on interface, program_counter and stack_pointer |
 | Parts and nets | U1 (74LS04), U3 (74LS02), U5 (74LS00), `PULSE` on BC1 pin B74        |
 | Reported       | 2026-01-10, `10821d8`                                                |
-| Related        | None                                                                 |
+| Related        | [BUG-020](BUG-020-pulse-gate-delay-width.md)                         |
 
 ## Affected components
 

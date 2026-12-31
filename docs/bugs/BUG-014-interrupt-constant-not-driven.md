@@ -1,13 +1,13 @@
 # BUG-014: No board drives the interrupt constant
 
-| Field          | Value                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| Status         | Open                                                                                             |
-| Severity       | High                                                                                             |
-| Modules        | core_1                                                                                           |
-| Parts and nets | DECODER3 (74LS154) pin 17, BC1 pin B29, `~{ConstantWriter}`, `~{RCONST}`                         |
-| Reported       | 2026-12-30, found while auditing the interrupt path                                              |
-| Related        | [BUG-012](BUG-012-interrupt-vector-address.md), [BUG-013](BUG-013-interrupt-enable-flip-flop.md) |
+| Field          | Value                                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status         | Open                                                                                                                                                   |
+| Severity       | High                                                                                                                                                   |
+| Modules        | core_1                                                                                                                                                 |
+| Parts and nets | DECODER3 (74LS154) pin 17, BC1 pin B29, `~{ConstantWriter}`, `~{RCONST}`                                                                               |
+| Reported       | 2026-12-30, found while auditing the interrupt path                                                                                                    |
+| Related        | [BUG-012](BUG-012-interrupt-vector-address.md), [BUG-013](BUG-013-interrupt-enable-flip-flop.md), [BUG-025](BUG-025-unsynchronized-external-inputs.md) |
 
 ## Affected components
 

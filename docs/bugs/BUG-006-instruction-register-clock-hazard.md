@@ -1,13 +1,13 @@
 # BUG-006: Gated register clocks load stale bus values
 
-| Field          | Value                                                                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Status         | Open                                                                                                                                   |
-| Severity       | High                                                                                                                                   |
-| Modules        | core_1, core_2, register_file_accum, alu_hub                                                                                           |
-| Parts and nets | Ten register clocks and their 74LS02 gates, listed below                                                                               |
-| Reported       | 2026-01-11, `f0b0a7a`, for the instruction register. Extended on 2026-12-30 to all registers with the same circuit.                    |
-| Related        | [BUG-005](BUG-005-pulse-polarity-and-edge.md), [BUG-007](BUG-007-instruction-latch-miswired.md), [BUG-011](BUG-011-inverted-borrow.md) |
+| Field          | Value                                                                                                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status         | Open                                                                                                                                                                                      |
+| Severity       | High                                                                                                                                                                                      |
+| Modules        | core_1, core_2, register_file_accum, alu_hub                                                                                                                                              |
+| Parts and nets | Ten register clocks and their 74LS02 gates, listed below                                                                                                                                  |
+| Reported       | 2026-01-11, `f0b0a7a`, for the instruction register. Extended on 2026-12-30 to all registers with the same circuit.                                                                       |
+| Related        | [BUG-005](BUG-005-pulse-polarity-and-edge.md), [BUG-007](BUG-007-instruction-latch-miswired.md), [BUG-011](BUG-011-inverted-borrow.md), [BUG-024](BUG-024-ungated-memory-write-strobe.md) |
 
 ## Affected components
 
