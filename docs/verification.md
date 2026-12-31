@@ -28,6 +28,19 @@ make verify-pcb VERIFY_OPTIONS="-k interface"
 
 Board tests use the designs exactly as drawn. Several wiring bugs stop the complete CPU, which would hide every other fault. Instruction tests therefore apply the reworks from the bug reports to the netlists first. `verification/repairs.py` lists them. A rework is skipped when its fault is no longer in the design. One smoke test runs the complete CPU without any rework.
 
+## Fuzzing
+
+`logisim/test_fuzz.py` runs random programs on the Logisim model and compares every read, write and interrupt acknowledge with the reference model. The generator in `verification/fuzzing.py` uses all defined instructions except `inth`, prefers boundary values such as 0x00, 0x7F and 0xFF, and jumps through the whole address space. Each program ends with a dump of all registers and then `hlt` or an undefined opcode. Every seed runs once without interrupts and once with interrupt requests at random clocks.
+
+A failure names the seed and the instruction after which the first wrong result appears. Use the options to run more programs or to repeat one seed:
+
+```bash
+make verify-logisim VERIFY_OPTIONS="-k fuzz --fuzz-seed 1000 --fuzz-programs 200"
+make verify-logisim VERIFY_OPTIONS="-k fuzz --fuzz-seed 1042 --fuzz-programs 1"
+```
+
+The seeds run in one worker, so start several commands with different seeds to use more cores. The fuzzer does not generate loops, self-modifying code, wait requests or a reset during a program. It does not detect [BUG-016](bugs/BUG-016-logisim-undefined-opcodes.md) in Logisim 3.9.0, where the outputs of the halted CPU stay correct. The control store tests cover this bug.
+
 ## Known bugs
 
 A test that fails because of a recorded bug carries its identifier:
