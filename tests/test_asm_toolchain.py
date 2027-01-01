@@ -162,3 +162,17 @@ def test_entry_preserves_reset_stub(binaries: Path, tmp_path: Path) -> None:
     assemble(binaries, ".global start\nstart: hlt", program).check_returncode()
     subprocess.run([binaries / "cpul", rom, startup, program, "--entry", "start"], check=True)
     assert rom.read_bytes()[:4] == bytes.fromhex("75 00 03 dd")
+
+
+def test_multiplication_example(binaries: Path, tmp_path: Path) -> None:
+    """Check stack initialization and carry propagation in the linked example."""
+    example = TOOLCHAIN / "examples_asm" / "mul"
+    main = tmp_path / "main.o"
+    mul = tmp_path / "mul.o"
+    rom = tmp_path / "mul.bin"
+    assemble(binaries, (example / "main.s").read_text(), main).check_returncode()
+    assemble(binaries, (example / "mul.s").read_text(), mul).check_returncode()
+    subprocess.run([binaries / "cpul", rom, main, mul], check=True)
+    image = rom.read_bytes()
+    assert image.startswith(bytes.fromhex("14 ff fe"))
+    assert bytes.fromhex("33 85 28 2d a8 27") in image
