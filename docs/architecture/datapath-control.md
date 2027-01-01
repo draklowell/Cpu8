@@ -80,12 +80,12 @@ To load a generated image into Logisim, invert bits 3 and 4 of image 2 (`rom2.bi
 
 ## Flag register
 
-| Bit    | Flag                                                            | Control store bit | Board net |
-| ------ | --------------------------------------------------------------- | ----------------- | --------- |
-| 5      | Sign                                                            | 8                 | `STATE8`  |
-| 6      | Inverted carry                                                  | 9                 | `STATE9`  |
-| 7      | Zero                                                            | 10                | `STATE10` |
-| 0 to 4 | See [cpu.md](cpu.md#differences-between-logisim-and-the-boards) | None              | None      |
+| Bit    | Flag                                             | Control store bit | Board net |
+| ------ | ------------------------------------------------ | ----------------- | --------- |
+| 5      | Sign                                             | 8                 | `STATE8`  |
+| 6      | Inverted carry                                   | 9                 | `STATE9`  |
+| 7      | Zero                                             | 10                | `STATE10` |
+| 0 to 4 | Stored from the bus, cleared by an ALU operation | None              | None      |
 
 `FR` loads from the ALU when flag update is active, or from the bus with code `0x0E`. No microinstruction does both.
 

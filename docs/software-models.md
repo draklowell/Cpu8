@@ -4,12 +4,12 @@ Verified on 2026-12-30 at commit `969ca3d`. These faults exist only in software 
 
 ## Which model to trust
 
-| Question                                                                   | Usable model            | Not usable                  |
-| -------------------------------------------------------------------------- | ----------------------- | --------------------------- |
-| Instruction semantics, cycles                                              | Logisim, except BUG-015 | Emulator                    |
-| Zero flag, register clocks, interrupt enable on the boards                 | Netlist simulator       | Logisim, emulator           |
-| Subtraction, `cmp`, `dec`, `sbb`, `dcb` and carry after logic instructions | Logisim                 | Netlist simulator, emulator |
-| Timing on real boards                                                      | None                    | All                         |
+| Question                                                                   | Usable model      | Not usable                  |
+| -------------------------------------------------------------------------- | ----------------- | --------------------------- |
+| Instruction semantics, cycles                                              | Logisim           | Emulator                    |
+| Zero flag, register clocks, interrupt enable on the boards                 | Netlist simulator | Logisim, emulator           |
+| Subtraction, `cmp`, `dec`, `sbb`, `dcb` and carry after logic instructions | Logisim           | Netlist simulator, emulator |
+| Timing on real boards                                                      | None              | All                         |
 
 The netlist simulator uses tracked netlists. They include the later schematic fixes, so it does not represent the manufactured boards. The tracked `core_1` netlist also predates `70c3eae` and does not contain BUG-007.
 
