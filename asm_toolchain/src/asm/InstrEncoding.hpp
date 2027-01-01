@@ -4,12 +4,13 @@
 #pragma once
 
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 namespace asmx {
+struct Instruction;
+
 /**
  * @brief Register enumeration
  *
@@ -111,9 +112,12 @@ struct OpcodeSpecs {
 struct Key {
     std::string mnemonic;
     std::vector<OperandType> signature;
+    Reg first{Reg::Invalid};
+    Reg second{Reg::Invalid};
 
     bool operator==(const Key& other) const {
-        return mnemonic == other.mnemonic && signature == other.signature;
+        return mnemonic == other.mnemonic && signature == other.signature &&
+               first == other.first && second == other.second;
     }
 };
 
@@ -131,7 +135,8 @@ struct KeyHash {
         for (auto a : key.signature) {
             h = h * 131 + static_cast<size_t>(a);
         }
-        return h;
+        h = h * 131 + static_cast<size_t>(key.first);
+        return h * 131 + static_cast<size_t>(key.second);
     }
 };
 
@@ -140,36 +145,17 @@ struct KeyHash {
  *
  * This class manages a table of instruction encodings, allowing for efficient lookup
  * of opcode specifications based on instruction mnemonics and operand signatures.
- * It also provides methods to retrieve specific opcodes for common instructions like
- * MOV and LDI.
  *
  * @note The class is implemented as a singleton, with a private constructor and a
  * static `get` method.
- * @note The `find` method allows for searching the table for a specific instruction
- * encoding.
- * @note The class includes precomputed opcode tables for certain instructions to
- * optimize performance.
  */
 class EncodeTable {
     EncodeTable();
     std::unordered_map<Key, OpcodeSpecs, KeyHash> table;
 
-    uint8_t mov_[static_cast<int>(Reg::Invalid)][static_cast<int>(Reg::Invalid)]{};
-    uint8_t ldi8_[static_cast<int>(Reg::Invalid)]{},
-        ldi16_[static_cast<int>(Reg::Invalid)]{};
-    uint8_t ld16_[static_cast<int>(Reg::Invalid)]{},
-        st16_[static_cast<int>(Reg::Invalid)]{};
-
   public:
     static const EncodeTable& get();
-    [[nodiscard]] auto find(const std::string& mnem,
-                            const std::vector<OperandType>& sig) const
-        -> std::optional<OpcodeSpecs>;
-    [[nodiscard]] uint8_t movOpcode(Reg dst, Reg src) const;
-    [[nodiscard]] uint8_t ldiImm8Opcode(Reg r) const;
-    [[nodiscard]] uint8_t ldiImm16Opcode(Reg r) const;
-    [[nodiscard]] uint8_t ldAbs16Opcode(Reg r) const;
-    [[nodiscard]] uint8_t stAbs16Opcode(Reg r) const;
-    [[nodiscard]] const std::unordered_map<Key, OpcodeSpecs, KeyHash>& entries() const;
+    [[nodiscard]] const OpcodeSpecs& resolve(const Instruction& instruction) const;
+    [[nodiscard]] bool contains(const Key& key) const;
 };
 } // namespace asmx

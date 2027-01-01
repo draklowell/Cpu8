@@ -9,8 +9,9 @@ data:
 .global main
 .text
 main:
+    ldi sp, 0xFFFE
     push ac
     ld zl, [number]
 
-    ld xl, [number]
+    ld ac, [number]
     hlt

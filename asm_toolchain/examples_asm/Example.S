@@ -15,7 +15,7 @@ main:
 
   ldi z, data
   shr
-  ld z, [n]
+  ld zl, [n]
   call test
   hlt
 
