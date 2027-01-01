@@ -315,7 +315,8 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
         }
         ensureArgs(!dir.args.empty(), ".res expects at least one numeric argument");
 
-        uint64_t total = 0;
+        uint32_t& lc_bss = selectLocationCounter(st, SectionType::Bss);
+        uint64_t total{lc_bss};
         for (const std::string& arg : dir.args) {
             uint64_t value = 0;
             try {
@@ -331,12 +332,11 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
 
             total += value;
             if (total > 0xFFFFFFFFull) {
-                throw util::Error(dir.loc, "sum of .res arguments overflows 32-bit");
+                throw util::Error{dir.loc, ".bss size exceeds 32 bits"};
             }
         }
 
-        uint32_t& lc_bss = selectLocationCounter(st, SectionType::Bss);
-        lc_bss += static_cast<uint32_t>(total);
+        lc_bss = static_cast<uint32_t>(total);
         selectBuffer(scratch, SectionType::Bss).lc = lc_bss;
         return;
     }

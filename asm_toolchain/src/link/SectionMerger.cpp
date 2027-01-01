@@ -89,10 +89,14 @@ MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
     plan.layout.rodata_base = rom_base + rodata_base_offset;
     plan.layout.rodata_size = rodata_cursor;
 
-    uint32_t bss_cursor = 0;
+    uint32_t bss_cursor{};
     for (size_t i = 0; i < objects.size(); ++i) {
+        const uint32_t size{sectionBssSize(objects[i], 2)};
+        if (uint64_t{bss_base} + bss_cursor + size > 0x10000U) {
+            throw std::runtime_error{".bss exceeds the 16-bit address space"};
+        }
         plan.bss_offsets[i] = bss_cursor;
-        bss_cursor += sectionBssSize(objects[i], 2);
+        bss_cursor += size;
     }
 
     plan.layout.bss_base = bss_base;
