@@ -515,6 +515,12 @@ ParseResult Parser::parse(const std::vector<Token>& tokens) {
             ++index;
             continue;
         }
+        if (tok.kind == TokenKind::Ident && index + 1 < tokens.size() &&
+            tokens[index + 1].kind == TokenKind::Colon) {
+            result.lines.emplace_back(Label{tok.text, {}, tok.loc});
+            index += 2;
+            continue;
+        }
 
         std::vector<Token> lineTokens;
         while (index < tokens.size() && tokens[index].kind != TokenKind::NewLine &&
@@ -532,17 +538,6 @@ ParseResult Parser::parse(const std::vector<Token>& tokens) {
 
         const Token& first = lineTokens.front();
         if (first.kind == TokenKind::Ident) {
-            if (lineTokens.size() >= 2 && lineTokens[1].kind == TokenKind::Colon) {
-                if (lineTokens.size() != 2) {
-                    throw util::Error(lineTokens[2].loc,
-                                      "Unexpected tokens after label definition");
-                }
-                Label label;
-                label.name = first.text;
-                label.loc = first.loc;
-                result.lines.emplace_back(std::move(label));
-                continue;
-            }
             Instruction instr;
             instr.mnemonic = first.text;
             instr.loc = first.loc;
@@ -600,7 +595,8 @@ ParseResult Parser::parse(const std::vector<Token>& tokens) {
                 if (cur.kind == TokenKind::Number) {
                     auto value = parseNumber(cur);
                     dir.args.push_back(std::to_string(value));
-                } else if (cur.kind == TokenKind::Ident) {
+                } else if (cur.kind == TokenKind::Ident ||
+                           cur.kind == TokenKind::String) {
                     dir.args.push_back(cur.text);
                 } else {
                     throw util::Error(cur.loc,
