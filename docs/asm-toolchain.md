@@ -6,6 +6,7 @@ The [preliminary ISA](architecture/isa.md), generated [microcode](../microcode/g
 
 - [BUG-031](bugs/BUG-031-immediate-width.md) and [BUG-032](bugs/BUG-032-missing-register-encoding.md) combined to turn `ldi z, 0x00DD` into `nop` and `hlt`. The assembler now emits `13 00 DD`. Both passes use the same encoding table with the actual registers in the lookup key.
 - [Example.S](../asm_toolchain/examples_asm/Example.S) now loads a byte with `ld zl, [n]`. The old `ld z, [n]` is rejected. [Example1.S](../asm_toolchain/examples_asm/Example1.S) exports `main` and loads the address into `z`. [test_mini.s](../asm_toolchain/examples_asm/test_mini.s) uses `ac` for the low byte of `x`.
+- All nine example sources assembled and linked into seven ROMs. The [multiplication example](../asm_toolchain/examples_asm/mul/mul.s) passed all 65,536 unsigned byte pairs in an independent instruction interpreter. Physical boards were not tested.
 
 ## Verification and reproduction
 
