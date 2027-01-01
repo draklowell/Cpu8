@@ -57,7 +57,7 @@ Do not execute opcodes above 0xDD.
 
 ## Verification
 
-- The ROM contents of `main.circ` at `776c4e7` equal the images generated at `e0c78b1` in all 262,144 bytes. The fixes of BUG-008, BUG-009 and BUG-010 changed only defined opcodes, so this bug remains.
+- The ROM contents of `main.circ` at `776c4e7` equal the images generated at `e0c78b1` in all 262,144 bytes. The fixes of BUG-008 to BUG-011 changed only defined opcodes, so this bug remains.
 - With complete images from the generator at `db00d5d`, converted as described above, a scratch copy of `main.circ` halts on opcodes 0xDE to 0xFF without changing `FR`. Opcodes 0xC8 to 0xDD also matched the microcode model.
 - At opcode 0xDE the images contain 00 00 00 00 at `e0c78b1` and 30 80 18 03 at `969ca3d`. The second value is the control word of `hlt`.
 - `FR` corruption after an undefined opcode was observed in Logisim 4.0.0. The effect on boards with old images was not evaluated.
