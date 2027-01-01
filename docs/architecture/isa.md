@@ -29,13 +29,13 @@ Cycles include the three-cycle fetch of the next opcode. `r` runs through the li
 
 ### Control
 
-| Opcode | Mnemonic | Cycles | Operation                                                                                        |
-| ------ | -------- | ------ | ------------------------------------------------------------------------------------------------ |
-| `00`   | `nop`    | 3      | None                                                                                             |
-| `01`   | `inte`   | 4      | Enable interrupts. Effective from the fetch of this same instruction.                            |
-| `02`   | `intd`   | 4      | Disable interrupts. Effective from the fetch of this same instruction.                           |
-| `1C`   | `inth`   | 11     | Push `PC`. `PCH` and `PCL` both load from `mem[0x1C00 + code]` **[D]** BUG-012. Interrupt entry. |
-| `DD`   | `hlt`    | 1      | Stop until reset. No fetch follows.                                                              |
+| Opcode | Mnemonic | Cycles | Operation                                                              |
+| ------ | -------- | ------ | ---------------------------------------------------------------------- |
+| `00`   | `nop`    | 3      | None                                                                   |
+| `01`   | `inte`   | 4      | Enable interrupts. Effective from the fetch of this same instruction.  |
+| `02`   | `intd`   | 4      | Disable interrupts. Effective from the fetch of this same instruction. |
+| `1C`   | `inth`   | 11     | Push `PC`. `PC` = word at `0x1C00 + code`. Interrupt entry.            |
+| `DD`   | `hlt`    | 1      | Stop until reset. No fetch follows.                                    |
 
 ### Load, store, move
 
@@ -107,26 +107,25 @@ Register order R6: `ac, xh, yl, yh, zl, zh`. Binary instructions occupy seven op
 
 "Boards" means the tracked netlists run in the Python simulator. The current state of the physical machine is not known. Emulator faults are described in [software-models.md](../software-models.md).
 
-| Topic                | Microcode and Logisim      | Boards                                                                           | Emulator                                  | Reference               |
-| -------------------- | -------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------- |
-| `FR` layout          | `S` 5, `NC` 6, `Z` 7       | Same                                                                             | `Z` 0, `NC` 1, `S` 2                      | Emulator fault          |
-| `Z` value            | Result is zero             | Wrong for most results                                                           | Result is zero                            | BUG-001                 |
-| Not-taken jump, call | Skips the operand          | Executes the operand until the ROMs are reprogrammed                             | Skips the operand                         | BUG-009                 |
-| Byte `pop`           | `SP += 1`                  | `SP += 2` until the ROMs are reprogrammed                                        | `SP += 1`                                 | BUG-010                 |
-| `cmp`                | `AC - r`                   | `AC - r - 1` until the ROMs are reprogrammed                                     | `AC - r`, wrong register for most opcodes | BUG-008, emulator fault |
-| `sbb`, `dcb`         | Subtract 1 if `C` = 0      | Use their own carry output, and the inverted `C` until the ROMs are reprogrammed | Subtract 1 if `C` = 0                     | BUG-011, BUG-006        |
-| `adc`, `icc`         | Add `C`                    | Use their own carry output                                                       | Add `C`                                   | BUG-006                 |
-| `shl`, `shr`         | Shift, keep flags          | Shift a stale bus value                                                          | Shift, set `S` and `Z`, clear `C`         | BUG-006, emulator fault |
-| Stack address        | Write, then decrement      | Same                                                                             | Decrement, then write                     | Emulator fault          |
-| `ret`, word `pop`    | Correct                    | Correct                                                                          | Bytes exchanged, `SP += 4`                | Emulator fault          |
-| `ldx`                | Loads `mem[Z]`             | Same                                                                             | Loads the low byte of the address         | Emulator fault          |
-| Interrupts           | Implemented, vector defect | Enable state is lost after one clock                                             | Not implemented                           | BUG-012, BUG-013        |
-| Initial `SP`         | 0                          | 0                                                                                | `0xFFFF`                                  | Emulator fault          |
-| ALU cycles           | 6, 8, 5                    | Same                                                                             | 5, 7, 5. `sbbi` returns 5.                | Emulator fault          |
+| Topic                | Microcode and Logisim | Boards                                                                           | Emulator                                  | Reference               |
+| -------------------- | --------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------- |
+| `FR` layout          | `S` 5, `NC` 6, `Z` 7  | Same                                                                             | `Z` 0, `NC` 1, `S` 2                      | Emulator fault          |
+| `Z` value            | Result is zero        | Wrong for most results                                                           | Result is zero                            | BUG-001                 |
+| Not-taken jump, call | Skips the operand     | Executes the operand until the ROMs are reprogrammed                             | Skips the operand                         | BUG-009                 |
+| Byte `pop`           | `SP += 1`             | `SP += 2` until the ROMs are reprogrammed                                        | `SP += 1`                                 | BUG-010                 |
+| `cmp`                | `AC - r`              | `AC - r - 1` until the ROMs are reprogrammed                                     | `AC - r`, wrong register for most opcodes | BUG-008, emulator fault |
+| `sbb`, `dcb`         | Subtract 1 if `C` = 0 | Use their own carry output, and the inverted `C` until the ROMs are reprogrammed | Subtract 1 if `C` = 0                     | BUG-011, BUG-006        |
+| `adc`, `icc`         | Add `C`               | Use their own carry output                                                       | Add `C`                                   | BUG-006                 |
+| `shl`, `shr`         | Shift, keep flags     | Shift a stale bus value                                                          | Shift, set `S` and `Z`, clear `C`         | BUG-006, emulator fault |
+| Stack address        | Write, then decrement | Same                                                                             | Decrement, then write                     | Emulator fault          |
+| `ret`, word `pop`    | Correct               | Correct                                                                          | Bytes exchanged, `SP += 4`                | Emulator fault          |
+| `ldx`                | Loads `mem[Z]`        | Same                                                                             | Loads the low byte of the address         | Emulator fault          |
+| Interrupts           | Implemented           | Cannot be entered                                                                | Not implemented                           | BUG-013, BUG-014        |
+| Initial `SP`         | 0                     | 0                                                                                | `0xFFFF`                                  | Emulator fault          |
+| ALU cycles           | 6, 8, 5               | Same                                                                             | 5, 7, 5. `sbbi` returns 5.                | Emulator fault          |
 
 ## Decisions needed for a normative specification
 
-1. Interrupt vector (BUG-012): correct the microcode, or document the present behaviour?
 1. Carry after logic instructions and flags after shifts.
 1. Reset values of registers and `SP`.
 1. Whether `inth` should disable interrupts and save `FR`.
