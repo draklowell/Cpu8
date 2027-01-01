@@ -42,10 +42,10 @@ msg: .asciz "Hi"
 
 ### `.data` — ініціалізовані змінні
 
-> **Примітка:** наразі секція `.data` не копіюється до RAM автоматично, але її можна використовувати для явних таблиць у ROM.
+`cpua --object` preserves initialized `.data` in the object file. Both `cpua` flat ROM output and `cpul` reject initialized `.data`. Use `.rodata` for ROM tables. To initialize RAM, reserve storage in `.bss` and copy the values in startup code.
 
 ```asm
-.data
+.rodata
 init_value: .word 0x1234
 ```
 
@@ -179,34 +179,31 @@ Options:
 
   Після успішної збірки утиліта виведе кількість байтів у `.text` та `.rodata`, а також сумарний розмір ROM.
 
-### `ld_cli`
+### `cpul`
 
 ```bash
-Usage: ld <out.bin> <in1.o> <in2.o> ... [--map <file.map>] [--entry <sym>] [--rom-size N] [--rom-fill 0xFF]
+Usage: cpul <out.bin> <in1.o> [in2.o ...] [--map <file.map>] [--entry <sym>] [--rom-size N] [--rom-fill 0xFF]
 ```
 
-- **Стандартне лінкування кількох обʼєктів**:
+Run `make asm` from the project root to build both tools. The CPU starts at `0x0000`. The linker concatenates code in input order. `--entry` checks that the named global symbol lies in ROM and defaults to `main`. It leaves the code order unchanged. Place startup code or an explicit jump at address zero and check the map. The default ROM is 16 KiB with `0xFF` fill.
 
-  ```bash
-  ./ld_cpu build/program.bin build/startup.o build/main.o
-  ```
+```bash
+bin=build/asm_toolchain/bin
+"$bin/cpua" --no-preprocess --object asm_toolchain/examples_asm/main.s build/main.o
+"$bin/cpua" --no-preprocess --object asm_toolchain/examples_asm/sum.s build/sum.o
+"$bin/cpul" build/program.bin build/main.o build/sum.o --entry main --map build/program.map
+```
 
-  За замовчуванням точка входу — символ `main`, а результатом буде 16 КБ ROM із заповненням `0xFF`.
-
-- **Зміна точки входу**:
-
-  ```bash
-  ./ld_cpu build/program.bin build/startup.o build/main.o --entry reset
-  ```
+This order places `main` at `0x0000`. Putting `sum.o` first places `sum` at reset and `main` at `0x0002`. Use `cpul --help` to review the entry check.
 
 - **Генерація map-файлу з розкладкою символів**:
 
   ```bash
-  ./ld_cpu build/program.bin build/main.o --map build/program.map
+  build/asm_toolchain/bin/cpul build/program.bin build/main.o build/sum.o --map build/program.map
   ```
 
 - **Контроль розміру та заповнення ROM** (байтове значення можна задавати у будь-якій нотації, що підтримується `std::stoul`):
 
   ```bash
-  ./ld_cpu build/program.bin build/main.o --rom-size 8192 --rom-fill 0x00
+  build/asm_toolchain/bin/cpul build/program.bin build/main.o build/sum.o --rom-size 8192 --rom-fill 0x00
   ```
