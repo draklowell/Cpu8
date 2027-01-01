@@ -91,18 +91,18 @@ To load a generated image into Logisim, invert bits 3 and 4 of image 2 (`rom2.bi
 
 ## Common microinstruction sequences
 
-| Sequence        | Cycles | Steps                                                                    |
-| --------------- | ------ | ------------------------------------------------------------------------ |
-| Fetch           | 3      | AH from PCH. AL from PCL. `IR` from memory, `PC`+1, clear step.          |
-| Interrupt entry | 1      | `IR` from the constant, clear step. Replaces the fetch.                  |
-| Read byte       | 3      | AH from PCH. AL from PCL. Target from memory, `PC`+1, address+1.         |
-| Read word       | 4      | Read byte into the high part. Low part from memory, `PC`+1.              |
-| Push byte       | 3      | AH from SPH. AL from SPL. Memory from source, `SP`-1, address-1.         |
-| Push word       | 4      | Push the low byte. Memory from the high byte, `SP`-1.                    |
-| Pop byte        | 4      | `SP`+1. AH from SPH. AL from SPL. Target from memory, `SP`+1, address+1. |
-| Pop word        | 5      | Pop byte into the high part. Low part from memory.                       |
+| Sequence        | Cycles | Steps                                                                                             |
+| --------------- | ------ | ------------------------------------------------------------------------------------------------- |
+| Fetch           | 3      | AH from PCH. AL from PCL. `IR` from memory, `PC`+1, clear step.                                   |
+| Interrupt entry | 1      | `IR` from the constant, clear step. Replaces the fetch.                                           |
+| Read byte       | 3      | AH from PCH. AL from PCL. Target from memory, `PC`+1, address+1.                                  |
+| Read word       | 4      | Read byte into the high part. Low part from memory, `PC`+1.                                       |
+| Push byte       | 3      | AH from SPH. AL from SPL. Memory from source, `SP`-1, address-1.                                  |
+| Push word       | 4      | Push the low byte. Memory from the high byte, `SP`-1.                                             |
+| Pop byte        | 4      | `SP`+1. AH from SPH. AL from SPL. Target from memory.                                             |
+| Pop word        | 5      | `SP`+1. AH from SPH. AL from SPL. High part from memory, `SP`+1, address+1. Low part from memory. |
 
-The second `SP` increment in "pop byte" is needed by "pop word" and wrong for a single byte (BUG-010).
+Before `ba3d454`, "pop byte" incremented `SP` twice (BUG-010).
 
 ## Clock gating on the boards
 
