@@ -2,6 +2,7 @@
 .extern mul
 .text
 main:
+    ldi sp, 0xFFFE
     ld ac, [input1]
     ld xh, [input2]
     call mul
