@@ -82,6 +82,7 @@ def test_all_encodings(binaries: Path, tmp_path: Path, word: int) -> None:
         ("ldi ac, 4294967297", "out of range"),
         ("ld ac, [0x100001234]", "out of range"),
         (f".word 0b{1 << 32:b}", "out of range"),
+        (".bss\n.res 4294967295\n.res 1", ".bss"),
         (r'.ascii "bad\q"', "unsupported escape"),
     ],
 )
@@ -115,3 +116,49 @@ message: .ascii "Hi\n"
     assert rom.read_bytes() == bytes.fromhex("13 00 dd 75 00 08 41 42 04 00 0c dd") + (
         b'Hi\na"b\x00\x00\x08'
     )
+
+
+def test_initialized_data(binaries: Path, tmp_path: Path) -> None:
+    """Reject initialized data in both ROM paths while retaining it in object output."""
+    source = ".global main\nmain: hlt\n.data\n.word 0x1234"
+    obj = tmp_path / "data.o"
+    rom = tmp_path / "data.bin"
+    flat = assemble(binaries, source, rom)
+    assert flat.returncode != 0 and ".data" in flat.stderr
+    assert not rom.exists()
+    assemble(binaries, source, obj).check_returncode()
+    link = subprocess.run([binaries / "cpul", rom, obj], capture_output=True, text=True)
+    assert link.returncode != 0 and ".data" in link.stderr
+    assert not rom.exists()
+
+
+@pytest.mark.parametrize("first_size", [0, 49151])
+def test_bss_limit(binaries: Path, tmp_path: Path, first_size: int) -> None:
+    """Check exact fit and one byte past the address limit across object boundaries."""
+    main = tmp_path / "main.o"
+    data = tmp_path / "data.o"
+    rom = tmp_path / "main.bin"
+    source = f".global main\nmain: hlt\n.bss\n.res {first_size}"
+    assemble(binaries, source, main).check_returncode()
+    for extra in (0, 1):
+        assemble(binaries, f".bss\n.res {49152 - first_size + extra}", data).check_returncode()
+        result = subprocess.run(
+            [binaries / "cpul", rom, main, data], capture_output=True, text=True
+        )
+        if extra:
+            assert result.returncode != 0 and ".bss" in result.stderr
+        else:
+            result.check_returncode()
+
+
+def test_entry_preserves_reset_stub(binaries: Path, tmp_path: Path) -> None:
+    """Keep the reset jump first when the selected entry is in a later object."""
+    help_text = subprocess.check_output([binaries / "cpul", "--help"], text=True)
+    assert "--entry" in help_text and "0x0000" in help_text
+    startup = tmp_path / "startup.o"
+    program = tmp_path / "program.o"
+    rom = tmp_path / "image.bin"
+    assemble(binaries, ".extern start\njmp start", startup).check_returncode()
+    assemble(binaries, ".global start\nstart: hlt", program).check_returncode()
+    subprocess.run([binaries / "cpul", rom, startup, program, "--entry", "start"], check=True)
+    assert rom.read_bytes()[:4] == bytes.fromhex("75 00 03 dd")
