@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                 |
 | -------------- | --------------------------------------------------------------------- |
-| Status         | Open                                                                  |
+| Status         | Fixed                                                                 |
 | Severity       | High                                                                  |
 | Modules        | Assembler CLI                                                         |
 | Parts and nets | [asm_cli.cpp](../../asm_toolchain/src/asm_cli.cpp), `runPreprocessor` |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component     | State        | Affected from                     | Affected until |
-| ------------- | ------------ | --------------------------------- | -------------- |
-| Logisim       | Not affected |                                   |                |
-| Schematics    | Not affected |                                   |                |
-| PCB           | Not affected |                                   |                |
-| Microcode     | Not affected |                                   |                |
-| Assembler CLI | Affected     | Present at `adfa052` (2026-12-30) |                |
+| Component     | State        | Affected from                     | Affected until         |
+| ------------- | ------------ | --------------------------------- | ---------------------- |
+| Logisim       | Not affected |                                   |                        |
+| Schematics    | Not affected |                                   |                        |
+| PCB           | Not affected |                                   |                        |
+| Microcode     | Not affected |                                   |                        |
+| Assembler CLI | Fixed        | Present at `adfa052` (2026-12-30) | `5a76419` (2027-01-02) |
 
 The fault occurs in the host toolchain before execution. The CPU models, boards and microcode do not perform this operation.
 
@@ -33,7 +33,7 @@ The build can succeed using another file. The resulting ROM can contain unrelate
 
 ### Assembler CLI
 
-Proposed, not implemented. Invoke the preprocessor with a separate argument for the literal input path. Preserve output capture and exit status checks.
+`cpua` starts `cpp` directly and passes the source path as one argument. It captures standard output and rejects a failed preprocessor exit.
 
 ### Logisim, schematics and PCB
 
@@ -43,11 +43,15 @@ No changes required.
 
 Not recorded.
 
-## Workaround
+## Workaround for earlier versions
 
 Preprocess separately with the path passed literally, then assemble that output with `--no-preprocess`.
 
 ## Verification
+
+The regression test assembles the expected file even when its name contains a dollar sign. A preprocessor failure produces no output image.
+
+### Before the fix
 
 Place `hlt` in a file literally named `name$CASE.S` and `nop` in `name.S`. With `CASE` empty, `cpua 'name$CASE.S' name.bin` emitted `00`. Adding `--no-preprocess` emitted the expected `DD`.
 

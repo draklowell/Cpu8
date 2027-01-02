@@ -63,8 +63,8 @@ These reports cover `asm_toolchain` and its examples. The affected component is 
 | [BUG-039](BUG-039-bss-address-limit.md)          | Linker accepts BSS beyond the 16-bit address space               | Linker               | High     | Fixed  |
 | [BUG-040](BUG-040-entry-reset-address.md)        | Linker guide omits the reset address constraint                  | Linker documentation | Medium   | Fixed  |
 | [BUG-041](BUG-041-symbol-offset.md)              | Defining a new symbol discards its offset                        | Assembler            | Low      | Fixed  |
-| [BUG-042](BUG-042-extra-asm-paths.md)            | Extra input paths can overwrite assembly source                  | Assembler CLI        | High     | Open   |
-| [BUG-043](BUG-043-preprocessor-file-name.md)     | Preprocessing can select a different source file                 | Assembler CLI        | High     | Open   |
+| [BUG-042](BUG-042-extra-asm-paths.md)            | Extra input paths can overwrite assembly source                  | Assembler CLI        | High     | Fixed  |
+| [BUG-043](BUG-043-preprocessor-file-name.md)     | Preprocessing can select a different source file                 | Assembler CLI        | High     | Fixed  |
 | [BUG-044](BUG-044-repeated-source-location.md)   | Repeated line markers reorder text bytes                         | Assembler            | High     | Fixed  |
 | [BUG-045](BUG-045-cr-comment-termination.md)     | Comments swallow later lines in CR-only source                   | Assembler            | Medium   | Fixed  |
 | [BUG-046](BUG-046-section-directive-operands.md) | Section directives silently discard operands                     | Assembler            | Medium   | Fixed  |
@@ -75,5 +75,5 @@ These reports cover `asm_toolchain` and its examples. The affected component is 
 | [BUG-051](BUG-051-rom-address-limit.md)          | The linker accepts code beyond address 0xFFFF                    | Linker               | High     | Fixed  |
 | [BUG-052](BUG-052-rom-bss-overlap.md)            | ROM and BSS can occupy the same address                          | Linker               | High     | Fixed  |
 | [BUG-053](BUG-053-flat-bss-limit.md)             | Flat ROM assembly accepts impossible BSS sizes                   | Assembler CLI        | Medium   | Fixed  |
-| [BUG-054](BUG-054-overlapping-file-paths.md)     | Output paths can overwrite inputs or each other                  | Toolchain CLI        | High     | Open   |
-| [BUG-055](BUG-055-partial-object-output.md)      | Failed serialization replaces a valid object with a partial file | Object writer        | Medium   | Open   |
+| [BUG-054](BUG-054-overlapping-file-paths.md)     | Output paths can overwrite inputs or each other                  | Toolchain CLI        | High     | Fixed  |
+| [BUG-055](BUG-055-partial-object-output.md)      | Failed serialization replaces a valid object with a partial file | Object writer        | Medium   | Fixed  |
