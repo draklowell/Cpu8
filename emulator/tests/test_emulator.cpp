@@ -6,6 +6,7 @@
 #include <iostream>
 #include <limits>
 #include <sstream>
+#include <stdexcept>
 #include <string_view>
 
 namespace {
@@ -109,6 +110,18 @@ bool testInterrupt(CPU& cpu) {
     return ok;
 }
 
+bool testProgramLoad(CPU& cpu) {
+    constexpr std::size_t addressSpaceSize{65536};
+    cpu.loadProgramFromVector(std::vector<uint8_t>(addressSpaceSize, 0xDD));
+    try {
+        cpu.loadProgramFromVector(std::vector<uint8_t>(addressSpaceSize + 1, 0));
+    } catch (const std::runtime_error&) {
+        return check(cpu.readByte(0) == 0xDD && cpu.readByte(0xFFFF) == 0xDD,
+                     "A rejected program leaves memory intact");
+    }
+    return check(false, "Oversized program rejected");
+}
+
 bool testCycles(CPU& cpu, const char* tablePath) {
     std::ifstream table{tablePath};
     std::string line;
@@ -149,6 +162,7 @@ int main(const int argc, char** argv) {
     bool ok{testStack(cpu)};
     ok &= testOperations(cpu);
     ok &= testInterrupt(cpu);
+    ok &= testProgramLoad(cpu);
     ok &= testCycles(cpu, argv[1]);
     return ok ? 0 : 1;
 }

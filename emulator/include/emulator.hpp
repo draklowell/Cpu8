@@ -30,7 +30,7 @@ class CPU {
     bool halted;
     std::optional<uint8_t> interruptCode;
     bool deferInterrupt;
-    Instruction instructionTable[256];
+    Instruction instructionTable[256]{};
     std::array<std::function<int(CPU&)>, 256> opcodeHandlers;
     uint8_t STEP;
     uint8_t IR;

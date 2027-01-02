@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                                              |
 | -------------- | -------------------------------------------------------------------------------------------------- |
-| Status         | Open                                                                                               |
+| Status         | Fixed                                                                                              |
 | Severity       | High                                                                                               |
 | Modules        | Emulator                                                                                           |
 | Parts and nets | [emulator.cpp](../../emulator/src/emulator.cpp), `loadProgramFromFile` and `loadProgramFromVector` |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from        | Affected until |
-| ---------- | ------------ | -------------------- | -------------- |
-| Logisim    | Not affected |                      |                |
-| Schematics | Not affected |                      |                |
-| PCB        | Not affected |                      |                |
-| Microcode  | Not affected |                      |                |
-| Emulator   | Affected     | Present at `8cb83e1` |                |
+| Component  | State        | Affected from        | Affected until         |
+| ---------- | ------------ | -------------------- | ---------------------- |
+| Logisim    | Not affected |                      |                        |
+| Schematics | Not affected |                      |                        |
+| PCB        | Not affected |                      |                        |
+| Microcode  | Not affected |                      |                        |
+| Emulator   | Fixed        | Present at `8cb83e1` | `0e7953c` (2027-01-02) |
 
 ## Description and reproduction
 
@@ -29,4 +29,8 @@ The audit used the C++ emulator built from `8cb83e1` and the opcode CSV generate
 
 ### Emulator
 
-Proposed, not implemented. Read and validate the entire ROM before changing memory. Report missing, unreadable and oversized ROMs to the caller, preserving the previous program on failure.
+Read and validate the entire ROM before changing memory. Report missing, unreadable and oversized ROMs to the caller, preserving the previous program on failure.
+
+## Verification
+
+The tests reject missing and oversized ROMs. The CPU test checks that a failed load preserves the previous bytes.
