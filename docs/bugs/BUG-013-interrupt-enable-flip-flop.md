@@ -1,13 +1,13 @@
 # BUG-013: Interrupt enable lasts one clock
 
-| Field          | Value                                                                                               |
-| -------------- | --------------------------------------------------------------------------------------------------- |
-| Status         | Open                                                                                                |
-| Severity       | High                                                                                                |
-| Modules        | core_1                                                                                              |
-| Parts and nets | U3 (74LS109) pins 2 (J), 3 (`~K`) and 7 (`~Q`), `~{IntDisable}`, `IntEnable`                        |
-| Reported       | 2026-12-30, found while comparing the netlists with Logisim                                         |
-| Related        | [BUG-012](BUG-012-interrupt-vector-address.md), [BUG-014](BUG-014-interrupt-constant-not-driven.md) |
+| Field          | Value                                                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status         | Open                                                                                                                                                      |
+| Severity       | High                                                                                                                                                      |
+| Modules        | core_1                                                                                                                                                    |
+| Parts and nets | U3 (74LS109) pins 2 (J), 3 (`~K`) and 7 (`~Q`), `~{IntDisable}`, `IntEnable`                                                                              |
+| Reported       | 2026-12-30, found while comparing the netlists with Logisim                                                                                               |
+| Related        | [BUG-012](BUG-012-interrupt-vector-address.md), [BUG-014](BUG-014-interrupt-constant-not-driven.md), [BUG-025](BUG-025-unsynchronized-external-inputs.md) |
 
 ## Affected components
 

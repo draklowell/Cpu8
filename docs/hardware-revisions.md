@@ -78,7 +78,7 @@ Verified by comparing the symbol instances in `f0b0a7a` and `70c3eae`. The 74LS5
 | `alu_hub` operands  | `test_19_jan/debug_13` runs `inc ac` with `AC` = `0x64` and gets `0x74`. `debug_11` gets `0x70` from `0x60`. The correct results are `0x65` and `0x61`.                                                                                                                                                   | The ALU path did not work in those runs. `inc` alone does not separate missing rework from another fault. Unresolved.                                                                              |
 | EEPROM pin 27       | The normal bank executed `nop`, `ldi`, `inc`, `st` and `hlt`. That bank is safe with `WE#` low as well.                                                                                                                                                                                                   | No evidence for or against rework. Unresolved.                                                                                                                                                     |
 
-In run 13 the step counter also skipped steps (2 to 4 and 6 to 8). `st [0x4000]` wrote to `0x4040` as a result. The cause was not investigated.
+In run 13 the step counter also skipped steps (2 to 4 and 6 to 8). `st [0x4000]` wrote to `0x4040` as a result. The skips also occur in other runs of 19 January and on 21 January. [BUG-021](bugs/BUG-021-clock-input-conditioning.md) evaluates them.
 
 ## Reproduction
 
