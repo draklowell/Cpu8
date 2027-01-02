@@ -118,9 +118,16 @@ int main(const int argc, char** argv) try {
         return 1;
     }
 
+    if (options.mapfile) {
+        util::requireDistinctPaths(output_path, options.map_path);
+    }
     std::vector<obj::ObjectFile> objects;
     objects.reserve(input_paths.size());
     for (const auto& path : input_paths) {
+        util::requireDistinctPaths(path, output_path);
+        if (options.mapfile) {
+            util::requireDistinctPaths(path, options.map_path);
+        }
         objects.push_back(obj::Serializer::readFromFile(path));
     }
 

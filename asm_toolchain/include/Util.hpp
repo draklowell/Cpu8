@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <exception>
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <utility>
@@ -54,6 +55,23 @@ inline void validateAddressRange(const char* name, const uint32_t base,
     if (base > kAddressSpaceSize || size > kAddressSpaceSize - base) {
         throw Error{ErrorKind::Link,
                     std::string{name} + " exceeds the 16-bit address space"};
+    }
+}
+
+inline void requireDistinctPaths(const std::filesystem::path& first,
+                                 const std::filesystem::path& second) {
+    namespace fs = std::filesystem;
+    const bool firstExists{fs::exists(first)};
+    const bool secondExists{fs::exists(second)};
+    if ((!firstExists && fs::is_symlink(first)) ||
+        (!secondExists && fs::is_symlink(second))) {
+        throw Error{ErrorKind::File, "Cannot resolve dangling symlink"};
+    }
+    if ((firstExists && secondExists && fs::equivalent(first, second)) ||
+        fs::weakly_canonical(fs::absolute(first)) ==
+            fs::weakly_canonical(fs::absolute(second))) {
+        throw Error{ErrorKind::Option, "Conflicting file paths: " + first.string() +
+                                           " and " + second.string()};
     }
 }
 } // namespace util

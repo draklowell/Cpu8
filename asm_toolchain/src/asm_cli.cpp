@@ -50,18 +50,6 @@ void printUsage() {
     return output;
 }
 
-[[nodiscard]] std::string
-determineOutputPath(const std::vector<std::string>& positional,
-                    const std::string& explicitOutput) {
-    if (!explicitOutput.empty()) {
-        return explicitOutput;
-    }
-    if (positional.size() >= 2) {
-        return positional[1];
-    }
-    return std::string();
-}
-
 } // namespace
 
 int main(const int argc, char** argv) {
@@ -83,7 +71,11 @@ int main(const int argc, char** argv) {
         } else if (arg == "--verbose") {
             verbose = true;
         } else if (arg == "-o") {
-            if (i + 1 >= argc) {
+            if (!outputPath.empty()) {
+                std::cerr << "Output path specified more than once\n";
+                return 1;
+            }
+            if (i + 1 >= argc || !argv[i + 1][0]) {
                 std::cerr << "Missing argument after -o\n";
                 printUsage();
                 return 1;
@@ -104,8 +96,15 @@ int main(const int argc, char** argv) {
         return 1;
     }
 
-    const std::string inputPath = positional.front();
-    outputPath = determineOutputPath(positional, outputPath);
+    if (positional.size() > (outputPath.empty() ? 2U : 1U)) {
+        std::cerr << "Expected one input file and one output path\n";
+        printUsage();
+        return 1;
+    }
+    const auto& inputPath{positional.front()};
+    if (positional.size() == 2) {
+        outputPath = positional[1];
+    }
 
     if (outputPath.empty()) {
         std::cerr << "Output file is required\n";
@@ -114,6 +113,7 @@ int main(const int argc, char** argv) {
     }
 
     try {
+        util::requireDistinctPaths(inputPath, outputPath);
         asmx::ParseResult parsed;
         if (runCpp) {
             const std::string preprocessed = runPreprocessor(inputPath);
