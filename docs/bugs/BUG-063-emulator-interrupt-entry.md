@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                               |
 | -------------- | ----------------------------------------------------------------------------------- |
-| Status         | Open                                                                                |
+| Status         | Fixed                                                                               |
 | Severity       | High                                                                                |
 | Modules        | Emulator                                                                            |
 | Parts and nets | [emulator.cpp](../../emulator/src/emulator.cpp), `op_inth` and `executeInstruction` |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from        | Affected until |
-| ---------- | ------------ | -------------------- | -------------- |
-| Logisim    | Not affected |                      |                |
-| Schematics | Not affected |                      |                |
-| PCB        | Not affected |                      |                |
-| Microcode  | Not affected |                      |                |
-| Emulator   | Affected     | Present at `8cb83e1` |                |
+| Component  | State        | Affected from        | Affected until         |
+| ---------- | ------------ | -------------------- | ---------------------- |
+| Logisim    | Not affected |                      |                        |
+| Schematics | Not affected |                      |                        |
+| PCB        | Not affected |                      |                        |
+| Microcode  | Not affected |                      |                        |
+| Emulator   | Fixed        | Present at `8cb83e1` | `2a6d872` (2027-01-02) |
 
 ## Description and reproduction
 
@@ -29,4 +29,8 @@ The audit used the C++ emulator built from `8cb83e1` and the opcode CSV generate
 
 ### Emulator
 
-Proposed, not implemented. Accept a queued interrupt at an instruction boundary when enabled, push the next instruction address, and read the big-endian vector at `0x1C00 + code`.
+Accept a queued interrupt at an instruction boundary when enabled, push the next instruction address, and read the big-endian vector at `0x1C00 + code`.
+
+## Verification
+
+The regression requests an interrupt while disabled, enables interrupts, checks the stack and vector, and returns to the interrupted program.

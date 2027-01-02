@@ -84,17 +84,17 @@ These reports compare the C++ emulator with the implemented [ISA](../architectur
 
 | ID                                               | Bug                                                       | Component | Severity | Status |
 | ------------------------------------------------ | --------------------------------------------------------- | --------- | -------- | ------ |
-| [BUG-056](BUG-056-emulator-stack.md)             | Stack operations use the wrong addresses and word order   | Emulator  | High     | Open   |
-| [BUG-057](BUG-057-emulator-indexed-load.md)      | Indexed loads return an address byte                      | Emulator  | High     | Open   |
-| [BUG-058](BUG-058-emulator-carry-jump.md)        | jcx uses the zero flag                                    | Emulator  | High     | Open   |
-| [BUG-059](BUG-059-emulator-compare-registers.md) | Compare opcodes select the wrong register                 | Emulator  | High     | Open   |
-| [BUG-060](BUG-060-emulator-flag-layout.md)       | FR exposes flags in the wrong bits                        | Emulator  | High     | Open   |
-| [BUG-061](BUG-061-emulator-shift-flags.md)       | Shift instructions overwrite flags                        | Emulator  | High     | Open   |
-| [BUG-062](BUG-062-emulator-cycles.md)            | Emulator cycle counts differ from the microcode           | Emulator  | Medium   | Open   |
-| [BUG-063](BUG-063-emulator-interrupt-entry.md)   | The emulator cannot enter interrupt handlers              | Emulator  | High     | Open   |
-| [BUG-064](BUG-064-emulator-reset-state.md)       | Reset starts with a different stack and interrupt state   | Emulator  | Medium   | Open   |
-| [BUG-065](BUG-065-emulator-undefined-opcode.md)  | Undefined opcodes let the emulator keep executing         | Emulator  | High     | Open   |
-| [BUG-066](BUG-066-emulator-logic-carry.md)       | NAND and XOR discard the modeled ALU carry                | Emulator  | Medium   | Open   |
+| [BUG-056](BUG-056-emulator-stack.md)             | Stack operations use the wrong addresses and word order   | Emulator  | High     | Fixed  |
+| [BUG-057](BUG-057-emulator-indexed-load.md)      | Indexed loads return an address byte                      | Emulator  | High     | Fixed  |
+| [BUG-058](BUG-058-emulator-carry-jump.md)        | jcx uses the zero flag                                    | Emulator  | High     | Fixed  |
+| [BUG-059](BUG-059-emulator-compare-registers.md) | Compare opcodes select the wrong register                 | Emulator  | High     | Fixed  |
+| [BUG-060](BUG-060-emulator-flag-layout.md)       | FR exposes flags in the wrong bits                        | Emulator  | High     | Fixed  |
+| [BUG-061](BUG-061-emulator-shift-flags.md)       | Shift instructions overwrite flags                        | Emulator  | High     | Fixed  |
+| [BUG-062](BUG-062-emulator-cycles.md)            | Emulator cycle counts differ from the microcode           | Emulator  | Medium   | Fixed  |
+| [BUG-063](BUG-063-emulator-interrupt-entry.md)   | The emulator cannot enter interrupt handlers              | Emulator  | High     | Fixed  |
+| [BUG-064](BUG-064-emulator-reset-state.md)       | Reset starts with a different stack and interrupt state   | Emulator  | Medium   | Fixed  |
+| [BUG-065](BUG-065-emulator-undefined-opcode.md)  | Undefined opcodes let the emulator keep executing         | Emulator  | High     | Fixed  |
+| [BUG-066](BUG-066-emulator-logic-carry.md)       | NAND and XOR discard the modeled ALU carry                | Emulator  | Medium   | Fixed  |
 | [BUG-067](BUG-067-emulator-program-load.md)      | ROM loading can run a partial or missing program          | Emulator  | High     | Open   |
 | [BUG-068](BUG-068-emulator-metadata-load.md)     | Invalid instruction metadata is accepted or misread       | Emulator  | Medium   | Open   |
 | [BUG-069](BUG-069-emulator-cli-arguments.md)     | Malformed step counts abort or run with a different limit | Emulator  | Medium   | Open   |

@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                             |
 | -------------- | --------------------------------------------------------------------------------- |
-| Status         | Open                                                                              |
+| Status         | Fixed                                                                             |
 | Severity       | High                                                                              |
 | Modules        | Emulator                                                                          |
 | Parts and nets | [emulator.cpp](../../emulator/src/emulator.cpp), `pushByte`, `popByte`, `popWord` |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from        | Affected until |
-| ---------- | ------------ | -------------------- | -------------- |
-| Logisim    | Not affected |                      |                |
-| Schematics | Not affected |                      |                |
-| PCB        | Not affected |                      |                |
-| Microcode  | Not affected |                      |                |
-| Emulator   | Affected     | Present at `8cb83e1` |                |
+| Component  | State        | Affected from        | Affected until         |
+| ---------- | ------------ | -------------------- | ---------------------- |
+| Logisim    | Not affected |                      |                        |
+| Schematics | Not affected |                      |                        |
+| PCB        | Not affected |                      |                        |
+| Microcode  | Not affected |                      |                        |
+| Emulator   | Fixed        | Present at `8cb83e1` | `2a6d872` (2027-01-02) |
 
 ## Description and reproduction
 
@@ -29,4 +29,8 @@ The audit used the C++ emulator built from `8cb83e1` and the opcode CSV generate
 
 ### Emulator
 
-Proposed, not implemented. Write before decrementing on push. Increment before reading on pop and read the high byte first for words.
+Write before decrementing on push. Increment before reading on pop and read the high byte first for words.
+
+## Verification
+
+The regression test checks stack bytes, a word round trip, and a call and return.

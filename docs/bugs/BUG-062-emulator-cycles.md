@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                                           |
 | -------------- | ----------------------------------------------------------------------------------------------- |
-| Status         | Open                                                                                            |
+| Status         | Fixed                                                                                           |
 | Severity       | Medium                                                                                          |
 | Modules        | Emulator                                                                                        |
 | Parts and nets | [emulator.cpp](../../emulator/src/emulator.cpp), ALU handlers and conditional jumps and returns |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from        | Affected until |
-| ---------- | ------------ | -------------------- | -------------- |
-| Logisim    | Not affected |                      |                |
-| Schematics | Not affected |                      |                |
-| PCB        | Not affected |                      |                |
-| Microcode  | Not affected |                      |                |
-| Emulator   | Affected     | Present at `8cb83e1` |                |
+| Component  | State        | Affected from        | Affected until         |
+| ---------- | ------------ | -------------------- | ---------------------- |
+| Logisim    | Not affected |                      |                        |
+| Schematics | Not affected |                      |                        |
+| PCB        | Not affected |                      |                        |
+| Microcode  | Not affected |                      |                        |
+| Emulator   | Fixed        | Present at `8cb83e1` | `2a6d872` (2027-01-02) |
 
 ## Description and reproduction
 
@@ -29,4 +29,8 @@ The audit used the C++ emulator built from `8cb83e1` and the opcode CSV generate
 
 ### Emulator
 
-Proposed, not implemented. Match the generated cycle ranges and refresh the bundled table. Check the complete table in the test suite.
+Match the generated cycle ranges and refresh the bundled table. Check the complete table in the test suite.
+
+## Verification
+
+The regression compares the min and max cycle counts of all 222 opcodes with the generated CSV.

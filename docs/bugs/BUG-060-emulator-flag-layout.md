@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                              |
 | -------------- | ---------------------------------------------------------------------------------- |
-| Status         | Open                                                                               |
+| Status         | Fixed                                                                              |
 | Severity       | High                                                                               |
 | Modules        | Emulator                                                                           |
 | Parts and nets | [emulator.cpp](../../emulator/src/emulator.cpp), `setFlags` and the flag accessors |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from        | Affected until |
-| ---------- | ------------ | -------------------- | -------------- |
-| Logisim    | Not affected |                      |                |
-| Schematics | Not affected |                      |                |
-| PCB        | Not affected |                      |                |
-| Microcode  | Not affected |                      |                |
-| Emulator   | Affected     | Present at `8cb83e1` |                |
+| Component  | State        | Affected from        | Affected until         |
+| ---------- | ------------ | -------------------- | ---------------------- |
+| Logisim    | Not affected |                      |                        |
+| Schematics | Not affected |                      |                        |
+| PCB        | Not affected |                      |                        |
+| Microcode  | Not affected |                      |                        |
+| Emulator   | Fixed        | Present at `8cb83e1` | `2a6d872` (2027-01-02) |
 
 ## Description and reproduction
 
@@ -29,4 +29,8 @@ The audit used the C++ emulator built from `8cb83e1` and the opcode CSV generate
 
 ### Emulator
 
-Proposed, not implemented. Read and write `S`, inverted carry and `Z` at bits 5, 6 and 7. Preserve the other five bits.
+Read and write `S`, inverted carry and `Z` at bits 5, 6 and 7. Preserve the other five bits.
+
+## Verification
+
+The regression stores `FR` in memory and confirms that a flag update preserves the lower bits.
