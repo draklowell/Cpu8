@@ -449,3 +449,27 @@ def test_linker_path_aliases(binaries: Path, tmp_path: Path) -> None:
         assert result.returncode == 1
         assert not rom.exists()
         assert obj.read_bytes() == original
+
+
+def test_literal_preprocessor_path(
+    binaries: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pass the exact source path to cpp even when it contains shell metacharacters."""
+    monkeypatch.setenv("CASE", "")
+    source = tmp_path / "file $CASE.S"
+    source.write_text("#define STOP hlt\nSTOP\n")
+    (tmp_path / "file .S").write_text("nop\n")
+    rom = tmp_path / "literal.bin"
+    subprocess.run([binaries / "cpua", source, rom], check=True)
+    assert rom.read_bytes()[0] == 0xDD
+
+
+def test_preprocessor_failure(binaries: Path, tmp_path: Path) -> None:
+    """Stop assembly when cpp fails after producing partial output."""
+    source = tmp_path / "broken.S"
+    source.write_text("hlt\n#error broken\n")
+    rom = tmp_path / "broken.bin"
+    result = subprocess.run([binaries / "cpua", source, rom], capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "Preprocessor failed" in result.stderr
+    assert not rom.exists()

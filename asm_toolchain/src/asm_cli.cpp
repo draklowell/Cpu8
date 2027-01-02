@@ -7,11 +7,13 @@
 #include "Util.hpp"
 
 #include <array>
+#include <cerrno>
 #include <cstdint>
-#include <cstdio>
 #include <exception>
 #include <iostream>
 #include <string>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <vector>
 
 namespace {
@@ -27,22 +29,52 @@ void printUsage() {
 }
 
 [[nodiscard]] std::string runPreprocessor(const std::string& path) {
-    const std::string command{"cpp -E \"" + path + "\""};
-    FILE* const pipe{popen(command.c_str(), "r")};
-    if (!pipe) {
+    std::array<int, 2> descriptors{};
+    if (pipe(descriptors.data()) != 0) {
+        throw util::Error{util::ErrorKind::File, "Failed to create preprocessor pipe"};
+    }
+
+    const auto child{fork()};
+    if (child == 0) {
+        close(descriptors[0]);
+        if (dup2(descriptors[1], STDOUT_FILENO) == -1) {
+            _exit(1);
+        }
+        if (descriptors[1] != STDOUT_FILENO) {
+            close(descriptors[1]);
+        }
+        execlp("cpp", "cpp", "-E", path.c_str(), static_cast<char*>(nullptr));
+        _exit(1);
+    }
+
+    close(descriptors[1]);
+    if (child < 0) {
+        close(descriptors[0]);
         throw util::Error{util::ErrorKind::Assembly,
                           "Failed to invoke preprocessor: cpp"};
     }
 
     std::string output;
     std::array<char, 4096> buffer{};
-    std::size_t bytes_read = 0;
-    while ((bytes_read = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0U) {
-        output.append(buffer.data(), bytes_read);
+    ssize_t count{};
+    while ((count = read(descriptors[0], buffer.data(), buffer.size())) != 0) {
+        if (count < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            break;
+        }
+        output.append(buffer.data(), static_cast<std::size_t>(count));
     }
+    close(descriptors[0]);
 
-    const int status = pclose(pipe);
-    if (status != 0) {
+    int status{};
+    while (waitpid(child, &status, 0) == -1) {
+        if (errno != EINTR) {
+            throw util::Error{util::ErrorKind::Assembly, "Failed to wait for cpp"};
+        }
+    }
+    if (count < 0 || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
         throw util::Error{util::ErrorKind::Assembly,
                           "Preprocessor failed for file: " + path};
     }
