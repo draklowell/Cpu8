@@ -95,7 +95,7 @@ These reports compare the C++ emulator with the implemented [ISA](../architectur
 | [BUG-064](BUG-064-emulator-reset-state.md)       | Reset starts with a different stack and interrupt state   | Emulator  | Medium   | Fixed  |
 | [BUG-065](BUG-065-emulator-undefined-opcode.md)  | Undefined opcodes let the emulator keep executing         | Emulator  | High     | Fixed  |
 | [BUG-066](BUG-066-emulator-logic-carry.md)       | NAND and XOR discard the modeled ALU carry                | Emulator  | Medium   | Fixed  |
-| [BUG-067](BUG-067-emulator-program-load.md)      | ROM loading can run a partial or missing program          | Emulator  | High     | Open   |
-| [BUG-068](BUG-068-emulator-metadata-load.md)     | Invalid instruction metadata is accepted or misread       | Emulator  | Medium   | Open   |
-| [BUG-069](BUG-069-emulator-cli-arguments.md)     | Malformed step counts abort or run with a different limit | Emulator  | Medium   | Open   |
-| [BUG-070](BUG-070-emulator-memory-dump.md)       | Memory dumps wrap at the end of address space             | Emulator  | Low      | Open   |
+| [BUG-067](BUG-067-emulator-program-load.md)      | ROM loading can run a partial or missing program          | Emulator  | High     | Fixed  |
+| [BUG-068](BUG-068-emulator-metadata-load.md)     | Invalid instruction metadata is accepted or misread       | Emulator  | Medium   | Fixed  |
+| [BUG-069](BUG-069-emulator-cli-arguments.md)     | Malformed step counts abort or run with a different limit | Emulator  | Medium   | Fixed  |
+| [BUG-070](BUG-070-emulator-memory-dump.md)       | Memory dumps wrap at the end of address space             | Emulator  | Low      | Fixed  |

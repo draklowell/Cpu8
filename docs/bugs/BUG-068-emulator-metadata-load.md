@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                   |
 | -------------- | ----------------------------------------------------------------------- |
-| Status         | Open                                                                    |
+| Status         | Fixed                                                                   |
 | Severity       | Medium                                                                  |
 | Modules        | Emulator                                                                |
 | Parts and nets | [emulator.cpp](../../emulator/src/emulator.cpp), `loadInstructionTable` |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from        | Affected until |
-| ---------- | ------------ | -------------------- | -------------- |
-| Logisim    | Not affected |                      |                |
-| Schematics | Not affected |                      |                |
-| PCB        | Not affected |                      |                |
-| Microcode  | Not affected |                      |                |
-| Emulator   | Affected     | Present at `8cb83e1` |                |
+| Component  | State        | Affected from        | Affected until         |
+| ---------- | ------------ | -------------------- | ---------------------- |
+| Logisim    | Not affected |                      |                        |
+| Schematics | Not affected |                      |                        |
+| PCB        | Not affected |                      |                        |
+| Microcode  | Not affected |                      |                        |
+| Emulator   | Fixed        | Present at `8cb83e1` | `0e7953c` (2027-01-02) |
 
 ## Description and reproduction
 
@@ -29,4 +29,8 @@ The audit used the C++ emulator built from `8cb83e1` and the opcode CSV generate
 
 ### Emulator
 
-Proposed, not implemented. Require a complete, valid table, reject malformed, duplicate or out-of-range entries, and store max and min in the declared order.
+Require a complete, valid table, reject malformed, duplicate or out-of-range entries, and store max and min in the declared order.
+
+## Verification
+
+The CLI tests reject missing metadata, short rows, out-of-range values, duplicate opcodes and missing opcodes.
