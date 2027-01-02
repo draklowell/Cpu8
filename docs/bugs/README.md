@@ -70,10 +70,10 @@ These reports cover `asm_toolchain` and its examples. The affected component is 
 | [BUG-046](BUG-046-section-directive-operands.md) | Section directives silently discard operands                     | Assembler            | Medium   | Open   |
 | [BUG-047](BUG-047-undefined-local-word.md)       | An undefined local word can bind to another object               | Assembler and linker | High     | Open   |
 | [BUG-048](BUG-048-weak-symbol-override.md)       | A strong definition cannot override a weak symbol                | Linker               | Medium   | Open   |
-| [BUG-049](BUG-049-word-relocation-offset.md)     | Large data relocation offsets wrap to zero                       | Assembler            | High     | Open   |
-| [BUG-050](BUG-050-relocation-input-bounds.md)    | Relocations can overwrite the next input section                 | Linker               | High     | Open   |
-| [BUG-051](BUG-051-rom-address-limit.md)          | The linker accepts code beyond address 0xFFFF                    | Linker               | High     | Open   |
-| [BUG-052](BUG-052-rom-bss-overlap.md)            | ROM and BSS can occupy the same address                          | Linker               | High     | Open   |
-| [BUG-053](BUG-053-flat-bss-limit.md)             | Flat ROM assembly accepts impossible BSS sizes                   | Assembler CLI        | Medium   | Open   |
+| [BUG-049](BUG-049-word-relocation-offset.md)     | Large data relocation offsets wrap to zero                       | Assembler            | High     | Fixed  |
+| [BUG-050](BUG-050-relocation-input-bounds.md)    | Relocations can overwrite the next input section                 | Linker               | High     | Fixed  |
+| [BUG-051](BUG-051-rom-address-limit.md)          | The linker accepts code beyond address 0xFFFF                    | Linker               | High     | Fixed  |
+| [BUG-052](BUG-052-rom-bss-overlap.md)            | ROM and BSS can occupy the same address                          | Linker               | High     | Fixed  |
+| [BUG-053](BUG-053-flat-bss-limit.md)             | Flat ROM assembly accepts impossible BSS sizes                   | Assembler CLI        | Medium   | Fixed  |
 | [BUG-054](BUG-054-overlapping-file-paths.md)     | Output paths can overwrite inputs or each other                  | Toolchain CLI        | High     | Open   |
 | [BUG-055](BUG-055-partial-object-output.md)      | Failed serialization replaces a valid object with a partial file | Object writer        | Medium   | Open   |

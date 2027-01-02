@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                                  |
 | -------------- | -------------------------------------------------------------------------------------- |
-| Status         | Open                                                                                   |
+| Status         | Fixed                                                                                  |
 | Severity       | High                                                                                   |
 | Modules        | Assembler                                                                              |
 | Parts and nets | [Directives.cpp](../../asm_toolchain/src/Directives.cpp), `Directives::emitPass2`      |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from                     | Affected until |
-| ---------- | ------------ | --------------------------------- | -------------- |
-| Logisim    | Not affected |                                   |                |
-| Schematics | Not affected |                                   |                |
-| PCB        | Not affected |                                   |                |
-| Microcode  | Not affected |                                   |                |
-| Assembler  | Affected     | Present at `adfa052` (2026-12-30) |                |
+| Component  | State        | Affected from                     | Affected until         |
+| ---------- | ------------ | --------------------------------- | ---------------------- |
+| Logisim    | Not affected |                                   |                        |
+| Schematics | Not affected |                                   |                        |
+| PCB        | Not affected |                                   |                        |
+| Microcode  | Not affected |                                   |                        |
+| Assembler  | Fixed        | Present at `adfa052` (2026-12-30) | `61e4687` (2027-01-02) |
 
 The fault occurs in the host toolchain before execution. The CPU models, boards and microcode do not perform this operation.
 
@@ -33,7 +33,7 @@ A relocation at byte 65,536 patches the first word of the section. The intended 
 
 ### Assembler
 
-Proposed, not implemented. Compute the offset in the original wide type and reject values above `0xFFFF` before constructing a relocation. Check both data sections.
+The assembler checks each symbolic data word's section-relative offset before narrowing it to 16 bits. The check covers `.data` and `.rodata` as well as `.text`.
 
 ### Logisim, schematics and PCB
 
@@ -43,11 +43,15 @@ No changes required.
 
 Not recorded.
 
-## Workaround
+## Workaround for earlier versions
 
 Keep symbolic words within the representable range and inspect the relocation offsets with `cpu_objdump`.
 
 ## Verification
+
+Tests accept a representable symbolic word offset and reject offset 65,536 in all three emitting sections.
+
+### Before the fix
 
 Define `main` at a `nop` and `label` at the next `hlt`. In `.rodata`, emit 65,536 copies of byte `0x41` followed by `.word label`. `cpu_objdump` showed an `ABS16` relocation at offset 0. Linking with `--rom-size 0` produced `00 DD 00 01 41` at the start and `00 00` at the end. With 65,535 prefix bytes the offset was 65,535. At offset 65,536 in `.text`, the assembler rejected the relocation.
 

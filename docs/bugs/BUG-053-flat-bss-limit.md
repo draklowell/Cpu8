@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Status         | Open                                                                                                                   |
+| Status         | Fixed                                                                                                                  |
 | Severity       | Medium                                                                                                                 |
 | Modules        | Assembler CLI                                                                                                          |
 | Parts and nets | [asm_cli.cpp](../../asm_toolchain/src/asm_cli.cpp), `main` flat ROM output                                             |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component     | State        | Affected from                     | Affected until |
-| ------------- | ------------ | --------------------------------- | -------------- |
-| Logisim       | Not affected |                                   |                |
-| Schematics    | Not affected |                                   |                |
-| PCB           | Not affected |                                   |                |
-| Microcode     | Not affected |                                   |                |
-| Assembler CLI | Affected     | Present at `adfa052` (2026-12-30) |                |
+| Component     | State        | Affected from                     | Affected until         |
+| ------------- | ------------ | --------------------------------- | ---------------------- |
+| Logisim       | Not affected |                                   |                        |
+| Schematics    | Not affected |                                   |                        |
+| PCB           | Not affected |                                   |                        |
+| Microcode     | Not affected |                                   |                        |
+| Assembler CLI | Fixed        | Present at `adfa052` (2026-12-30) | `61e4687` (2027-01-02) |
 
 The fault occurs in the host toolchain before execution. The CPU models, boards and microcode do not perform this operation.
 
@@ -33,7 +33,7 @@ With no symbolic references, the same program can succeed as a flat ROM and fail
 
 ### Assembler CLI
 
-Proposed, not implemented. Apply the same BSS base and exclusive-end check to flat output. Keep the final placement check in the linker for relocatable inputs.
+The assembler checks flat BSS against the same address limit and RAM base used by the linker.
 
 ### Logisim, schematics and PCB
 
@@ -43,11 +43,15 @@ No changes required.
 
 Not recorded.
 
-## Workaround
+## Workaround for earlier versions
 
 Build an object and run `cpul` to validate the aggregate BSS extent.
 
 ## Verification
+
+Tests accept a flat image with 49,152 reserved bytes and reject 49,153.
+
+### Before the fix
 
 Assemble the input below with `cpua --no-preprocess`. Flat output succeeded and started with `DD`. Building an object and linking it failed with `.bss exceeds the 16-bit address space`. Reducing the count to 49,152 made the link succeed. The flat path also accepted `.res 4294967295`.
 

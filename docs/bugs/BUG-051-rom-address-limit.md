@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                                                                                      |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status         | Open                                                                                                                                       |
+| Status         | Fixed                                                                                                                                      |
 | Severity       | High                                                                                                                                       |
 | Modules        | Linker                                                                                                                                     |
 | Parts and nets | [SectionMerger.cpp](../../asm_toolchain/src/SectionMerger.cpp), `SectionMerger::plan` and [Linker.cpp](../../asm_toolchain/src/Linker.cpp) |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from                     | Affected until |
-| ---------- | ------------ | --------------------------------- | -------------- |
-| Logisim    | Not affected |                                   |                |
-| Schematics | Not affected |                                   |                |
-| PCB        | Not affected |                                   |                |
-| Microcode  | Not affected |                                   |                |
-| Linker     | Affected     | Present at `adfa052` (2026-12-30) |                |
+| Component  | State        | Affected from                     | Affected until         |
+| ---------- | ------------ | --------------------------------- | ---------------------- |
+| Logisim    | Not affected |                                   |                        |
+| Schematics | Not affected |                                   |                        |
+| PCB        | Not affected |                                   |                        |
+| Microcode  | Not affected |                                   |                        |
+| Linker     | Fixed        | Present at `adfa052` (2026-12-30) | `61e4687` (2027-01-02) |
 
 The fault occurs in the host toolchain before execution. The CPU models, boards and microcode do not perform this operation.
 
@@ -33,7 +33,7 @@ An exported function or entry can have address `0x10000`. The program counter ca
 
 ### Linker
 
-Proposed, not implemented. Use wide arithmetic to check that the ROM origin plus the aligned payload does not exceed `0x10000`. Validate the selected entry against the CPU address range as well.
+The linker checks aligned section extents and the requested ROM image size against the 16-bit address space before allocating the merged image.
 
 ### Logisim, schematics and PCB
 
@@ -43,11 +43,15 @@ No changes required.
 
 Not recorded.
 
-## Workaround
+## Workaround for earlier versions
 
 Keep the default size limit or enforce the target's capacity before linking.
 
 ## Verification
+
+Tests accept exactly 65,536 bytes and reject one extra byte in either code or data, or in the configured ROM size.
+
+### Before the fix
 
 Export `main` at an initial `hlt`, append 65,535 data bytes and export `last` at another `hlt`. With `--rom-size 0 --map image.map`, `cpul` wrote 65,537 bytes and listed `0x10000 GLOBAL last`. Selecting `--entry last` also succeeded. Reducing the data by one byte placed `last` at `0xFFFF`.
 
