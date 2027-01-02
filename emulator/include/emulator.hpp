@@ -3,7 +3,9 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
+#include <vector>
 
 struct Instruction {
     uint8_t opcode;
@@ -26,6 +28,8 @@ class CPU {
     uint64_t cyclesCount;
     bool interruptsEnabled;
     bool halted;
+    std::optional<uint8_t> interruptCode;
+    bool deferInterrupt;
     Instruction instructionTable[256];
     std::array<std::function<int(CPU&)>, 256> opcodeHandlers;
     uint8_t STEP;
@@ -75,11 +79,10 @@ class CPU {
 
     // Flags
     void setFlags(int result, bool carryFlag);
-    bool flagZ() const { return (FR & 0x01) != 0; } // Zero flag (bit0)
-    bool flagC() const {
-        return (FR & 0x02) == 0;
-    } // Carry flag (bit1 inverted: return true if FR bit1 is 0)
-    bool flagS() const { return (FR & 0x04) != 0; } // Sign flag (bit2)
+    [[nodiscard]] bool flagZ() const noexcept { return (FR & 0x80) != 0; }
+    [[nodiscard]] bool flagC() const noexcept { return (FR & 0x40) == 0; }
+    [[nodiscard]] bool flagS() const noexcept { return (FR & 0x20) != 0; }
+    void requestInterrupt(uint8_t code) noexcept { interruptCode = code; }
 
     // MEMORY ACCESS
     // read
@@ -128,7 +131,7 @@ class CPU {
         interruptsEnabled = false;
         return 4;
     }
-    int op_inth();
+    int op_inth(uint8_t code = 0);
     // LOAD
     int op_ldi_byte(uint8_t& reg);
     int op_ldi_word_SP();
