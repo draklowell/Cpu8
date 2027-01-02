@@ -7,11 +7,13 @@
 #include "Util.hpp"
 
 #include <array>
+#include <cerrno>
 #include <cstdint>
-#include <cstdio>
 #include <exception>
 #include <iostream>
 #include <string>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <vector>
 
 namespace {
@@ -27,39 +29,57 @@ void printUsage() {
 }
 
 [[nodiscard]] std::string runPreprocessor(const std::string& path) {
-    const std::string command{"cpp -E \"" + path + "\""};
-    FILE* const pipe{popen(command.c_str(), "r")};
-    if (!pipe) {
+    std::array<int, 2> descriptors{};
+    if (pipe(descriptors.data()) != 0) {
+        throw util::Error{util::ErrorKind::File, "Failed to create preprocessor pipe"};
+    }
+
+    const auto child{fork()};
+    if (child == 0) {
+        close(descriptors[0]);
+        if (dup2(descriptors[1], STDOUT_FILENO) == -1) {
+            _exit(1);
+        }
+        if (descriptors[1] != STDOUT_FILENO) {
+            close(descriptors[1]);
+        }
+        execlp("cpp", "cpp", "-E", path.c_str(), static_cast<char*>(nullptr));
+        _exit(1);
+    }
+
+    close(descriptors[1]);
+    if (child < 0) {
+        close(descriptors[0]);
         throw util::Error{util::ErrorKind::Assembly,
                           "Failed to invoke preprocessor: cpp"};
     }
 
     std::string output;
     std::array<char, 4096> buffer{};
-    std::size_t bytes_read = 0;
-    while ((bytes_read = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0U) {
-        output.append(buffer.data(), bytes_read);
+    ssize_t count{};
+    while ((count = read(descriptors[0], buffer.data(), buffer.size())) != 0) {
+        if (count < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            break;
+        }
+        output.append(buffer.data(), static_cast<std::size_t>(count));
     }
+    close(descriptors[0]);
 
-    const int status = pclose(pipe);
-    if (status != 0) {
+    int status{};
+    while (waitpid(child, &status, 0) == -1) {
+        if (errno != EINTR) {
+            throw util::Error{util::ErrorKind::Assembly, "Failed to wait for cpp"};
+        }
+    }
+    if (count < 0 || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
         throw util::Error{util::ErrorKind::Assembly,
                           "Preprocessor failed for file: " + path};
     }
 
     return output;
-}
-
-[[nodiscard]] std::string
-determineOutputPath(const std::vector<std::string>& positional,
-                    const std::string& explicitOutput) {
-    if (!explicitOutput.empty()) {
-        return explicitOutput;
-    }
-    if (positional.size() >= 2) {
-        return positional[1];
-    }
-    return std::string();
 }
 
 } // namespace
@@ -83,7 +103,11 @@ int main(const int argc, char** argv) {
         } else if (arg == "--verbose") {
             verbose = true;
         } else if (arg == "-o") {
-            if (i + 1 >= argc) {
+            if (!outputPath.empty()) {
+                std::cerr << "Output path specified more than once\n";
+                return 1;
+            }
+            if (i + 1 >= argc || !argv[i + 1][0]) {
                 std::cerr << "Missing argument after -o\n";
                 printUsage();
                 return 1;
@@ -104,8 +128,15 @@ int main(const int argc, char** argv) {
         return 1;
     }
 
-    const std::string inputPath = positional.front();
-    outputPath = determineOutputPath(positional, outputPath);
+    if (positional.size() > (outputPath.empty() ? 2U : 1U)) {
+        std::cerr << "Expected one input file and one output path\n";
+        printUsage();
+        return 1;
+    }
+    const auto& inputPath{positional.front()};
+    if (positional.size() == 2) {
+        outputPath = positional[1];
+    }
 
     if (outputPath.empty()) {
         std::cerr << "Output file is required\n";
@@ -114,6 +145,7 @@ int main(const int argc, char** argv) {
     }
 
     try {
+        util::requireDistinctPaths(inputPath, outputPath);
         asmx::ParseResult parsed;
         if (runCpp) {
             const std::string preprocessed = runPreprocessor(inputPath);

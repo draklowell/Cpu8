@@ -6,9 +6,14 @@
 
 #include <array>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <limits>
+#include <memory>
 #include <string>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -22,13 +27,46 @@ constexpr uint16_t kCurrentVersion = 1;
 
 class BinaryWriter {
   public:
-    BinaryWriter(std::ostream& stream, std::string path)
-        : out(stream), file_path(std::move(path)) {}
+    explicit BinaryWriter(const std::string& path)
+        : file_path{std::filesystem::weakly_canonical(path)},
+          temporary{file_path.parent_path() / ".cpua-XXXXXX"} {
+        if (std::filesystem::exists(file_path) &&
+            !std::filesystem::is_regular_file(file_path)) {
+            throw util::Error{util::ErrorKind::File, "Not a regular file: " + path};
+        }
+        const int fd{mkstemp(temporary.data())};
+        if (fd < 0) {
+            throw util::Error{util::ErrorKind::File,
+                              "Unable to open file for writing: " + path};
+        }
+        out.reset(fdopen(fd, "wb"));
+        if (!out) {
+            close(fd);
+            std::remove(temporary.c_str());
+            throw util::Error{util::ErrorKind::File,
+                              "Unable to open file for writing: " + path};
+        }
+    }
+
+    ~BinaryWriter() {
+        if (!temporary.empty()) {
+            std::remove(temporary.c_str());
+        }
+    }
+
+    void publish() {
+        if (std::fclose(out.release()) != 0 ||
+            std::rename(temporary.c_str(), file_path.c_str()) != 0) {
+            throw util::Error{util::ErrorKind::File,
+                              "Failed to write to " + file_path.string()};
+        }
+        temporary.clear();
+    }
 
     void writeBytes(const void* data, const std::size_t size) const {
-        out.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
-        if (!out) {
-            throw util::Error{util::ErrorKind::File, "Failed to write to " + file_path};
+        if (std::fwrite(data, 1, size, out.get()) != size) {
+            throw util::Error{util::ErrorKind::File,
+                              "Failed to write to " + file_path.string()};
         }
     }
 
@@ -59,8 +97,9 @@ class BinaryWriter {
     void writeMagic() const { writeBytes(kMagic, sizeof(kMagic)); }
 
   private:
-    std::ostream& out;
-    std::string file_path;
+    const std::filesystem::path file_path;
+    std::string temporary;
+    std::unique_ptr<FILE, decltype(&std::fclose)> out{nullptr, std::fclose};
 };
 
 class BinaryReader {
@@ -131,14 +170,6 @@ std::string sectionNameFromIndex(const uint8_t index) {
 } // namespace
 
 void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
-    std::ofstream out(path, std::ios::binary);
-    if (!out.is_open()) {
-        throw util::Error{util::ErrorKind::File,
-                          "Unable to open file for writing: " + path};
-    }
-
-    const BinaryWriter writer{out, path};
-
     if (obj.sections.size() > std::numeric_limits<uint16_t>::max()) {
         throw util::Error{util::ErrorKind::Object, "Too many sections to serialize"};
     }
@@ -154,12 +185,6 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
                           "Unsupported number of sections: " +
                               std::to_string(obj.sections.size())};
     }
-
-    writer.writeMagic();
-    writer.writeU16LE(kCurrentVersion);
-    writer.writeU16LE(static_cast<uint16_t>(obj.sections.size()));
-    writer.writeU16LE(static_cast<uint16_t>(obj.symbols.size()));
-    writer.writeU16LE(static_cast<uint16_t>(obj.reloc_entries.size()));
 
     for (std::size_t i = 0; i < obj.sections.size(); ++i) {
         const auto& section = obj.sections[i];
@@ -177,18 +202,9 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
                               "Section BSS size too large to serialize"};
         }
 
-        writer.writeU8(static_cast<uint8_t>(i));
-        writer.writeU8(section.flags);
-        writer.writeU32LE(static_cast<uint32_t>(section.data.size()));
-        writer.writeU32LE(section.bss_size);
-
-        if (i == 2) {
-            if (!section.data.empty()) {
-                throw util::Error{util::ErrorKind::Object,
-                                  ".bss section must not contain data"};
-            }
-        } else if (!section.data.empty()) {
-            writer.writeBytes(section.data.data(), section.data.size());
+        if (i == 2 && !section.data.empty()) {
+            throw util::Error{util::ErrorKind::Object,
+                              ".bss section must not contain data"};
         }
     }
 
@@ -203,7 +219,28 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
             throw util::Error{util::ErrorKind::Object,
                               "Symbol section index out of range"};
         }
+    }
 
+    BinaryWriter writer{path};
+    writer.writeMagic();
+    writer.writeU16LE(kCurrentVersion);
+    writer.writeU16LE(static_cast<uint16_t>(obj.sections.size()));
+    writer.writeU16LE(static_cast<uint16_t>(obj.symbols.size()));
+    writer.writeU16LE(static_cast<uint16_t>(obj.reloc_entries.size()));
+
+    for (std::size_t i = 0; i < obj.sections.size(); ++i) {
+        const auto& section = obj.sections[i];
+        writer.writeU8(static_cast<uint8_t>(i));
+        writer.writeU8(section.flags);
+        writer.writeU32LE(static_cast<uint32_t>(section.data.size()));
+        writer.writeU32LE(section.bss_size);
+
+        if (!section.data.empty()) {
+            writer.writeBytes(section.data.data(), section.data.size());
+        }
+    }
+
+    for (const auto& symbol : obj.symbols) {
         writer.writeU16LE(static_cast<uint16_t>(symbol.name.size()));
         if (!symbol.name.empty()) {
             writer.writeBytes(symbol.name.data(), symbol.name.size());
@@ -220,6 +257,7 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
         writer.writeU16LE(reloc.symbol_index);
         writer.writeI32LE(static_cast<int32_t>(reloc.addend));
     }
+    writer.publish();
 }
 
 ObjectFile Serializer::readFromFile(const std::string& path) {

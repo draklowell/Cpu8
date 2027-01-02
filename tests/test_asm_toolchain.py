@@ -399,3 +399,93 @@ def test_multiplication_example(binaries: Path, tmp_path: Path) -> None:
     image = rom.read_bytes()
     assert image.startswith(bytes.fromhex("14 ff fe"))
     assert bytes.fromhex("33 85 28 2d a8 27") in image
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["one.s", "two.s", "out.bin"],
+        ["one.s", "two.s", "-o", "out.bin"],
+        ["one.s", "-o", "two.s", "-o", "out.bin"],
+    ],
+)
+def test_extra_assembler_paths(binaries: Path, tmp_path: Path, args: list[str]) -> None:
+    """Reject extra paths without overwriting a source or publishing an image."""
+    (tmp_path / "one.s").write_text("nop")
+    second = tmp_path / "two.s"
+    second.write_text("hlt")
+    result = subprocess.run([binaries / "cpua", "--no-preprocess", *args], cwd=tmp_path)
+    assert result.returncode == 1
+    assert second.read_text() == "hlt"
+    assert not (tmp_path / "out.bin").exists()
+
+
+def test_assembler_path_aliases(binaries: Path, tmp_path: Path) -> None:
+    """Protect source files from direct, symbolic and hard-linked output paths."""
+    source = tmp_path / "one.s"
+    source.write_text("hlt")
+    symlink = tmp_path / "alias.s"
+    symlink.symlink_to(source)
+    hardlink = tmp_path / "copy.o"
+    hardlink.hardlink_to(source)
+    for output in (source, symlink, hardlink):
+        result = subprocess.run([binaries / "cpua", "--no-preprocess", source, "-o", output])
+        assert result.returncode == 1
+        assert source.read_text() == "hlt"
+
+
+def test_linker_path_aliases(binaries: Path, tmp_path: Path) -> None:
+    """Keep linker outputs distinct from all inputs and from each other."""
+    main = tmp_path / "main.o"
+    obj = tmp_path / "other.o"
+    assemble(binaries, ".global main\nmain: hlt", main).check_returncode()
+    assemble(binaries, "nop", obj).check_returncode()
+    original = obj.read_bytes()
+    rom = tmp_path / "out.bin"
+    for output, map_path in ((rom, obj), (obj, rom), (rom, Path("out.bin"))):
+        result = subprocess.run(
+            [binaries / "cpul", output, main, obj, "--map", map_path], cwd=tmp_path
+        )
+        assert result.returncode == 1
+        assert not rom.exists()
+        assert obj.read_bytes() == original
+
+
+def test_literal_preprocessor_path(
+    binaries: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pass the exact source path to cpp even when it contains shell metacharacters."""
+    monkeypatch.setenv("CASE", "")
+    source = tmp_path / "file $CASE.S"
+    source.write_text("#define STOP hlt\nSTOP\n")
+    (tmp_path / "file .S").write_text("nop\n")
+    rom = tmp_path / "literal.bin"
+    subprocess.run([binaries / "cpua", source, rom], check=True)
+    assert rom.read_bytes()[0] == 0xDD
+
+
+def test_preprocessor_failure(binaries: Path, tmp_path: Path) -> None:
+    """Stop assembly when cpp fails after producing partial output."""
+    source = tmp_path / "broken.S"
+    source.write_text("hlt\n#error broken\n")
+    rom = tmp_path / "broken.bin"
+    result = subprocess.run([binaries / "cpua", source, rom], capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "Preprocessor failed" in result.stderr
+    assert not rom.exists()
+
+
+@pytest.mark.parametrize("has_previous_object", [False, True])
+def test_failed_object_write(binaries: Path, tmp_path: Path, has_previous_object: bool) -> None:
+    """Keep invalid symbols from replacing or creating object files."""
+    obj = tmp_path / "program.o"
+    if has_previous_object:
+        assemble(binaries, ".global main\nmain: hlt", obj).check_returncode()
+        previous = obj.read_bytes()
+    result = assemble(binaries, "a" * 65536 + ":\nhlt", obj)
+    assert result.returncode == 1
+    assert "Symbol name too long" in result.stderr
+    if has_previous_object:
+        assert obj.read_bytes() == previous
+    else:
+        assert not obj.exists()
