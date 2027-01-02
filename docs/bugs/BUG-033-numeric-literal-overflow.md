@@ -1,13 +1,13 @@
 # BUG-033: Numeric literals wrap before range checks
 
-| Field          | Value                                                               |
-| -------------- | ------------------------------------------------------------------- |
-| Status         | Fixed                                                               |
-| Severity       | High                                                                |
-| Modules        | Assembler                                                           |
-| Parts and nets | [Parser.cpp](../../asm_toolchain/src/asm/Parser.cpp), `parseNumber` |
-| Reported       | 2027-01-01, `adfa052`                                               |
-| Related        | [BUG-038](BUG-038-bss-counter-wrap.md)                              |
+| Field          | Value                                                           |
+| -------------- | --------------------------------------------------------------- |
+| Status         | Fixed                                                           |
+| Severity       | High                                                            |
+| Modules        | Assembler                                                       |
+| Parts and nets | [Parser.cpp](../../asm_toolchain/src/Parser.cpp), `parseNumber` |
+| Reported       | 2027-01-01, `adfa052`                                           |
+| Related        | [BUG-038](BUG-038-bss-counter-wrap.md)                          |
 
 ## Affected components
 

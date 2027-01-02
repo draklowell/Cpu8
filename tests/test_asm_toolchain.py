@@ -95,6 +95,59 @@ def test_invalid_source(binaries: Path, tmp_path: Path, source: str, error: str)
     assert not obj.exists()
 
 
+@pytest.mark.parametrize(
+    ("directive", "message"),
+    [
+        (".byte label", "expected number or string in .byte"),
+        (".byte 256", "value 0x100 is out of range for .byte"),
+        (".word 65536", "value 0x10000 is out of range for .word"),
+    ],
+)
+def test_directive_error(binaries: Path, tmp_path: Path, directive: str, message: str) -> None:
+    """Keep the source location and distinguish malformed operands from overflow."""
+    obj = tmp_path / "directive.o"
+    result = assemble(binaries, f".text\n{directive}", obj)
+    assert result.returncode == 1
+    assert result.stderr == f"Assembler error at {obj.with_suffix('.s')}:2:1 -> {message}\n"
+    assert not obj.exists()
+
+
+@pytest.mark.parametrize(
+    ("option", "value", "message"),
+    [
+        ("--rom-size", "16x", "Invalid numeric value"),
+        ("--rom-fill", "-1x", "Invalid numeric value"),
+        ("--rom-size", "4294967296", "Numeric value out of range"),
+        ("--rom-fill", "0x100", "ROM fill byte out of range (0-255)"),
+    ],
+)
+def test_linker_option_error(
+    binaries: Path, tmp_path: Path, option: str, value: str, message: str
+) -> None:
+    """Reject invalid ROM options before trying to read the object."""
+    result = subprocess.run(
+        [binaries / "cpul", tmp_path / "out.bin", tmp_path / "in.o", option, value],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert result.stderr == f"{message}: '{value}'\n"
+
+
+def test_invalid_object(binaries: Path, tmp_path: Path) -> None:
+    """Report invalid object headers in both the linker and the object dumper."""
+    obj = tmp_path / "invalid.o"
+    obj.write_bytes(bytes(12))
+    rom = tmp_path / "out.bin"
+    link = subprocess.run([binaries / "cpul", rom, obj], capture_output=True, text=True)
+    assert link.returncode == 1
+    assert link.stderr == f"Link error: Invalid object file magic in {obj}\n"
+    assert not rom.exists()
+    dump = subprocess.run([binaries / "cpu_objdump", obj], capture_output=True, text=True)
+    assert dump.returncode == 1
+    assert dump.stderr == "Error: Invalid magic number in object file\n"
+
+
 def test_inline_labels_and_strings(binaries: Path, tmp_path: Path) -> None:
     """Relocate inline labels across sections and preserve escaped bytes."""
     source = r"""
@@ -162,3 +215,17 @@ def test_entry_preserves_reset_stub(binaries: Path, tmp_path: Path) -> None:
     assemble(binaries, ".global start\nstart: hlt", program).check_returncode()
     subprocess.run([binaries / "cpul", rom, startup, program, "--entry", "start"], check=True)
     assert rom.read_bytes()[:4] == bytes.fromhex("75 00 03 dd")
+
+
+def test_multiplication_example(binaries: Path, tmp_path: Path) -> None:
+    """Check stack initialization and carry propagation in the linked example."""
+    example = TOOLCHAIN / "examples_asm" / "mul"
+    main = tmp_path / "main.o"
+    mul = tmp_path / "mul.o"
+    rom = tmp_path / "mul.bin"
+    assemble(binaries, (example / "main.s").read_text(), main).check_returncode()
+    assemble(binaries, (example / "mul.s").read_text(), mul).check_returncode()
+    subprocess.run([binaries / "cpul", rom, main, mul], check=True)
+    image = rom.read_bytes()
+    assert image.startswith(bytes.fromhex("14 ff fe"))
+    assert bytes.fromhex("33 85 28 2d a8 27") in image

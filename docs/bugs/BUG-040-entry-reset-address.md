@@ -1,13 +1,13 @@
 # BUG-040: Linker guide omits the reset address constraint
 
-| Field          | Value                                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Status         | Fixed                                                                                                                                |
-| Severity       | Medium                                                                                                                               |
-| Modules        | Linker documentation                                                                                                                 |
-| Parts and nets | [Assembly guide](../../asm_toolchain/docs/ASM_DOCUMENTATION.md), `--entry` and [Linker.cpp](../../asm_toolchain/src/link/Linker.cpp) |
-| Reported       | 2027-01-01, `adfa052`                                                                                                                |
-| Related        | None                                                                                                                                 |
+| Field          | Value                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Status         | Fixed                                                                                                                           |
+| Severity       | Medium                                                                                                                          |
+| Modules        | Linker documentation                                                                                                            |
+| Parts and nets | [Assembly guide](../../asm_toolchain/docs/ASM_DOCUMENTATION.md), `--entry` and [Linker.cpp](../../asm_toolchain/src/Linker.cpp) |
+| Reported       | 2027-01-01, `adfa052`                                                                                                           |
+| Related        | None                                                                                                                            |
 
 ## Affected components
 
