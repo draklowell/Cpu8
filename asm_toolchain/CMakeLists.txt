@@ -28,6 +28,9 @@ target_link_libraries(cpul PRIVATE asm_core)
 add_executable(cpu_objdump src/cpu_objdump.cpp)
 target_include_directories(cpu_objdump PRIVATE include)
 
+add_executable(test_symbol_table EXCLUDE_FROM_ALL tests/test_symbol_table.cpp)
+target_link_libraries(test_symbol_table PRIVATE asm_core)
+
 set_target_properties(cpua cpul cpu_objdump
         PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
