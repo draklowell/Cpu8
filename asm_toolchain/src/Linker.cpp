@@ -38,7 +38,7 @@ namespace link {
 LinkedImage Linker::link(const std::vector<obj::ObjectFile>& objects,
                          const LinkOptions& opt) {
     const auto plan = SectionMerger::plan(objects, opt.rom_base, opt.text_align,
-                                          opt.rodata_align, opt.bss_base);
+                                          opt.rodata_align, opt.bss_base, opt.rom_size);
 
     std::vector<uint8_t> merged_text;
     std::vector<uint8_t> merged_rodata;

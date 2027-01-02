@@ -10,6 +10,8 @@
 #include <utility>
 
 namespace util {
+inline constexpr uint32_t kRamBaseAddress{0x4000};
+
 /**
  * Saves position in asm code with error
  */
@@ -45,4 +47,13 @@ class Error final : public std::exception {
         return message_.c_str();
     }
 };
+
+inline void validateAddressRange(const char* name, const uint32_t base,
+                                 const uint64_t size) {
+    constexpr uint32_t kAddressSpaceSize{0x10000};
+    if (base > kAddressSpaceSize || size > kAddressSpaceSize - base) {
+        throw Error{ErrorKind::Link,
+                    std::string{name} + " exceeds the 16-bit address space"};
+    }
+}
 } // namespace util

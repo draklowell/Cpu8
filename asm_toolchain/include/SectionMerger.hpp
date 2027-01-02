@@ -22,7 +22,8 @@ struct MergePlan {
 struct SectionMerger {
     [[nodiscard]] static MergePlan plan(const std::vector<obj::ObjectFile>& objects,
                                         uint32_t rom_base, uint32_t text_align,
-                                        uint32_t rodata_align, uint32_t bss_base);
+                                        uint32_t rodata_align, uint32_t bss_base,
+                                        uint32_t rom_size = 0);
     static void mergeBytes(const std::vector<obj::ObjectFile>& objects,
                            const MergePlan& plan, std::vector<uint8_t>& out_text,
                            std::vector<uint8_t>& out_rodata, uint32_t& out_bss_size);

@@ -160,6 +160,9 @@ int main(const int argc, char** argv) {
         constexpr uint32_t kRomSize = 16U * 1024U;
         constexpr uint8_t kRomFill = 0xFFU;
 
+        util::validateAddressRange(".bss", util::kRamBaseAddress,
+                                   object.sections[2].bss_size);
+
         const auto& textSection = object.sections[0];
         const auto& rodataSection = object.sections[3];
         const auto rom{binout::ImageWriter::makeFlatROM(
