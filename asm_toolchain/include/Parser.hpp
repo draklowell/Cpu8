@@ -3,8 +3,8 @@
 
 #pragma once
 
-#include "../common/Util.hpp"
 #include "InstrEncoding.hpp"
+#include "Util.hpp"
 
 #include <string>
 #include <variant>

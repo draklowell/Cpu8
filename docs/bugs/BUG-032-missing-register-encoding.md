@@ -1,13 +1,13 @@
 # BUG-032: Unsupported register combinations emit opcode zero
 
-| Field          | Value                                                                                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status         | Fixed                                                                                                                                                                    |
-| Severity       | High                                                                                                                                                                     |
-| Modules        | Assembler                                                                                                                                                                |
-| Parts and nets | [InstrEncoding.hpp](../../asm_toolchain/src/asm/InstrEncoding.hpp), `Key` and [InstrEncoding.cpp](../../asm_toolchain/src/asm/InstrEncoding.cpp), `EncodeTable::resolve` |
-| Reported       | 2027-01-01, `adfa052`                                                                                                                                                    |
-| Related        | [BUG-031](BUG-031-immediate-width.md)                                                                                                                                    |
+| Field          | Value                                                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status         | Fixed                                                                                                                                                                |
+| Severity       | High                                                                                                                                                                 |
+| Modules        | Assembler                                                                                                                                                            |
+| Parts and nets | [InstrEncoding.hpp](../../asm_toolchain/include/InstrEncoding.hpp), `Key` and [InstrEncoding.cpp](../../asm_toolchain/src/InstrEncoding.cpp), `EncodeTable::resolve` |
+| Reported       | 2027-01-01, `adfa052`                                                                                                                                                |
+| Related        | [BUG-031](BUG-031-immediate-width.md)                                                                                                                                |
 
 ## Affected components
 
@@ -23,7 +23,7 @@ The fault occurs during assembly. Logisim, the schematics, the PCB and the micro
 
 ## Description
 
-[Pass1.cpp](../../asm_toolchain/src/asm/Pass1.cpp) accepted a signature without verifying the actual register combination. The lookup arrays were zero-initialized. `pickOpcode` returned zero for missing entries, and the emitter still wrote the operand bytes.
+[Pass1.cpp](../../asm_toolchain/src/Pass1.cpp) accepted a signature without verifying the actual register combination. The lookup arrays were zero-initialized. `pickOpcode` returned zero for missing entries, and the emitter still wrote the operand bytes.
 
 ## Impact before the fix
 
@@ -33,7 +33,7 @@ Opcode `00` executes `nop`. Any remaining bytes become instructions. In [Example
 
 ### Assembler
 
-[EncodeTable::resolve](../../asm_toolchain/src/asm/InstrEncoding.cpp) matches the mnemonic, operand types and register identities in both passes. Missing entries fail during sizing. `nop` retains opcode zero. The examples use supported register names and widths.
+[EncodeTable::resolve](../../asm_toolchain/src/InstrEncoding.cpp) matches the mnemonic, operand types and register identities in both passes. Missing entries fail during sizing. `nop` retains opcode zero. The examples use supported register names and widths.
 
 ### Logisim, schematics and PCB
 

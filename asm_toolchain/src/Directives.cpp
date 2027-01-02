@@ -4,7 +4,7 @@
 
 #include "Directives.hpp"
 
-#include "../object_generator/ObjectFormat.hpp"
+#include "ObjectFormat.hpp"
 
 #include <algorithm>
 #include <cctype>

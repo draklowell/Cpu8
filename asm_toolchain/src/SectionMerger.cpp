@@ -3,7 +3,7 @@
 
 #include "SectionMerger.hpp"
 
-#include "../common/Util.hpp"
+#include "Util.hpp"
 
 #include <algorithm>
 #include <cstdint>

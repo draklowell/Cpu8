@@ -3,7 +3,7 @@
 
 #include "ImageWriter.hpp"
 
-#include "../common/Util.hpp"
+#include "Util.hpp"
 
 #include <cstdint>
 #include <fstream>

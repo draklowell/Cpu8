@@ -1,10 +1,10 @@
-#include "asm/Assembler.hpp"
-#include "asm/Directives.hpp"
-#include "asm/Parser.hpp"
-#include "asm/Pass1.hpp"
-#include "binary_generator/ImageWriter.hpp"
-#include "common/Util.hpp"
-#include "object_generator/Serializer.hpp"
+#include "Assembler.hpp"
+#include "Directives.hpp"
+#include "ImageWriter.hpp"
+#include "Parser.hpp"
+#include "Pass1.hpp"
+#include "Serializer.hpp"
+#include "Util.hpp"
 
 #include <array>
 #include <cstdint>

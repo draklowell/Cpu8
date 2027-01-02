@@ -3,7 +3,7 @@
 
 #include "RelocResolver.hpp"
 
-#include "../common/Util.hpp"
+#include "Util.hpp"
 
 #include <cstdint>
 #include <limits>

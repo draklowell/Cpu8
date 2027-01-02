@@ -3,10 +3,10 @@
 
 #include "Linker.hpp"
 
-#include "../binary_generator/ImageWriter.hpp"
-#include "../common/Util.hpp"
+#include "ImageWriter.hpp"
 #include "RelocResolver.hpp"
 #include "SectionMerger.hpp"
+#include "Util.hpp"
 
 #include <algorithm>
 #include <cstdint>

@@ -3,7 +3,7 @@
 
 #include "SymbolTable.hpp"
 
-#include "../common/Util.hpp"
+#include "Util.hpp"
 
 #include <map>
 #include <utility>

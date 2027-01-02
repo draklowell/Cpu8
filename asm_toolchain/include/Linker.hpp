@@ -2,7 +2,7 @@
 // PVS-Studio Static Code Analyzer for C, C++, C#, and Java: https://pvs-studio.com
 
 #pragma once
-#include "../object_generator/ObjectFormat.hpp"
+#include "ObjectFormat.hpp"
 
 #include <string>
 #include <vector>

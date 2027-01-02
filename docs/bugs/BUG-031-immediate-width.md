@@ -1,13 +1,13 @@
 # BUG-031: Small constants select the wrong operand width
 
-| Field          | Value                                                                                               |
-| -------------- | --------------------------------------------------------------------------------------------------- |
-| Status         | Fixed                                                                                               |
-| Severity       | High                                                                                                |
-| Modules        | Assembler                                                                                           |
-| Parts and nets | [Parser.cpp](../../asm_toolchain/src/asm/Parser.cpp), `parseArgument` and `adjustImmediateArgument` |
-| Reported       | 2027-01-01, `adfa052`                                                                               |
-| Related        | [BUG-032](BUG-032-missing-register-encoding.md)                                                     |
+| Field          | Value                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| Status         | Fixed                                                                                           |
+| Severity       | High                                                                                            |
+| Modules        | Assembler                                                                                       |
+| Parts and nets | [Parser.cpp](../../asm_toolchain/src/Parser.cpp), `parseArgument` and `adjustImmediateArgument` |
+| Reported       | 2027-01-01, `adfa052`                                                                           |
+| Related        | [BUG-032](BUG-032-missing-register-encoding.md)                                                 |
 
 ## Affected components
 

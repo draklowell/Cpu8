@@ -5,7 +5,7 @@
 | Status         | Fixed                                                                |
 | Severity       | High                                                                 |
 | Modules        | Assembler                                                            |
-| Parts and nets | [asm_cli.cpp](../../asm_toolchain/cli/asm_cli.cpp), flat output path |
+| Parts and nets | [asm_cli.cpp](../../asm_toolchain/src/asm_cli.cpp), flat output path |
 | Reported       | 2027-01-01, `adfa052`                                                |
 | Related        | None                                                                 |
 
@@ -23,11 +23,11 @@ The fault occurs during assembly. Logisim, the schematics, the PCB and the micro
 
 ## Description
 
-The assembler built a `.data` section but passed only `.text` and `.rodata` to [ImageWriter.cpp](../../asm_toolchain/src/binary_generator/ImageWriter.cpp). With no relocations it could report success while dropping initialized bytes. The [assembly guide](../../asm_toolchain/docs/ASM_DOCUMENTATION.md) described `.data` as usable for ROM tables.
+The assembler built a `.data` section but passed only `.text` and `.rodata` to [ImageWriter.cpp](../../asm_toolchain/src/ImageWriter.cpp). With no relocations it could report success while dropping initialized bytes. The [assembly guide](../../asm_toolchain/docs/ASM_DOCUMENTATION.md) described `.data` as usable for ROM tables.
 
 ## Impact before the fix
 
-A program can ship without its initialized table. Object output preserves the bytes, but [SectionMerger.cpp](../../asm_toolchain/src/link/SectionMerger.cpp) rejects initialized `.data` at link time.
+A program can ship without its initialized table. Object output preserves the bytes, but [SectionMerger.cpp](../../asm_toolchain/src/SectionMerger.cpp) rejects initialized `.data` at link time.
 
 ## Fix
 

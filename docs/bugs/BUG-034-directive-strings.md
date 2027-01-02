@@ -1,13 +1,13 @@
 # BUG-034: Directive parser rejects quoted strings
 
-| Field          | Value                                                                            |
-| -------------- | -------------------------------------------------------------------------------- |
-| Status         | Fixed                                                                            |
-| Severity       | Medium                                                                           |
-| Modules        | Assembler                                                                        |
-| Parts and nets | [Parser.cpp](../../asm_toolchain/src/asm/Parser.cpp), directive argument parsing |
-| Reported       | 2027-01-01, `adfa052`                                                            |
-| Related        | [BUG-035](BUG-035-inline-labels.md)                                              |
+| Field          | Value                                                                        |
+| -------------- | ---------------------------------------------------------------------------- |
+| Status         | Fixed                                                                        |
+| Severity       | Medium                                                                       |
+| Modules        | Assembler                                                                    |
+| Parts and nets | [Parser.cpp](../../asm_toolchain/src/Parser.cpp), directive argument parsing |
+| Reported       | 2027-01-01, `adfa052`                                                        |
+| Related        | [BUG-035](BUG-035-inline-labels.md)                                          |
 
 ## Affected components
 
@@ -23,7 +23,7 @@ The fault occurs during assembly. Logisim, the schematics, the PCB and the micro
 
 ## Description
 
-The lexer emitted `TokenKind::String`, but the directive parser accepted only numbers and identifiers. The string decoder in [Directives.cpp](../../asm_toolchain/src/asm/Directives.cpp) never received quoted literals.
+The lexer emitted `TokenKind::String`, but the directive parser accepted only numbers and identifiers. The string decoder in [Directives.cpp](../../asm_toolchain/src/Directives.cpp) never received quoted literals.
 
 ## Impact before the fix
 
@@ -33,7 +33,7 @@ The documented `.ascii` and `.asciz` forms fail even when the directive is alone
 
 ### Assembler
 
-The directive parser forwards string tokens with their quotes and escapes intact. [Directives.cpp](../../asm_toolchain/src/asm/Directives.cpp) checks each directive and decodes the strings.
+The directive parser forwards string tokens with their quotes and escapes intact. [Directives.cpp](../../asm_toolchain/src/Directives.cpp) checks each directive and decodes the strings.
 
 ### Logisim, schematics and PCB
 

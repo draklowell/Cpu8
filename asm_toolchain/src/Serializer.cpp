@@ -2,7 +2,7 @@
 // PVS-Studio Static Code Analyzer for C, C++, C#, and Java: https://pvs-studio.com
 #include "Serializer.hpp"
 
-#include "../common/Util.hpp"
+#include "Util.hpp"
 
 #include <array>
 #include <cstdint>

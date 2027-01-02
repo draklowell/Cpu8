@@ -1,7 +1,7 @@
-#include "binary_generator/ImageWriter.hpp"
-#include "common/Util.hpp"
-#include "link/Linker.hpp"
-#include "object_generator/Serializer.hpp"
+#include "ImageWriter.hpp"
+#include "Linker.hpp"
+#include "Serializer.hpp"
+#include "Util.hpp"
 
 #include <cerrno>
 #include <cstdint>
