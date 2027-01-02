@@ -7,11 +7,10 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
-void CPU::setFlags(const int result, const bool carryFlag) {
+void CPU::setFlags(const int result, const bool carryFlag) noexcept {
     FR = static_cast<uint8_t>((FR & 0x1F) | ((result & 0xFF) == 0 ? 0x80 : 0) |
                               ((result & 0x80) != 0 ? 0x20 : 0) |
                               (carryFlag ? 0 : 0x40));
@@ -52,18 +51,23 @@ namespace {
 void CPU::loadInstructionTable(const std::string& file) {
     std::ifstream input{file};
     if (!input) {
-        throw std::runtime_error{"Unable to open instruction table: " + file};
+        throw emu::Error{
+            emu::ErrorKind::File, "Unable to open instruction table", {file, {}}};
     }
 
     std::string line;
     if (!std::getline(input, line)) {
-        throw std::runtime_error{"Missing instruction table header: " + file};
+        throw emu::Error{emu::ErrorKind::InstructionTable,
+                         "Missing instruction table header",
+                         {file, {}}};
     }
     if (!line.empty() && line.back() == '\r') {
         line.pop_back();
     }
     if (line != "hexOpcode,decOpcode,mnemonic,maxCycles,minCycles") {
-        throw std::runtime_error{"Invalid instruction table header: " + file};
+        throw emu::Error{emu::ErrorKind::InstructionTable,
+                         "Invalid instruction table header",
+                         {file, {}}};
     }
 
     std::array<bool, 0xDE> seen{};
@@ -86,8 +90,9 @@ void CPU::loadInstructionTable(const std::string& file) {
             !parseNumber(fields[1], decimal) || decimal != opcode ||
             !parseNumber(fields[3], maxCycles) || !parseNumber(fields[4], minCycles) ||
             minCycles <= 0 || maxCycles < minCycles) {
-            throw std::runtime_error{"Invalid instruction table row " +
-                                     std::to_string(lineNumber) + " in " + file};
+            throw emu::Error{emu::ErrorKind::InstructionTable,
+                             "Invalid instruction table row",
+                             {file, lineNumber}};
         }
         seen[opcode] = true;
         instructionTable[opcode] =
@@ -96,7 +101,9 @@ void CPU::loadInstructionTable(const std::string& file) {
     if (input.bad() || !input.eof() ||
         !std::all_of(seen.begin(), seen.end(),
                      [](bool seenOpcode) { return seenOpcode; })) {
-        throw std::runtime_error{"Incomplete instruction table: " + file};
+        throw emu::Error{emu::ErrorKind::InstructionTable,
+                         "Incomplete instruction table",
+                         {file, {}}};
     }
 }
 // SETUP OPCODE HANDLERS
@@ -307,7 +314,9 @@ void CPU::setupOpcodeHandlers() {
         return cpu.op_jmpx_cond(!cpu.flagC());
     };
     opcodeHandlers[0x6F] = [](CPU& cpu) -> int { return cpu.op_jmp_cond(cpu.flagC()); };
-    opcodeHandlers[0x70] = [](CPU& cpu) -> int { return cpu.op_jmpx_cond(cpu.flagC()); };
+    opcodeHandlers[0x70] = [](CPU& cpu) -> int {
+        return cpu.op_jmpx_cond(cpu.flagC());
+    };
     opcodeHandlers[0x71] = [](CPU& cpu) -> int {
         return cpu.op_jmp_cond(!cpu.flagS());
     };
@@ -454,57 +463,57 @@ int CPU::op_inth(const uint8_t code) {
 }
 
 int CPU::op_ldi_byte(uint8_t& reg) {
-    uint8_t value = fetchByte();
+    const uint8_t value{fetchByte()};
     reg = value;
     return 6;
 }
 
 int CPU::op_ldi_word_X() {
-    uint16_t value = fetchWord();
+    const uint16_t value{fetchWord()};
     setX(value);
     return 7;
 }
 
 int CPU::op_ldi_word_Y() {
-    uint16_t value = fetchWord();
+    const uint16_t value{fetchWord()};
     setY(value);
     return 7;
 }
 
 int CPU::op_ldi_word_Z() {
-    uint16_t value = fetchWord();
+    const uint16_t value{fetchWord()};
     setZ(value);
     return 7;
 }
 
 int CPU::op_ldi_word_SP() {
-    uint16_t value = fetchWord();
+    const uint16_t value{fetchWord()};
     SP = value;
     return 7;
 }
 
 int CPU::op_ld_mem(uint8_t& reg) {
-    uint16_t addr = fetchWord();
-    uint8_t value = readByte(addr);
+    const uint16_t addr{fetchWord()};
+    const uint8_t value{readByte(addr)};
     reg = value;
     return 10;
 }
 
-int CPU::op_ldx(uint8_t& reg) {
-    uint16_t addr = getZ();
-    uint8_t value = readByte(addr);
+int CPU::op_ldx(uint8_t& reg) const noexcept {
+    const uint16_t addr{getZ()};
+    const uint8_t value{readByte(addr)};
     reg = value;
     return 6;
 }
 
-int CPU::op_st_mem(uint8_t reg) {
-    uint16_t addr = fetchWord();
+int CPU::op_st_mem(const uint8_t reg) {
+    const uint16_t addr{fetchWord()};
     writeByte(addr, reg);
     return 10;
 }
 
-int CPU::op_stx(uint8_t reg) {
-    uint16_t addr = getZ();
+int CPU::op_stx(const uint8_t reg) {
+    const uint16_t addr{getZ()};
     writeByte(addr, reg);
     return 6;
 }
@@ -524,43 +533,43 @@ int CPU::op_mov_z_sp() {
     setZ(SP);
     return 5;
 }
-int CPU::op_push_byte(uint8_t value) {
+int CPU::op_push_byte(const uint8_t value) {
     pushByte(value);
     return 6;
 }
 
-int CPU::op_push_word(uint16_t value) {
+int CPU::op_push_word(const uint16_t value) {
     pushWord(value);
     return 7;
 }
 
 int CPU::op_pop_byte(uint8_t& dest) {
-    uint8_t value = popByte();
+    const uint8_t value{popByte()};
     dest = value;
     return 7;
 }
 
 int CPU::op_pop_x() {
-    uint16_t value = popWord();
+    const uint16_t value{popWord()};
     setX(value);
     return 8;
 }
 
 int CPU::op_pop_y() {
-    uint16_t value = popWord();
+    const uint16_t value{popWord()};
     setY(value);
     return 8;
 }
 
 int CPU::op_pop_z() {
-    uint16_t value = popWord();
+    const uint16_t value{popWord()};
     setZ(value);
     return 8;
 }
 
-int CPU::op_jmp_cond(bool condition) {
+int CPU::op_jmp_cond(const bool condition) {
     if (condition) {
-        uint16_t target = fetchWord();
+        const uint16_t target{fetchWord()};
         PC = target;
         return 9;
     } else {
@@ -569,7 +578,7 @@ int CPU::op_jmp_cond(bool condition) {
     }
 }
 
-int CPU::op_jmpx_cond(bool condition) {
+int CPU::op_jmpx_cond(const bool condition) {
     if (condition) {
         PC = getZ();
         return 5;
@@ -579,7 +588,7 @@ int CPU::op_jmpx_cond(bool condition) {
 }
 
 int CPU::op_jmp() {
-    uint16_t addr = fetchWord();
+    const uint16_t addr{fetchWord()};
     PC = addr;
     return 9;
 }
@@ -591,25 +600,25 @@ int CPU::op_jmpx() {
 
 // FETCH INSTRUCTION
 uint8_t CPU::fetchByte() {
-    uint8_t value = readByte(PC);
+    const uint8_t value{readByte(PC)};
     PC += 1;
     return value;
 }
 
 uint16_t CPU::fetchWord() {
-    uint16_t value = readWord(PC);
+    const uint16_t value{readWord(PC)};
     PC += 2;
     return value;
 }
 int CPU::op_call() {
-    uint16_t addr = fetchWord();
+    const uint16_t addr{fetchWord()};
     pushWord(PC);
     PC = addr;
     return 13;
 }
-int CPU::op_call_cond(bool condition) {
+int CPU::op_call_cond(const bool condition) {
     if (condition) {
-        uint16_t addr = fetchWord();
+        const uint16_t addr{fetchWord()};
         pushWord(PC);
         PC = addr;
         return 13;
@@ -623,7 +632,7 @@ int CPU::op_ret() {
     PC = popWord();
     return 8;
 }
-int CPU::op_ret_cond(bool condition) {
+int CPU::op_ret_cond(const bool condition) {
     if (condition) {
         PC = popWord();
         return 8;
@@ -631,78 +640,70 @@ int CPU::op_ret_cond(bool condition) {
         return 3;
     }
 }
-int CPU::op_add(uint8_t value) {
-    int result = AC + value;
-    bool carryOut = (result > 0xFF);
+int CPU::op_add(const uint8_t value) {
+    const int result{AC + value};
+    const bool carryOut{result > 0xFF};
     setFlags(result, carryOut);
     AC = result & 0xFF;
     return 6;
 }
-int CPU::op_addi() {
-    return op_add(fetchByte()) + 2;
-}
+int CPU::op_addi() { return op_add(fetchByte()) + 2; }
 
-int CPU::op_sub(uint8_t value) {
-    int result = AC - value;
-    bool carryOut = (result >= 0);
+int CPU::op_sub(const uint8_t value) {
+    const int result{AC - value};
+    const bool carryOut{result >= 0};
     setFlags(result, carryOut);
     AC = result & 0xFF;
     return 6;
 }
-int CPU::op_subi() {
-    return op_sub(fetchByte()) + 2;
-}
-int CPU::op_adc(uint8_t value) {
-    int carryIn = flagC() ? 1 : 0;
-    int result = AC + value + carryIn;
-    bool carryOut = (result > 0xFF);
+int CPU::op_subi() { return op_sub(fetchByte()) + 2; }
+int CPU::op_adc(const uint8_t value) {
+    const int carryIn{flagC() ? 1 : 0};
+    const int result{AC + value + carryIn};
+    const bool carryOut{result > 0xFF};
     setFlags(result, carryOut);
     AC = result & 0xFF;
     return 6;
 }
 
-int CPU::op_adci() {
-    return op_adc(fetchByte()) + 2;
-}
+int CPU::op_adci() { return op_adc(fetchByte()) + 2; }
 
-int CPU::op_sbb(uint8_t value) {
-    int borrowIn = flagC() ? 0 : 1;
-    int result = AC - value - borrowIn;
-    bool carryOut = (result >= 0);
+int CPU::op_sbb(const uint8_t value) {
+    const int borrowIn{flagC() ? 0 : 1};
+    const int result{AC - value - borrowIn};
+    const bool carryOut{result >= 0};
     setFlags(result, carryOut);
     AC = result & 0xFF;
     return 6;
 }
-int CPU::op_sbbi() {
-    return op_sbb(fetchByte()) + 2;
-}
+int CPU::op_sbbi() { return op_sbb(fetchByte()) + 2; }
 int CPU::op_inc(uint8_t& reg) {
-    int result = reg + 1;
-    bool carryOut = (result > 0xFF);
+    const int result{reg + 1};
+    const bool carryOut{result > 0xFF};
     setFlags(result, carryOut);
     reg = result & 0xFF;
     return 5;
 }
 
 int CPU::op_icc(uint8_t& reg) {
-    int carryIn = flagC() ? 1 : 0;
-    int result = reg + carryIn;
-    bool carryOut = (result > 0xFF);
+    const int carryIn{flagC() ? 1 : 0};
+    const int result{reg + carryIn};
+    const bool carryOut{result > 0xFF};
     setFlags(result, carryOut);
     reg = result & 0xFF;
     return 5;
 }
 int CPU::op_dec(uint8_t& reg) {
-    int result = reg - 1;
-    bool carryOut = (result >= 0);
+    const int result{reg - 1};
+    const bool carryOut{result >= 0};
     setFlags(result, carryOut);
     reg = result & 0xFF;
     return 5;
 }
 int CPU::op_dcb(uint8_t& reg) {
-    int borrowIn = flagC() ? 0 : 1;
-    int result = reg - borrowIn;
-    bool carryOut = (result >= 0);
+    const int borrowIn{flagC() ? 0 : 1};
+    const int result{reg - borrowIn};
+    const bool carryOut{result >= 0};
     setFlags(result, carryOut);
     reg = result & 0xFF;
     return 5;
@@ -714,9 +715,7 @@ int CPU::op_nand(const uint8_t value) {
     setFlags(AC, carry);
     return 6;
 }
-int CPU::op_nandi() {
-    return op_nand(fetchByte()) + 2;
-}
+int CPU::op_nandi() { return op_nand(fetchByte()) + 2; }
 int CPU::op_xor(const uint8_t value) {
     const bool carry{AC + (value ^ 0xFF) > 0xFF};
     AC ^= value;
@@ -724,19 +723,15 @@ int CPU::op_xor(const uint8_t value) {
     return 6;
 }
 
-int CPU::op_xori() {
-    return op_xor(fetchByte()) + 2;
-}
+int CPU::op_xori() { return op_xor(fetchByte()) + 2; }
 
-int CPU::op_nor(uint8_t value) {
-    uint8_t result8 = ~(AC | value);
+int CPU::op_nor(const uint8_t value) {
+    const uint8_t result8{static_cast<uint8_t>(~(AC | value))};
     AC = result8;
     setFlags(result8, false);
     return 6;
 }
-int CPU::op_nori() {
-    return op_nor(fetchByte()) + 2;
-}
+int CPU::op_nori() { return op_nor(fetchByte()) + 2; }
 
 int CPU::op_not(uint8_t& reg) {
     reg = ~reg;
@@ -744,15 +739,13 @@ int CPU::op_not(uint8_t& reg) {
     return 5;
 }
 
-int CPU::op_cmp(uint8_t value) {
-    int result = AC - value;
-    bool carryOut = (result >= 0);
+int CPU::op_cmp(const uint8_t value) {
+    const int result{AC - value};
+    const bool carryOut{result >= 0};
     setFlags(result, carryOut);
     return 6;
 }
-int CPU::op_cmpi() {
-    return op_cmp(fetchByte()) + 2;
-}
+int CPU::op_cmpi() { return op_cmp(fetchByte()) + 2; }
 int CPU::op_shl() {
     AC = AC << 1;
     return 4;
@@ -785,7 +778,7 @@ int CPU::executeInstruction() {
 // LOAD PROGRAM
 void CPU::loadProgramFromVector(const std::vector<uint8_t>& program) {
     if (program.size() > memory.size()) {
-        throw std::runtime_error{"Program too large for memory"};
+        throw emu::Error{emu::ErrorKind::Program, "Program too large for memory"};
     }
     std::copy(program.begin(), program.end(), memory.begin());
 }
@@ -793,27 +786,32 @@ void CPU::loadProgramFromVector(const std::vector<uint8_t>& program) {
 void CPU::loadProgramFromFile(const std::string& programPath) {
     std::ifstream file{programPath, std::ios::binary | std::ios::ate};
     if (!file) {
-        throw std::runtime_error{"Unable to open program: " + programPath};
+        throw emu::Error{
+            emu::ErrorKind::File, "Unable to open program", {programPath, {}}};
     }
     const auto size{file.tellg()};
     if (size < 0) {
-        throw std::runtime_error{"Unable to determine program size: " + programPath};
+        throw emu::Error{emu::ErrorKind::File,
+                         "Unable to determine program size",
+                         {programPath, {}}};
     }
     if (size > static_cast<std::streamoff>(memory.size())) {
-        throw std::runtime_error{"Program too large for memory: " + programPath};
+        throw emu::Error{
+            emu::ErrorKind::Program, "Program too large for memory", {programPath, {}}};
     }
     std::vector<uint8_t> program(static_cast<std::size_t>(size));
     file.seekg(0);
     if (!file ||
         (size != 0 && !file.read(reinterpret_cast<char*>(program.data()), size))) {
-        throw std::runtime_error{"Failed to read program: " + programPath};
+        throw emu::Error{
+            emu::ErrorKind::File, "Failed to read program", {programPath, {}}};
     }
     loadProgramFromVector(program);
     std::cout << "Loaded " << program.size() << " bytes into memory.\n";
 }
 
 // RESET
-void CPU::reset() {
+void CPU::reset() noexcept {
     AC = XH = YL = YH = ZL = ZH = FR = 0;
     PC = 0;
     SP = 0;
@@ -835,7 +833,7 @@ CPU::CPU(const std::string& tablePath) {
 
 // Helper function to create a more useful memory dump.
 // It shows 'lines' of memory (16 bytes per line) starting around 'startAddr'.
-std::string CPU::dumpMemory(uint16_t startAddr, int lines) const {
+std::string CPU::dumpMemory(const uint16_t startAddr, const int lines) const {
     std::ostringstream oss;
     oss << std::hex << std::uppercase << std::setfill('0');
 
@@ -858,16 +856,16 @@ std::string CPU::dumpMemory(uint16_t startAddr, int lines) const {
 
 std::string CPU::getStatusString() const {
     std::ostringstream oss;
-    const int content_width = 34;
+    const int content_width{34};
 
-    auto format_line = [&](const std::string& content) {
+    const auto format_line = [&](const std::string_view content) {
         oss << "│ " << std::left << std::setfill(' ') << std::setw(content_width)
             << content << " │\n";
     };
 
-    const std::string h_border = "┌────────────────────────────────────┐";
-    const std::string f_border = "└────────────────────────────────────┘";
-    const std::string m_border = "├────────────────────────────────────┤";
+    const std::string h_border{"┌────────────────────────────────────┐"};
+    const std::string f_border{"└────────────────────────────────────┘"};
+    const std::string m_border{"├────────────────────────────────────┤"};
 
     // --- Build Header ---
     oss << h_border << "\n";
@@ -933,22 +931,21 @@ std::string CPU::getStatusString() const {
     return oss.str();
 }
 
-void CPU::run(uint64_t max_instructions, DebugVerbosity verbosity) {
+void CPU::run(const uint64_t max_instructions, const DebugVerbosity verbosity) {
     // 1. Print the initial state.
     std::cout << "--- CPU Initial State ---\n";
     std::cout << getStatusString() << std::endl;
     std::cout << "--- Starting Execution ---\n";
 
     // 2. Main execution loop.
-    for (uint64_t i = 0; i < max_instructions; ++i) {
+    for (uint64_t i{}; i < max_instructions; ++i) {
         if (halted) {
             std::cout << "\n🛑 CPU Halted!\n";
             break;
         }
 
         // Capture state *before* execution for the log.
-        const uint16_t addr_of_inst = PC;
-
+        const uint16_t addr_of_inst{PC};
 
         // Execute the instruction.
         executeInstruction();
@@ -974,7 +971,7 @@ void CPU::run(uint64_t max_instructions, DebugVerbosity verbosity) {
             std::cout << getStatusString() << std::endl;
             std::cout << "Press Enter to step, or 'q' then Enter to quit..."
                       << std::flush;
-            char input = std::cin.get();
+            const auto input{std::cin.get()};
             if (input == 'q') {
                 std::cin.ignore(10000, '\n');
                 break;
