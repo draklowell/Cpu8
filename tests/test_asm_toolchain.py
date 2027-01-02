@@ -473,3 +473,19 @@ def test_preprocessor_failure(binaries: Path, tmp_path: Path) -> None:
     assert result.returncode == 1
     assert "Preprocessor failed" in result.stderr
     assert not rom.exists()
+
+
+@pytest.mark.parametrize("has_previous_object", [False, True])
+def test_failed_object_write(binaries: Path, tmp_path: Path, has_previous_object: bool) -> None:
+    """Keep invalid symbols from replacing or creating object files."""
+    obj = tmp_path / "program.o"
+    if has_previous_object:
+        assemble(binaries, ".global main\nmain: hlt", obj).check_returncode()
+        previous = obj.read_bytes()
+    result = assemble(binaries, "a" * 65536 + ":\nhlt", obj)
+    assert result.returncode == 1
+    assert "Symbol name too long" in result.stderr
+    if has_previous_object:
+        assert obj.read_bytes() == previous
+    else:
+        assert not obj.exists()
