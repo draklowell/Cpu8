@@ -42,7 +42,7 @@ A bug is open while at least one component is affected. BUG-027 affects only the
 | Medium   | Limited function is lost and a practical workaround exists     |
 | Low      | No functional effect                                           |
 
-The registry does not cover faults that exist only in the emulator or the netlist simulator. They are listed in [software-models.md](../software-models.md), because they affect how test results must be read.
+The registry tracks emulator faults in the Emulator section below. Faults unique to the netlist simulator are listed in [software-models.md](../software-models.md), because they affect how test results must be read.
 
 ## Assembly toolchain
 
@@ -77,3 +77,25 @@ These reports cover `asm_toolchain` and its examples. The affected component is 
 | [BUG-053](BUG-053-flat-bss-limit.md)             | Flat ROM assembly accepts impossible BSS sizes                   | Assembler CLI        | Medium   | Fixed  |
 | [BUG-054](BUG-054-overlapping-file-paths.md)     | Output paths can overwrite inputs or each other                  | Toolchain CLI        | High     | Fixed  |
 | [BUG-055](BUG-055-partial-object-output.md)      | Failed serialization replaces a valid object with a partial file | Object writer        | Medium   | Fixed  |
+
+## Emulator
+
+These reports compare the C++ emulator with the implemented [ISA](../architecture/isa.md). The [software model notes](../software-models.md) explain which results can be used as evidence about the CPU.
+
+| ID                                               | Bug                                                       | Component | Severity | Status |
+| ------------------------------------------------ | --------------------------------------------------------- | --------- | -------- | ------ |
+| [BUG-056](BUG-056-emulator-stack.md)             | Stack operations use the wrong addresses and word order   | Emulator  | High     | Fixed  |
+| [BUG-057](BUG-057-emulator-indexed-load.md)      | Indexed loads return an address byte                      | Emulator  | High     | Fixed  |
+| [BUG-058](BUG-058-emulator-carry-jump.md)        | jcx uses the zero flag                                    | Emulator  | High     | Fixed  |
+| [BUG-059](BUG-059-emulator-compare-registers.md) | Compare opcodes select the wrong register                 | Emulator  | High     | Fixed  |
+| [BUG-060](BUG-060-emulator-flag-layout.md)       | FR exposes flags in the wrong bits                        | Emulator  | High     | Fixed  |
+| [BUG-061](BUG-061-emulator-shift-flags.md)       | Shift instructions overwrite flags                        | Emulator  | High     | Fixed  |
+| [BUG-062](BUG-062-emulator-cycles.md)            | Emulator cycle counts differ from the microcode           | Emulator  | Medium   | Fixed  |
+| [BUG-063](BUG-063-emulator-interrupt-entry.md)   | The emulator cannot enter interrupt handlers              | Emulator  | High     | Fixed  |
+| [BUG-064](BUG-064-emulator-reset-state.md)       | Reset starts with a different stack and interrupt state   | Emulator  | Medium   | Fixed  |
+| [BUG-065](BUG-065-emulator-undefined-opcode.md)  | Undefined opcodes let the emulator keep executing         | Emulator  | High     | Fixed  |
+| [BUG-066](BUG-066-emulator-logic-carry.md)       | NAND and XOR discard the modeled ALU carry                | Emulator  | Medium   | Fixed  |
+| [BUG-067](BUG-067-emulator-program-load.md)      | ROM loading can run a partial or missing program          | Emulator  | High     | Open   |
+| [BUG-068](BUG-068-emulator-metadata-load.md)     | Invalid instruction metadata is accepted or misread       | Emulator  | Medium   | Open   |
+| [BUG-069](BUG-069-emulator-cli-arguments.md)     | Malformed step counts abort or run with a different limit | Emulator  | Medium   | Open   |
+| [BUG-070](BUG-070-emulator-memory-dump.md)       | Memory dumps wrap at the end of address space             | Emulator  | Low      | Open   |

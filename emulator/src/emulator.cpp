@@ -10,47 +10,31 @@
 #include <string>
 #include <vector>
 
-void CPU::setFlags(int result, bool carryFlag) {
-
-    // result is an int that may be outside 0-255 range to detect carry/borrow
-    // Zero flag:
-    if ((result & 0xFF) == 0)
-        FR = (uint8_t) ((FR & 0xFE) | 0x01);
-    else
-        FR &= 0xFE;
-
-    // Sign flag (bit 7 of result):
-    if (result & 0x80)
-        FR = (uint8_t) ((FR & 0xFB) | 0x04);
-    else
-        FR &= 0xFB;
-
-    // Carry flag (stored inverted in bit1):
-    if (carryFlag)
-        FR &= 0xFD;
-    else
-        FR |= 0x02;
+void CPU::setFlags(const int result, const bool carryFlag) {
+    FR = static_cast<uint8_t>((FR & 0x1F) | ((result & 0xFF) == 0 ? 0x80 : 0) |
+                              ((result & 0x80) != 0 ? 0x20 : 0) |
+                              (carryFlag ? 0 : 0x40));
 }
 
-// STACK LOGIC
 uint8_t CPU::popByte() {
-    uint8_t val = readByte(SP);
-    SP += 1;
-    return val;
+    ++SP;
+    return readByte(SP);
 }
+
 uint16_t CPU::popWord() {
-    uint8_t low = popByte();
-    uint8_t high = popByte();
-    SP += 2;
-    return (uint16_t(high) << 8) | low;
+    const uint8_t high{popByte()};
+    const uint8_t low{popByte()};
+    return static_cast<uint16_t>((uint16_t{high} << 8) | low);
 }
-void CPU::pushByte(uint8_t val) {
-    SP -= 1;
+
+void CPU::pushByte(const uint8_t val) {
     writeByte(SP, val);
+    --SP;
 }
-void CPU::pushWord(uint16_t val) {
-    pushByte(val & 0xFF);
-    pushByte((val >> 8) & 0xFF);
+
+void CPU::pushWord(const uint16_t val) {
+    pushByte(static_cast<uint8_t>(val));
+    pushByte(static_cast<uint8_t>(val >> 8));
 }
 
 // LOAD INSTRUCTION TABLE
@@ -292,9 +276,7 @@ void CPU::setupOpcodeHandlers() {
         return cpu.op_jmpx_cond(!cpu.flagC());
     };
     opcodeHandlers[0x6F] = [](CPU& cpu) -> int { return cpu.op_jmp_cond(cpu.flagC()); };
-    opcodeHandlers[0x70] = [](CPU& cpu) -> int {
-        return cpu.op_jmpx_cond(cpu.flagZ());
-    };
+    opcodeHandlers[0x70] = [](CPU& cpu) -> int { return cpu.op_jmpx_cond(cpu.flagC()); };
     opcodeHandlers[0x71] = [](CPU& cpu) -> int {
         return cpu.op_jmp_cond(!cpu.flagS());
     };
@@ -419,25 +401,24 @@ void CPU::setupOpcodeHandlers() {
     opcodeHandlers[0xD2] = [](CPU& cpu) -> int { return cpu.op_not(cpu.ZL); };
     opcodeHandlers[0xD3] = [](CPU& cpu) -> int { return cpu.op_not(cpu.ZH); };
     opcodeHandlers[0xD4] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.AC); };
-    opcodeHandlers[0xD5] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.AC); };
-    opcodeHandlers[0xD6] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.XH); };
-    opcodeHandlers[0xD7] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.YL); };
-    opcodeHandlers[0xD8] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.YH); };
-    opcodeHandlers[0xD9] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.ZL); };
+    opcodeHandlers[0xD5] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.XH); };
+    opcodeHandlers[0xD6] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.YL); };
+    opcodeHandlers[0xD7] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.YH); };
+    opcodeHandlers[0xD8] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.ZL); };
+    opcodeHandlers[0xD9] = [](CPU& cpu) -> int { return cpu.op_cmp(cpu.ZH); };
     opcodeHandlers[0xDA] = [](CPU& cpu) -> int { return cpu.op_cmpi(); };
     opcodeHandlers[0xDB] = [](CPU& cpu) -> int { return cpu.op_shl(); };
     opcodeHandlers[0xDC] = [](CPU& cpu) -> int { return cpu.op_shr(); };
     opcodeHandlers[0xDD] = [](CPU& cpu) -> int { return cpu.op_hlt(); };
-    for (int i = 0xDD + 1; i <= 0xFF; ++i) {
-        opcodeHandlers[i] = [i](CPU& cpu) -> int {
-            std::cerr << "No instruction with opcode: " << std::hex << i << std::endl;
-            return 0;
-        };
+    for (std::size_t i{0xDE}; i < opcodeHandlers.size(); ++i) {
+        opcodeHandlers[i] = [](CPU& cpu) { return cpu.op_hlt(); };
     }
 }
 // OPEARTIONS
-int CPU::op_inth() {
-    // interrupt handling to be made
+int CPU::op_inth(const uint8_t code) {
+    pushWord(PC);
+    PC = readWord(static_cast<uint16_t>(0x1C00U + code));
+    deferInterrupt = true;
     return 11;
 }
 
@@ -481,7 +462,7 @@ int CPU::op_ld_mem(uint8_t& reg) {
 int CPU::op_ldx(uint8_t& reg) {
     uint16_t addr = getZ();
     uint8_t value = readByte(addr);
-    reg = addr;
+    reg = value;
     return 6;
 }
 
@@ -562,7 +543,7 @@ int CPU::op_jmpx_cond(bool condition) {
         PC = getZ();
         return 5;
     } else {
-        return 2;
+        return 3;
     }
 }
 
@@ -616,7 +597,7 @@ int CPU::op_ret_cond(bool condition) {
         PC = popWord();
         return 8;
     } else {
-        return 2;
+        return 3;
     }
 }
 int CPU::op_add(uint8_t value) {
@@ -624,15 +605,10 @@ int CPU::op_add(uint8_t value) {
     bool carryOut = (result > 0xFF);
     setFlags(result, carryOut);
     AC = result & 0xFF;
-    return 5;
+    return 6;
 }
 int CPU::op_addi() {
-    uint8_t val = fetchByte();
-    int result = AC + val;
-    bool carryOut = (result > 0xFF);
-    setFlags(result, carryOut);
-    AC = result & 0xFF;
-    return 7;
+    return op_add(fetchByte()) + 2;
 }
 
 int CPU::op_sub(uint8_t value) {
@@ -640,15 +616,10 @@ int CPU::op_sub(uint8_t value) {
     bool carryOut = (result >= 0);
     setFlags(result, carryOut);
     AC = result & 0xFF;
-    return 5;
+    return 6;
 }
 int CPU::op_subi() {
-    uint8_t val = fetchByte();
-    int result = AC - val;
-    bool carryOut = (result >= 0);
-    setFlags(result, carryOut);
-    AC = result & 0xFF;
-    return 7;
+    return op_sub(fetchByte()) + 2;
 }
 int CPU::op_adc(uint8_t value) {
     int carryIn = flagC() ? 1 : 0;
@@ -656,17 +627,11 @@ int CPU::op_adc(uint8_t value) {
     bool carryOut = (result > 0xFF);
     setFlags(result, carryOut);
     AC = result & 0xFF;
-    return 5;
+    return 6;
 }
 
 int CPU::op_adci() {
-    int carryIn = flagC() ? 1 : 0;
-    uint8_t value = fetchByte();
-    int result = AC + value + carryIn;
-    bool carryOut = (result > 0xFF);
-    setFlags(result, carryOut);
-    AC = result & 0xFF;
-    return 7;
+    return op_adc(fetchByte()) + 2;
 }
 
 int CPU::op_sbb(uint8_t value) {
@@ -675,16 +640,10 @@ int CPU::op_sbb(uint8_t value) {
     bool carryOut = (result >= 0);
     setFlags(result, carryOut);
     AC = result & 0xFF;
-    return 5;
+    return 6;
 }
 int CPU::op_sbbi() {
-    int borrowIn = flagC() ? 0 : 1;
-    uint8_t value = fetchByte();
-    int result = AC - value - borrowIn;
-    bool carryOut = (result >= 0);
-    setFlags(result, carryOut);
-    AC = result & 0xFF;
-    return 5;
+    return op_sbb(fetchByte()) + 2;
 }
 int CPU::op_inc(uint8_t& reg) {
     int result = reg + 1;
@@ -718,46 +677,34 @@ int CPU::op_dcb(uint8_t& reg) {
     return 5;
 }
 
-int CPU::op_nand(uint8_t value) {
-    uint8_t result8 = ~(AC & value);
-    AC = result8;
-    setFlags(result8, false);
-    return 5;
+int CPU::op_nand(const uint8_t value) {
+    const bool carry{AC + (AC & ~value) > 0xFF};
+    AC = static_cast<uint8_t>(~(AC & value));
+    setFlags(AC, carry);
+    return 6;
 }
 int CPU::op_nandi() {
-    uint8_t value = fetchByte();
-    uint8_t result8 = ~(AC & value);
-    AC = result8;
-    setFlags(result8, false);
-    return 7;
+    return op_nand(fetchByte()) + 2;
 }
-int CPU::op_xor(uint8_t value) {
-    uint8_t result8 = AC ^ value;
-    AC = result8;
-    setFlags(result8, false);
-    return 5;
+int CPU::op_xor(const uint8_t value) {
+    const bool carry{AC + (value ^ 0xFF) > 0xFF};
+    AC ^= value;
+    setFlags(AC, carry);
+    return 6;
 }
 
 int CPU::op_xori() {
-    uint8_t value = fetchByte();
-    uint8_t result8 = AC ^ value;
-    AC = result8;
-    setFlags(result8, false);
-    return 7;
+    return op_xor(fetchByte()) + 2;
 }
 
 int CPU::op_nor(uint8_t value) {
     uint8_t result8 = ~(AC | value);
     AC = result8;
     setFlags(result8, false);
-    return 5;
+    return 6;
 }
 int CPU::op_nori() {
-    uint8_t value = fetchByte();
-    uint8_t result8 = ~(AC | value);
-    AC = result8;
-    setFlags(result8, false);
-    return 7;
+    return op_nor(fetchByte()) + 2;
 }
 
 int CPU::op_not(uint8_t& reg) {
@@ -770,33 +717,36 @@ int CPU::op_cmp(uint8_t value) {
     int result = AC - value;
     bool carryOut = (result >= 0);
     setFlags(result, carryOut);
-    return 5;
+    return 6;
 }
 int CPU::op_cmpi() {
-    uint8_t value = fetchByte();
-    int result = AC - value;
-    bool carryOut = (result >= 0);
-    setFlags(result, carryOut);
-    return 7;
+    return op_cmp(fetchByte()) + 2;
 }
 int CPU::op_shl() {
     AC = AC << 1;
-    setFlags(AC, false);
     return 4;
 }
 int CPU::op_shr() {
     AC = AC >> 1;
-    setFlags(AC, false);
     return 4;
 }
 
 // EXECUTE INSTRUCTION
 int CPU::executeInstruction() {
-    if (halted)
-        return 0;                 // if CPU is halted, do nothing
-    uint8_t opcode = fetchByte(); // fetch next opcode
-    curr_inst_opcode = opcode;
-    int cycles = opcodeHandlers[opcode](*this);
+    if (halted) {
+        return 0;
+    }
+    if (interruptsEnabled && interruptCode && !deferInterrupt) {
+        const auto code{*interruptCode};
+        interruptCode.reset();
+        curr_inst_opcode = 0x1C;
+        const int cycles{op_inth(code)};
+        cyclesCount += cycles;
+        return cycles;
+    }
+    deferInterrupt = false;
+    curr_inst_opcode = fetchByte();
+    const int cycles{opcodeHandlers[curr_inst_opcode](*this)};
     cyclesCount += cycles;
     return cycles;
 }
@@ -834,24 +784,19 @@ void CPU::loadProgramFromFile(const std::string& programPath) {
 void CPU::reset() {
     AC = XH = YL = YH = ZL = ZH = FR = 0;
     PC = 0;
-    SP = 0xFFFF;
+    SP = 0;
     STEP = 0;
     IR = 0;
     cyclesCount = 0;
     halted = false;
-    interruptsEnabled = false;
+    interruptsEnabled = true;
+    interruptCode.reset();
+    deferInterrupt = false;
+    curr_inst_opcode = 0;
 }
 // CONSTRUCTOR
 CPU::CPU(const std::string& tablePath) {
-    memory.fill(0);
-    AC = XH = YL = YH = ZL = ZH = FR = 0;
-    PC = 0;
-    SP = 0xFFFF;
-    interruptsEnabled = false;
-    halted = false;
-    cyclesCount = 0;
-    STEP = 0;
-    IR = 0;
+    reset();
     loadInstructionTable(tablePath);
     setupOpcodeHandlers();
 }
@@ -985,10 +930,11 @@ void CPU::run(uint64_t max_instructions, DebugVerbosity verbosity) {
 
         // Capture state *before* execution for the log.
         const uint16_t addr_of_inst = PC;
-        const std::string mnemonic = instructionTable[memory[PC]].mnemonic;
+
 
         // Execute the instruction.
         executeInstruction();
+        const auto& mnemonic{instructionTable[curr_inst_opcode].mnemonic};
         // 3. Log output based on verbosity.
         if (verbosity == DebugVerbosity::TRACE) {
             std::cout << std::uppercase << std::hex;
