@@ -144,6 +144,12 @@ int main(int argc, char** argv) {
             return 0;
         }
 
+        if (!object.sections[1].data.empty()) {
+            throw std::runtime_error{
+                "Flat ROM output does not support initialized .data. "
+                "Use .rodata for ROM tables."};
+        }
+
         if (!object.reloc_entries.empty()) {
             throw std::runtime_error(
                 "Relocations present; use the linker or --object output");

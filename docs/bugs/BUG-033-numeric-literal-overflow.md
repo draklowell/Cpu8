@@ -7,7 +7,7 @@
 | Modules        | Assembler                                                           |
 | Parts and nets | [Parser.cpp](../../asm_toolchain/src/asm/Parser.cpp), `parseNumber` |
 | Reported       | 2027-01-01, `adfa052`                                               |
-| Related        | None                                                                |
+| Related        | [BUG-038](BUG-038-bss-counter-wrap.md)                              |
 
 ## Affected components
 

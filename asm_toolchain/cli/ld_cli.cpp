@@ -7,14 +7,18 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
 
-void printUsage() {
-    std::cerr << "Usage: ld <out.bin> <in1.o> <in2.o> ..."
-                 " [--map <file.map>] [--entry <sym>]"
-                 " [--rom-size N] [--rom-fill 0xFF]\n";
+void printUsage(std::ostream& out = std::cerr) {
+    out << "Usage: cpul <out.bin> <in1.o> [in2.o ...]"
+           " [--map <file.map>] [--entry <sym>]"
+           " [--rom-size N] [--rom-fill 0xFF]\n"
+           "  --entry <sym>  Verify a global symbol in ROM (default: main).\n"
+           "The linker preserves input order. The CPU starts at 0x0000.\n"
+           "Place startup code or a jump to the entry symbol at 0x0000.\n";
 }
 
 uint32_t parseUint32(const std::string& value) {
@@ -48,6 +52,11 @@ uint8_t parseUint8(const std::string& value) {
 } // namespace
 
 int main(const int argc, char** argv) {
+    if (argc == 2 && std::string_view{argv[1]} == "--help") {
+        printUsage(std::cout);
+        return 0;
+    }
+
     if (argc < 3) {
         printUsage();
         return 1;
