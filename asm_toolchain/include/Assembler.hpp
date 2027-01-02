@@ -18,7 +18,7 @@ class Assembler {
     static void pass2(const ParseResult& pr, const Pass1State& st,
                       const SectionsScratch& scratch, obj::ObjectFile& out);
 
-    static obj::ObjectFile assembleOne(const std::string& text,
-                                       const std::string& file = "<input>");
+    [[nodiscard]] static obj::ObjectFile
+    assembleOne(const std::string& text, const std::string& file = "<input>");
 };
 } // namespace asmx

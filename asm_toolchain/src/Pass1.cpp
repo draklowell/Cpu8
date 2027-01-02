@@ -5,12 +5,12 @@
 #include "Directives.hpp"
 #include "InstrEncoding.hpp"
 
-#include <stdexcept>
 #include <variant>
 
 namespace asmx {
 namespace {
-uint32_t& selectLocationCounter(Pass1State& state, SectionType section) {
+[[nodiscard]] uint32_t selectLocationCounter(const Pass1State& state,
+                                             const SectionType section) {
     switch (section) {
     case SectionType::Text:
         return state.lc_text;
@@ -23,10 +23,11 @@ uint32_t& selectLocationCounter(Pass1State& state, SectionType section) {
     case SectionType::None:
         break;
     }
-    throw std::logic_error("Invalid section for location counter");
+    throw util::Error{util::ErrorKind::Internal,
+                      "Invalid section for location counter"};
 }
 
-void syncScratchCounters(const Pass1State& state, SectionsScratch& scratch) {
+void syncScratchCounters(const Pass1State& state, SectionsScratch& scratch) noexcept {
     scratch.text.lc = state.lc_text;
     scratch.data.lc = state.lc_data;
     scratch.bss.lc = state.lc_bss;

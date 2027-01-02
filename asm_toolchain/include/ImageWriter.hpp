@@ -8,9 +8,9 @@
 namespace binout {
 struct ImageWriter {
     // Compose flat ROM image: [text][rodata] padded to rom_size with fill.
-    static std::vector<uint8_t> makeFlatROM(const std::vector<uint8_t>& text,
-                                            const std::vector<uint8_t>& rodata,
-                                            uint32_t rom_size, uint8_t fill);
+    [[nodiscard]] static std::vector<uint8_t>
+    makeFlatROM(const std::vector<uint8_t>& text, const std::vector<uint8_t>& rodata,
+                uint32_t rom_size, uint8_t fill);
     static void writeBIN(const std::string& path, const std::vector<uint8_t>& rom);
 };
 } // namespace binout

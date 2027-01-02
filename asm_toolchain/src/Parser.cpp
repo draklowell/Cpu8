@@ -10,7 +10,6 @@
 #include <fstream>
 #include <limits>
 #include <sstream>
-#include <stdexcept>
 #include <utility>
 
 namespace asmx {
@@ -76,7 +75,7 @@ void pushToken(std::vector<Token>& tokens, const TokenKind kind, std::string tok
         Token{kind, std::move(tokenText), makeLoc(file, tokenLine, tokenCol)});
 }
 
-[[nodiscard]] bool isHorizontalWhitespace(const char ch) noexcept {
+[[nodiscard]] constexpr bool isHorizontalWhitespace(const char ch) noexcept {
     return ch == ' ' || ch == '\t';
 }
 
@@ -245,7 +244,8 @@ void pushToken(std::vector<Token>& tokens, const TokenKind kind, std::string tok
 
 [[nodiscard]] Argument parseArgument(const std::vector<Token>& line, size_t& index) {
     if (index >= line.size()) {
-        throw std::logic_error("parseArgument called out of range");
+        throw util::Error{util::ErrorKind::Internal,
+                          "parseArgument called out of range"};
     }
     const Token& token = line[index];
     Argument arg;
@@ -593,7 +593,7 @@ ParseResult Parser::parse(const std::vector<Token>& tokens) {
                 }
 
                 if (cur.kind == TokenKind::Number) {
-                    auto value = parseNumber(cur);
+                    const auto value{parseNumber(cur)};
                     dir.args.push_back(std::to_string(value));
                 } else if (cur.kind == TokenKind::Ident ||
                            cur.kind == TokenKind::String) {
@@ -623,9 +623,9 @@ ParseResult Parser::parseText(const std::string& text, const std::string& file) 
 }
 
 ParseResult Parser::parseFile(const std::string& path) {
-    std::ifstream input(path);
+    const std::ifstream input{path};
     if (!input) {
-        throw std::runtime_error("Failed to open file: " + path);
+        throw util::Error{util::ErrorKind::File, "Failed to open file: " + path};
     }
 
     std::ostringstream ss;

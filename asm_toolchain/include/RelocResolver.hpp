@@ -2,7 +2,7 @@
 // PVS-Studio Static Code Analyzer for C, C++, C#, and Java: https://pvs-studio.com
 
 #pragma once
-#include "../object_generator/ObjectFormat.hpp"
+#include "ObjectFormat.hpp"
 #include "SectionMerger.hpp"
 
 #include <unordered_map>
@@ -16,7 +16,7 @@ struct ResolvedSym {
 class RelocResolver {
   public:
     // Build a unified symbol table, enforce ODR, resolve absolute addresses.
-    static std::unordered_map<std::string, ResolvedSym>
+    [[nodiscard]] static std::unordered_map<std::string, ResolvedSym>
     buildGlobalSymtab(const std::vector<obj::ObjectFile>& objects,
                       const MergePlan& plan);
 

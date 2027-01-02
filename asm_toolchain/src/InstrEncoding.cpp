@@ -19,12 +19,13 @@ std::vector<OT> Sig(std::initializer_list<OT> v) { return {v}; }
 
 namespace asmx {
 const EncodeTable& EncodeTable::get() {
-    static EncodeTable instance;
+    static const EncodeTable instance{};
     return instance;
 }
 
 EncodeTable::EncodeTable() {
-    auto add = [&](Key key, uint8_t opcode, uint8_t size, bool reloc = false) {
+    const auto add = [&](Key key, const uint8_t opcode, const uint8_t size,
+                         const bool reloc = false) {
         OpcodeSpecs specs{opcode, size, key.signature, reloc, 1};
         table.emplace(std::move(key), std::move(specs));
     };

@@ -115,7 +115,7 @@ struct Key {
     Reg first{Reg::Invalid};
     Reg second{Reg::Invalid};
 
-    bool operator==(const Key& other) const {
+    [[nodiscard]] bool operator==(const Key& other) const {
         return mnemonic == other.mnemonic && signature == other.signature &&
                first == other.first && second == other.second;
     }
@@ -130,9 +130,9 @@ struct Key {
  * operand type in the signature.
  */
 struct KeyHash {
-    size_t operator()(const Key& key) const noexcept {
+    [[nodiscard]] size_t operator()(const Key& key) const noexcept {
         size_t h = std::hash<std::string>{}(key.mnemonic);
-        for (auto a : key.signature) {
+        for (const auto a : key.signature) {
             h = h * 131 + static_cast<size_t>(a);
         }
         h = h * 131 + static_cast<size_t>(key.first);
@@ -154,7 +154,7 @@ class EncodeTable {
     std::unordered_map<Key, OpcodeSpecs, KeyHash> table;
 
   public:
-    static const EncodeTable& get();
+    [[nodiscard]] static const EncodeTable& get();
     [[nodiscard]] const OpcodeSpecs& resolve(const Instruction& instruction) const;
     [[nodiscard]] bool contains(const Key& key) const;
 };

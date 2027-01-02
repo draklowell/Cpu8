@@ -27,7 +27,7 @@ class SpecialEntry:
 class EncodeTableGenerator:
     _BASE_DIR = Path(__file__).resolve().parent
     TABLE = _BASE_DIR / "table.csv"
-    OUT = _BASE_DIR.parent / "asm" / "EncodeTable.inc.hpp"
+    OUT = _BASE_DIR.parents[1] / "include" / "EncodeTable.inc.hpp"
 
     MOV_RE = re.compile(r"^mov-([^-]+)-([^-]+)$", re.IGNORECASE)
     LDI_RE = re.compile(r"^ldi-([^-]+)-\[(byte|word)\]$", re.IGNORECASE)
@@ -88,9 +88,7 @@ class EncodeTableGenerator:
                 return SpecialEntry(kind="LDI8", reg=reg)
             if width == "word":
                 return SpecialEntry(kind="LDI16", reg=reg)
-            raise ValueError(
-                f"Unsupported immediate width '{width}' for mnemonic '{mnemonic}'"
-            )
+            raise ValueError(f"Unsupported immediate width '{width}' for mnemonic '{mnemonic}'")
 
         if match := self.LDABS_RE.match(text):
             reg = self.reg_enum(match.group(1))

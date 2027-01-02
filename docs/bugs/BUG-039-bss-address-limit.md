@@ -1,13 +1,13 @@
 # BUG-039: Linker accepts BSS beyond the 16-bit address space
 
-| Field          | Value                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| Status         | Fixed                                                                                      |
-| Severity       | High                                                                                       |
-| Modules        | Linker                                                                                     |
-| Parts and nets | [SectionMerger.cpp](../../asm_toolchain/src/link/SectionMerger.cpp), `SectionMerger::plan` |
-| Reported       | 2027-01-01, `adfa052`                                                                      |
-| Related        | [BUG-038](BUG-038-bss-counter-wrap.md)                                                     |
+| Field          | Value                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Status         | Fixed                                                                                 |
+| Severity       | High                                                                                  |
+| Modules        | Linker                                                                                |
+| Parts and nets | [SectionMerger.cpp](../../asm_toolchain/src/SectionMerger.cpp), `SectionMerger::plan` |
+| Reported       | 2027-01-01, `adfa052`                                                                 |
+| Related        | [BUG-038](BUG-038-bss-counter-wrap.md)                                                |
 
 ## Affected components
 

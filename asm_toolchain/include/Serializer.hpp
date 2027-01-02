@@ -11,7 +11,7 @@ namespace obj {
 
 struct Serializer {
     static void writeToFile(const std::string& path, const ObjectFile& obj);
-    static ObjectFile readFromFile(const std::string& path);
+    [[nodiscard]] static ObjectFile readFromFile(const std::string& path);
 };
 
 } // namespace obj

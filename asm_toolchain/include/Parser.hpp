@@ -3,8 +3,8 @@
 
 #pragma once
 
-#include "../common/Util.hpp"
 #include "InstrEncoding.hpp"
+#include "Util.hpp"
 
 #include <string>
 #include <variant>
@@ -100,7 +100,8 @@ class Parser {
     /**
      * @brief Tokenize assembly source text into a sequence of tokens.
      */
-    static std::vector<Token> lex(const std::string& text, const std::string& file);
+    [[nodiscard]] static std::vector<Token> lex(const std::string& text,
+                                                const std::string& file);
 
     /**
      * @brief Parse tokens into structured lines
@@ -109,7 +110,7 @@ class Parser {
      * @param tokens A vector of tokens to be parsed.
      * @return A ParseResult containing the parsed lines.
      */
-    static ParseResult parse(const std::vector<Token>& tokens);
+    [[nodiscard]] static ParseResult parse(const std::vector<Token>& tokens);
 
   public:
     /**
@@ -118,8 +119,8 @@ class Parser {
      * Tokenizes the provided text and returns the structured parse result. The optional
      * @p file argument allows specifying a virtual file name used in diagnostics.
      */
-    static ParseResult parseText(const std::string& text,
-                                 const std::string& file = "<input>");
+    [[nodiscard]] static ParseResult parseText(const std::string& text,
+                                               const std::string& file = "<input>");
     /**
      * @brief Parse assembly file
      * This method reads an assembly file from the specified path, tokenizes its
@@ -127,6 +128,6 @@ class Parser {
      * @param path The file path of the assembly file to be parsed.
      * @return A ParseResult containing the parsed lines from the assembly file.
      */
-    static ParseResult parseFile(const std::string& path);
+    [[nodiscard]] static ParseResult parseFile(const std::string& path);
 };
 } // namespace asmx

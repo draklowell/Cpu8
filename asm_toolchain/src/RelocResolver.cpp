@@ -3,25 +3,26 @@
 
 #include "RelocResolver.hpp"
 
+#include "Util.hpp"
+
 #include <cstdint>
 #include <limits>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 namespace {
 
-const obj::SectionDescription* getSection(const obj::ObjectFile& object,
-                                          std::size_t index) {
+[[nodiscard]] const obj::SectionDescription*
+getSection(const obj::ObjectFile& object, const std::size_t index) noexcept {
     if (index < object.sections.size()) {
         return &object.sections[index];
     }
     return nullptr;
 }
 
-std::string sectionNameFromIndex(int32_t index) {
+[[nodiscard]] constexpr const char* sectionNameFromIndex(const int32_t index) noexcept {
     switch (index) {
     case 0:
         return ".text";
@@ -36,13 +37,14 @@ std::string sectionNameFromIndex(int32_t index) {
     }
 }
 
-std::string toUpperHex(uint32_t value) {
+[[nodiscard]] std::string toUpperHex(const uint32_t value) {
     std::ostringstream oss;
     oss << std::hex << std::uppercase << value;
     return oss.str();
 }
 
-uint32_t sectionLogicalSize(const obj::ObjectFile& object, int32_t index) {
+[[nodiscard]] uint32_t sectionLogicalSize(const obj::ObjectFile& object,
+                                          const int32_t index) noexcept {
     const auto* section = getSection(object, static_cast<std::size_t>(index));
     if (section == nullptr) {
         return 0;
@@ -54,7 +56,7 @@ uint32_t sectionLogicalSize(const obj::ObjectFile& object, int32_t index) {
 }
 
 link::ResolvedSym resolveDefinedSymbol(const obj::ObjectFile& object,
-                                       std::size_t object_index,
+                                       const std::size_t object_index,
                                        const obj::SymbolDescription& symbol,
                                        const link::MergePlan& plan) {
     if (symbol.section_index < 0) {
@@ -64,10 +66,11 @@ link::ResolvedSym resolveDefinedSymbol(const obj::ObjectFile& object,
     const uint32_t value = symbol.value;
     if (const uint32_t logical_size = sectionLogicalSize(object, symbol.section_index);
         value > logical_size) {
-        throw std::runtime_error("Symbol '" + symbol.name + "' offset 0x" +
-                                 toUpperHex(value) + " exceeds section " +
-                                 sectionNameFromIndex(symbol.section_index) +
-                                 " size 0x" + toUpperHex(logical_size));
+        throw util::Error{util::ErrorKind::Link,
+                          "Symbol '" + symbol.name + "' offset 0x" + toUpperHex(value) +
+                              " exceeds section " +
+                              sectionNameFromIndex(symbol.section_index) + " size 0x" +
+                              toUpperHex(logical_size)};
     }
 
     uint64_t base = 0;
@@ -88,17 +91,19 @@ link::ResolvedSym resolveDefinedSymbol(const obj::ObjectFile& object,
         break;
     }
     case 1:
-        throw std::runtime_error(
-            "Initialized .data section is not supported for symbol '" + symbol.name +
-            "'");
+        throw util::Error{util::ErrorKind::Link,
+                          "Initialized .data section is not supported for symbol '" +
+                              symbol.name + "'"};
     default:
-        throw std::runtime_error("Symbol '" + symbol.name +
-                                 "' located in unsupported section");
+        throw util::Error{util::ErrorKind::Link,
+                          "Symbol '" + symbol.name +
+                              "' located in unsupported section"};
     }
 
     const uint64_t absolute = base + value;
     if (absolute > std::numeric_limits<uint32_t>::max()) {
-        throw std::runtime_error("Symbol '" + symbol.name + "' address overflow");
+        throw util::Error{util::ErrorKind::Link,
+                          "Symbol '" + symbol.name + "' address overflow"};
     }
 
     return link::ResolvedSym{symbol.section_index, static_cast<uint32_t>(absolute),
@@ -106,7 +111,7 @@ link::ResolvedSym resolveDefinedSymbol(const obj::ObjectFile& object,
 }
 
 link::ResolvedSym
-resolveSymbolForReloc(const obj::ObjectFile& object, std::size_t object_index,
+resolveSymbolForReloc(const obj::ObjectFile& object, const std::size_t object_index,
                       const obj::SymbolDescription& symbol, const link::MergePlan& plan,
                       const std::unordered_map<std::string, link::ResolvedSym>& gsym) {
     if (symbol.section_index >= 0) {
@@ -115,8 +120,8 @@ resolveSymbolForReloc(const obj::ObjectFile& object, std::size_t object_index,
 
     const auto it = gsym.find(symbol.name);
     if (it == gsym.end() || it->second.section_index < 0) {
-        throw std::runtime_error("Undefined symbol '" + symbol.name +
-                                 "' referenced in relocation");
+        throw util::Error{util::ErrorKind::Link, "Undefined symbol '" + symbol.name +
+                                                     "' referenced in relocation"};
     }
     return it->second;
 }
@@ -141,11 +146,12 @@ RelocResolver::buildGlobalSymtab(const std::vector<obj::ObjectFile>& objects,
                     continue; // local definition
                 }
 
-                auto it = table.find(symbol.name);
+                const auto it{table.find(symbol.name)};
                 if (it != table.end()) {
                     if (it->second.section_index >= 0) {
-                        throw std::runtime_error("Multiple definition of symbol '" +
-                                                 symbol.name + "'");
+                        throw util::Error{util::ErrorKind::Link,
+                                          "Multiple definition of symbol '" +
+                                              symbol.name + "'"};
                     }
                     it->second = resolved;
                 } else {
@@ -163,7 +169,7 @@ RelocResolver::buildGlobalSymtab(const std::vector<obj::ObjectFile>& objects,
 
     for (const auto& [name, sym] : table) {
         if (sym.section_index < 0) {
-            throw std::runtime_error("Undefined symbol '" + name + "'");
+            throw util::Error{util::ErrorKind::Link, "Undefined symbol '" + name + "'"};
         }
     }
 
@@ -179,23 +185,26 @@ void RelocResolver::apply(const std::vector<obj::ObjectFile>& objects,
 
         for (const auto& reloc : object.reloc_entries) {
             if (reloc.symbol_index >= object.symbols.size()) {
-                throw std::runtime_error("Relocation references invalid symbol index");
+                throw util::Error{util::ErrorKind::Link,
+                                  "Relocation references invalid symbol index"};
             }
 
             const auto& symbol = object.symbols[reloc.symbol_index];
             const auto section_index = reloc.section_index;
             if (section_index != 0 && section_index != 3) {
-                throw std::runtime_error("Relocation for symbol '" + symbol.name +
-                                         "' uses unsupported section index " +
-                                         std::to_string(section_index));
+                throw util::Error{util::ErrorKind::Link,
+                                  "Relocation for symbol '" + symbol.name +
+                                      "' uses unsupported section index " +
+                                      std::to_string(section_index)};
             }
 
             const auto resolved =
                 resolveSymbolForReloc(object, obj_index, symbol, plan, gsym);
 
             if (reloc.type != obj::RelocType::ABS16) {
-                throw std::runtime_error("Unsupported relocation type for symbol '" +
-                                         symbol.name + "'");
+                throw util::Error{util::ErrorKind::Link,
+                                  "Unsupported relocation type for symbol '" +
+                                      symbol.name + "'"};
             }
 
             std::vector<uint8_t>* target = nullptr;
@@ -210,16 +219,18 @@ void RelocResolver::apply(const std::vector<obj::ObjectFile>& objects,
 
             const std::size_t patch_offset = base_offset + reloc.offset;
             if (patch_offset + 1 >= target->size()) {
-                throw std::runtime_error("Relocation for symbol '" + symbol.name +
-                                         "' writes outside section bounds");
+                throw util::Error{util::ErrorKind::Link,
+                                  "Relocation for symbol '" + symbol.name +
+                                      "' writes outside section bounds"};
             }
 
             const int64_t relocated_value =
                 static_cast<int64_t>(resolved.abs_addr) + reloc.addend;
             if (relocated_value < 0 ||
                 relocated_value > std::numeric_limits<uint16_t>::max()) {
-                throw std::runtime_error("Relocation result out of range for symbol '" +
-                                         symbol.name + "'");
+                throw util::Error{util::ErrorKind::Link,
+                                  "Relocation result out of range for symbol '" +
+                                      symbol.name + "'"};
             }
 
             const auto value16 = static_cast<uint16_t>(relocated_value);

@@ -3,7 +3,8 @@
 
 #pragma once
 
-#include "../object_generator/ObjectFormat.hpp"
+#include "ObjectFormat.hpp"
+#include "Util.hpp"
 
 namespace asmx {
 struct PendingTextReloc {

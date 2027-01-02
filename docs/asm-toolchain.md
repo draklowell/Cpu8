@@ -10,7 +10,7 @@ The [preliminary ISA](architecture/isa.md), generated [microcode](../microcode/g
 
 ## Verification and reproduction
 
-Regenerating the [encoder table](../asm_toolchain/src/asm/EncodeTable.inc.hpp) from the microcode CSV produced a byte-for-byte match. The [generator](../asm_toolchain/src/tools/gen_encode_table.py) ignores cycle fields. The [assembler CSV](../asm_toolchain/src/tools/table.csv) now matches the generated CSV, including the 12 minimum cycle counts affected by [BUG-009](bugs/BUG-009-untaken-branch-operand.md).
+Regenerating the [encoder table](../asm_toolchain/include/EncodeTable.inc.hpp) from the microcode CSV produced a byte-for-byte match. The [generator](../asm_toolchain/src/tools/gen_encode_table.py) ignores cycle fields. The [assembler CSV](../asm_toolchain/src/tools/table.csv) now matches the generated CSV, including the 12 minimum cycle counts affected by [BUG-009](bugs/BUG-009-untaken-branch-operand.md).
 
 For all 222 opcodes and 16 flag and interrupt contexts, the number of program counter increments before the final fetch or halt matched the operand width. The linked [ExampleAll.S](../asm_toolchain/examples_asm/ExampleAll.S) matched all 301 instruction bytes, its two target instructions, the constant and ROM fill. Nine additional full instruction streams matched using byte values 0, 90 and 255 crossed with word values 256, 4660 and 65535. Separate two-object checks verified references into code, constants and RAM. These tests compare bytes and control signals. They do not establish execution correctness on fabricated boards.
 

@@ -4,14 +4,15 @@
 
 #include "Directives.hpp"
 
-#include "../object_generator/ObjectFormat.hpp"
+#include "ObjectFormat.hpp"
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cstdint>
 #include <iterator>
+#include <optional>
 #include <sstream>
-#include <stdexcept>
 #include <string_view>
 #include <unordered_map>
 
@@ -31,7 +32,7 @@ struct PendingReloc {
 [[nodiscard]] std::string normaliseDirectiveName(const std::string& raw) {
     std::string lowered;
     lowered.reserve(raw.size());
-    for (char c : raw) {
+    for (const char c : raw) {
         lowered.push_back(
             static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
     }
@@ -41,7 +42,7 @@ struct PendingReloc {
     return lowered;
 }
 
-[[nodiscard]] bool isStringLiteral(const std::string& token) {
+[[nodiscard]] bool isStringLiteral(const std::string& token) noexcept {
     return token.size() >= 2U && token.front() == '"' && token.back() == '"';
 }
 
@@ -106,82 +107,47 @@ struct PendingReloc {
     return bytes;
 }
 
-[[nodiscard]] uint64_t parseIntegerLiteral(const std::string& text,
-                                           const util::SourceLoc& loc) {
-    if (text.empty()) {
-        throw util::Error(loc, "invalid numeric literal ''");
+[[nodiscard]] std::optional<uint32_t>
+parseDirectiveNumber(const std::string_view text) noexcept {
+    uint32_t value{};
+    const auto* last{text.data() + text.size()};
+    const auto [end, error] = std::from_chars(text.data(), last, value);
+    if (error != std::errc{} || end != last) {
+        return std::nullopt;
     }
-
-    if (text.front() == '-' || text.front() == '+') {
-        throw util::Error(loc, "negative values are not supported in directives");
-    }
-
-    int base = 10;
-    std::size_t prefix = 0;
-    if (text.size() > 2 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X')) {
-        base = 16;
-        prefix = 2;
-    } else if (text.size() > 2 && text[0] == '0' &&
-               (text[1] == 'b' || text[1] == 'B')) {
-        base = 2;
-        prefix = 2;
-    }
-
-    if (prefix >= text.size()) {
-        throw util::Error(loc, "invalid numeric literal '" + text + "'");
-    }
-
-    const std::string_view digits{text.data() + prefix, text.size() - prefix};
-    if (digits.empty()) {
-        throw util::Error(loc, "invalid numeric literal '" + text + "'");
-    }
-
-    uint64_t value = 0;
-    for (const char c : digits) {
-        int digit = -1;
-        if (std::isdigit(static_cast<unsigned char>(c))) {
-            digit = c - '0';
-        } else if (base == 16 && std::isxdigit(static_cast<unsigned char>(c))) {
-            digit = std::tolower(static_cast<unsigned char>(c)) - 'a' + 10;
-        } else {
-            throw util::Error(loc, "invalid numeric literal '" + text + "'");
-        }
-
-        if (digit >= base) {
-            throw util::Error(loc, "invalid numeric literal '" + text + "'");
-        }
-
-        value = value * static_cast<uint64_t>(base) + static_cast<uint64_t>(digit);
-    }
-
     return value;
 }
 
-[[nodiscard]] std::string formatHex(uint64_t value) {
+[[nodiscard]] std::string formatHex(const uint64_t value) {
     std::ostringstream oss;
     oss << "0x" << std::hex << std::uppercase << value;
     return oss.str();
 }
 
 [[nodiscard]] uint16_t parseWordValue(const std::string& text,
-                                      const util::SourceLoc& loc,
-                                      const char* directive) {
-    const uint64_t value = parseIntegerLiteral(text, loc);
-    if (value > 0xFFFFu) {
-        throw util::Error(loc, "value " + formatHex(value) + " is out of range for " +
-                                   directive);
+                                      const util::SourceLoc& loc) {
+    const auto value{parseDirectiveNumber(text)};
+    if (!value) {
+        throw util::Error{loc, "unknown token in .word: '" + text + "'"};
     }
-    return static_cast<uint16_t>(value);
+    if (*value > 0xFFFFu) {
+        throw util::Error{loc,
+                          "value " + formatHex(*value) + " is out of range for .word"};
+    }
+    return static_cast<uint16_t>(*value);
 }
 
 [[nodiscard]] uint8_t parseByteValue(const std::string& text,
                                      const util::SourceLoc& loc) {
-    const uint64_t value = parseIntegerLiteral(text, loc);
-    if (value > 0xFFu) {
-        throw util::Error(loc,
-                          "value " + formatHex(value) + " is out of range for .byte");
+    const auto value{parseDirectiveNumber(text)};
+    if (!value) {
+        throw util::Error{loc, "expected number or string in .byte"};
     }
-    return static_cast<uint8_t>(value);
+    if (*value > 0xFFu) {
+        throw util::Error{loc,
+                          "value " + formatHex(*value) + " is out of range for .byte"};
+    }
+    return static_cast<uint8_t>(*value);
 }
 
 SectionBuffer& selectBuffer(SectionsScratch& scratch, const SectionType section) {
@@ -197,7 +163,8 @@ SectionBuffer& selectBuffer(SectionsScratch& scratch, const SectionType section)
     case SectionType::None:
         break;
     }
-    throw std::logic_error("invalid section for buffer selection");
+    throw util::Error{util::ErrorKind::Internal,
+                      "invalid section for buffer selection"};
 }
 
 [[nodiscard]] const SectionBuffer& selectBuffer(const SectionsScratch& scratch,
@@ -214,7 +181,8 @@ SectionBuffer& selectBuffer(SectionsScratch& scratch, const SectionType section)
     case SectionType::None:
         break;
     }
-    throw std::logic_error("invalid section for buffer selection");
+    throw util::Error{util::ErrorKind::Internal,
+                      "invalid section for buffer selection"};
 }
 
 uint32_t& selectLocationCounter(Pass1State& state, const SectionType section) {
@@ -230,10 +198,12 @@ uint32_t& selectLocationCounter(Pass1State& state, const SectionType section) {
     case SectionType::None:
         break;
     }
-    throw std::logic_error("invalid section for location counter");
+    throw util::Error{util::ErrorKind::Internal,
+                      "invalid section for location counter"};
 }
 
-[[nodiscard]] int32_t sectionIndexFromType(const SectionType section) {
+[[nodiscard]] constexpr int32_t
+sectionIndexFromType(const SectionType section) noexcept {
     switch (section) {
     case SectionType::Text:
         return 0;
@@ -258,7 +228,7 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
                              SectionsScratch& scratch) {
     const std::string directive = normaliseDirectiveName(dir.name);
 
-    auto ensureArgs = [&dir](const bool condition, const std::string& message) {
+    const auto ensureArgs = [&dir](const bool condition, const std::string& message) {
         if (!condition) {
             throw util::Error(dir.loc, message);
         }
@@ -318,19 +288,11 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
         uint32_t& lc_bss = selectLocationCounter(st, SectionType::Bss);
         uint64_t total{lc_bss};
         for (const std::string& arg : dir.args) {
-            uint64_t value = 0;
-            try {
-                value = parseIntegerLiteral(arg, dir.loc);
-            } catch (const util::Error&) {
-                throw util::Error(dir.loc, ".res expects numeric byte counts");
+            const auto value{parseDirectiveNumber(arg)};
+            if (!value) {
+                throw util::Error{dir.loc, ".res expects numeric byte counts"};
             }
-
-            if (value > 0xFFFFFFFFull) {
-                throw util::Error(dir.loc, "value " + formatHex(value) +
-                                               " is too large for .res");
-            }
-
-            total += value;
+            total += *value;
             if (total > 0xFFFFFFFFull) {
                 throw util::Error{dir.loc, ".bss size exceeds 32 bits"};
             }
@@ -358,18 +320,10 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
 
         for (const std::string& arg : dir.args) {
             if (isStringLiteral(arg)) {
-                auto bytes = decodeStringLiteral(arg, dir.loc);
+                const auto bytes{decodeStringLiteral(arg, dir.loc)};
                 appendBytes(item.bytes, bytes);
             } else {
-                try {
-                    item.bytes.push_back(parseByteValue(arg, dir.loc));
-                } catch (const util::Error& err) {
-                    const std::string_view msg{err.what()};
-                    if (msg.find("out of range") != std::string_view::npos) {
-                        throw;
-                    }
-                    throw util::Error(dir.loc, "expected number or string in .byte");
-                }
+                item.bytes.push_back(parseByteValue(arg, dir.loc));
             }
         }
 
@@ -395,15 +349,7 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
                 st.symbol_table.declare(arg);
                 item.words.emplace_back(arg);
             } else {
-                try {
-                    item.words.emplace_back(parseWordValue(arg, dir.loc, ".word"));
-                } catch (const util::Error& err) {
-                    const std::string_view msg{err.what()};
-                    if (msg.find("out of range") != std::string_view::npos) {
-                        throw;
-                    }
-                    throw util::Error(dir.loc, "unknown token in .word: '" + arg + "'");
-                }
+                item.words.emplace_back(parseWordValue(arg, dir.loc));
             }
         }
 
@@ -468,8 +414,9 @@ void Directives::emitPass2(const SectionsScratch& scratch, const SymbolTable& sy
 
     std::vector<PendingReloc> pending_relocs;
 
-    auto emitSection = [&](const SectionBuffer& buf, obj::SectionDescription& desc,
-                           uint8_t section_index) {
+    const auto emitSection = [&](const SectionBuffer& buf,
+                                 obj::SectionDescription& desc,
+                                 const uint8_t section_index) {
         for (const DataItem& item : buf.items) {
             switch (item.kind) {
             case DataItem::Kind::Byte:
@@ -478,7 +425,7 @@ void Directives::emitPass2(const SectionsScratch& scratch, const SymbolTable& sy
                 appendBytes(desc.data, item.bytes);
                 break;
             case DataItem::Kind::Word: {
-                std::size_t base_offset = desc.data.size();
+                const auto base_offset{desc.data.size()};
                 desc.data.resize(desc.data.size() + item.words.size() * 2U);
                 for (std::size_t idx = 0; idx < item.words.size(); ++idx) {
                     const auto& entry = item.words[idx];
@@ -538,7 +485,7 @@ void Directives::emitPass2(const SectionsScratch& scratch, const SymbolTable& sy
     }
 
     for (const PendingReloc& rel : pending_relocs) {
-        auto it = symbol_indices.find(rel.symbol);
+        const auto it{symbol_indices.find(rel.symbol)};
         if (it == symbol_indices.end()) {
             throw util::Error(rel.loc,
                               "undefined symbol '" + rel.symbol + "' in relocation");

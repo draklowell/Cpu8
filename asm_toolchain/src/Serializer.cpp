@@ -2,11 +2,12 @@
 // PVS-Studio Static Code Analyzer for C, C++, C#, and Java: https://pvs-studio.com
 #include "Serializer.hpp"
 
+#include "Util.hpp"
+
 #include <array>
 #include <cstdint>
 #include <fstream>
 #include <limits>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -27,7 +28,7 @@ class BinaryWriter {
     void writeBytes(const void* data, const std::size_t size) const {
         out.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
         if (!out) {
-            throw std::runtime_error("Failed to write to " + file_path);
+            throw util::Error{util::ErrorKind::File, "Failed to write to " + file_path};
         }
     }
 
@@ -70,8 +71,8 @@ class BinaryReader {
     void readBytes(void* data, const std::size_t size) const {
         in.read(static_cast<char*>(data), static_cast<std::streamsize>(size));
         if (in.gcount() != static_cast<std::streamsize>(size)) {
-            throw std::runtime_error("Unexpected end of file while reading " +
-                                     file_path);
+            throw util::Error{util::ErrorKind::Object,
+                              "Unexpected end of file while reading " + file_path};
         }
     }
 
@@ -108,7 +109,8 @@ class BinaryReader {
         readBytes(magic, sizeof(magic));
         for (std::size_t i = 0; i < sizeof(kMagic); ++i) {
             if (magic[i] != kMagic[i]) {
-                throw std::runtime_error("Invalid object file magic in " + file_path);
+                throw util::Error{util::ErrorKind::Object,
+                                  "Invalid object file magic in " + file_path};
             }
         }
     }
@@ -118,9 +120,10 @@ class BinaryReader {
     std::string file_path;
 };
 
-std::string sectionNameFromIndex(uint8_t index) {
+std::string sectionNameFromIndex(const uint8_t index) {
     if (index >= kSectionNames.size()) {
-        throw std::runtime_error("Unsupported section index " + std::to_string(index));
+        throw util::Error{util::ErrorKind::Object,
+                          "Unsupported section index " + std::to_string(index)};
     }
     return std::string{kSectionNames[index]};
 }
@@ -130,24 +133,26 @@ std::string sectionNameFromIndex(uint8_t index) {
 void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
     std::ofstream out(path, std::ios::binary);
     if (!out.is_open()) {
-        throw std::runtime_error("Unable to open file for writing: " + path);
+        throw util::Error{util::ErrorKind::File,
+                          "Unable to open file for writing: " + path};
     }
 
-    const BinaryWriter writer(out, path);
+    const BinaryWriter writer{out, path};
 
     if (obj.sections.size() > std::numeric_limits<uint16_t>::max()) {
-        throw std::runtime_error("Too many sections to serialize");
+        throw util::Error{util::ErrorKind::Object, "Too many sections to serialize"};
     }
     if (obj.symbols.size() > std::numeric_limits<uint16_t>::max()) {
-        throw std::runtime_error("Too many symbols to serialize");
+        throw util::Error{util::ErrorKind::Object, "Too many symbols to serialize"};
     }
     if (obj.reloc_entries.size() > std::numeric_limits<uint16_t>::max()) {
-        throw std::runtime_error("Too many relocations to serialize");
+        throw util::Error{util::ErrorKind::Object, "Too many relocations to serialize"};
     }
 
     if (obj.sections.size() > kSectionNames.size()) {
-        throw std::runtime_error("Unsupported number of sections: " +
-                                 std::to_string(obj.sections.size()));
+        throw util::Error{util::ErrorKind::Object,
+                          "Unsupported number of sections: " +
+                              std::to_string(obj.sections.size())};
     }
 
     writer.writeMagic();
@@ -159,14 +164,17 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
     for (std::size_t i = 0; i < obj.sections.size(); ++i) {
         const auto& section = obj.sections[i];
         if (i >= kSectionNames.size()) {
-            throw std::runtime_error("Unsupported section index " + std::to_string(i));
+            throw util::Error{util::ErrorKind::Object,
+                              "Unsupported section index " + std::to_string(i)};
         }
 
         if (section.data.size() > std::numeric_limits<uint32_t>::max()) {
-            throw std::runtime_error("Section data too large to serialize");
+            throw util::Error{util::ErrorKind::Object,
+                              "Section data too large to serialize"};
         }
         if (section.bss_size > std::numeric_limits<uint32_t>::max()) {
-            throw std::runtime_error("Section BSS size too large to serialize");
+            throw util::Error{util::ErrorKind::Object,
+                              "Section BSS size too large to serialize"};
         }
 
         writer.writeU8(static_cast<uint8_t>(i));
@@ -176,7 +184,8 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
 
         if (i == 2) {
             if (!section.data.empty()) {
-                throw std::runtime_error(".bss section must not contain data");
+                throw util::Error{util::ErrorKind::Object,
+                                  ".bss section must not contain data"};
             }
         } else if (!section.data.empty()) {
             writer.writeBytes(section.data.data(), section.data.size());
@@ -185,12 +194,14 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
 
     for (const auto& symbol : obj.symbols) {
         if (symbol.name.size() > std::numeric_limits<uint16_t>::max()) {
-            throw std::runtime_error("Symbol name too long to serialize");
+            throw util::Error{util::ErrorKind::Object,
+                              "Symbol name too long to serialize"};
         }
 
         if (symbol.section_index < std::numeric_limits<int16_t>::min() ||
             symbol.section_index > std::numeric_limits<int16_t>::max()) {
-            throw std::runtime_error("Symbol section index out of range");
+            throw util::Error{util::ErrorKind::Object,
+                              "Symbol section index out of range"};
         }
 
         writer.writeU16LE(static_cast<uint16_t>(symbol.name.size()));
@@ -214,15 +225,16 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
 ObjectFile Serializer::readFromFile(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
     if (!in.is_open()) {
-        throw std::runtime_error("Unable to open file for reading: " + path);
+        throw util::Error{util::ErrorKind::File,
+                          "Unable to open file for reading: " + path};
     }
 
-    BinaryReader reader(in, path);
+    const BinaryReader reader{in, path};
     reader.verifyMagic();
     const uint16_t version = reader.readU16LE();
     if (version != kCurrentVersion) {
-        throw std::runtime_error("Unsupported object file version: " +
-                                 std::to_string(version));
+        throw util::Error{util::ErrorKind::Object, "Unsupported object file version: " +
+                                                       std::to_string(version)};
     }
 
     const uint16_t section_count = reader.readU16LE();
@@ -230,7 +242,8 @@ ObjectFile Serializer::readFromFile(const std::string& path) {
     const uint16_t reloc_count = reader.readU16LE();
 
     if (section_count > kSectionNames.size()) {
-        throw std::runtime_error("Unsupported section count in object file");
+        throw util::Error{util::ErrorKind::Object,
+                          "Unsupported section count in object file"};
     }
 
     ObjectFile result;
@@ -239,7 +252,8 @@ ObjectFile Serializer::readFromFile(const std::string& path) {
     for (uint16_t i = 0; i < section_count; ++i) {
         const uint8_t index = reader.readU8();
         if (index != i) {
-            throw std::runtime_error("Section indices out of order in object file");
+            throw util::Error{util::ErrorKind::Object,
+                              "Section indices out of order in object file"};
         }
         SectionDescription section;
         section.name = sectionNameFromIndex(index);
@@ -255,7 +269,8 @@ ObjectFile Serializer::readFromFile(const std::string& path) {
             }
         } else {
             if (size != 0) {
-                throw std::runtime_error(".bss section must not contain data");
+                throw util::Error{util::ErrorKind::Object,
+                                  ".bss section must not contain data"};
             }
         }
 
@@ -290,14 +305,15 @@ ObjectFile Serializer::readFromFile(const std::string& path) {
         const int32_t addend = reader.readI32LE();
 
         if (raw_type != static_cast<uint8_t>(RelocType::ABS16)) {
-            throw std::runtime_error("Unsupported relocation type: " +
-                                     std::to_string(raw_type));
+            throw util::Error{util::ErrorKind::Object, "Unsupported relocation type: " +
+                                                           std::to_string(raw_type)};
         }
         reloc.type = static_cast<RelocType>(raw_type);
 
         if (addend < std::numeric_limits<int16_t>::min() ||
             addend > std::numeric_limits<int16_t>::max()) {
-            throw std::runtime_error("Relocation addend out of range");
+            throw util::Error{util::ErrorKind::Object,
+                              "Relocation addend out of range"};
         }
         reloc.addend = static_cast<int16_t>(addend);
 

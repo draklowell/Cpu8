@@ -1,13 +1,13 @@
 # BUG-035: Parser rejects statements after a label
 
-| Field          | Value                                                                 |
-| -------------- | --------------------------------------------------------------------- |
-| Status         | Fixed                                                                 |
-| Severity       | Medium                                                                |
-| Modules        | Assembler                                                             |
-| Parts and nets | [Parser.cpp](../../asm_toolchain/src/asm/Parser.cpp), `Parser::parse` |
-| Reported       | 2027-01-01, `adfa052`                                                 |
-| Related        | [BUG-034](BUG-034-directive-strings.md)                               |
+| Field          | Value                                                             |
+| -------------- | ----------------------------------------------------------------- |
+| Status         | Fixed                                                             |
+| Severity       | Medium                                                            |
+| Modules        | Assembler                                                         |
+| Parts and nets | [Parser.cpp](../../asm_toolchain/src/Parser.cpp), `Parser::parse` |
+| Reported       | 2027-01-01, `adfa052`                                             |
+| Related        | [BUG-034](BUG-034-directive-strings.md)                           |
 
 ## Affected components
 

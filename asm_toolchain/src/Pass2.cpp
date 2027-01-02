@@ -7,7 +7,6 @@
 
 #include <cctype>
 #include <cstdint>
-#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <variant>
@@ -16,7 +15,7 @@
 namespace asmx {
 namespace {
 [[nodiscard]] bool sameLocation(const util::SourceLoc& lhs,
-                                const util::SourceLoc& rhs) {
+                                const util::SourceLoc& rhs) noexcept {
     return lhs.file == rhs.file && lhs.pos.line == rhs.pos.line &&
            lhs.pos.col == rhs.pos.col;
 }
@@ -24,7 +23,7 @@ namespace {
 [[nodiscard]] std::string normaliseDirectiveName(const std::string& raw) {
     std::string lowered;
     lowered.reserve(raw.size());
-    for (char ch : raw) {
+    for (const char ch : raw) {
         lowered.push_back(
             static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
     }
@@ -35,7 +34,8 @@ namespace {
 }
 constexpr uint16_t kRamBaseAddress = 0x4000;
 
-[[nodiscard]] uint32_t sectionBaseAddress(const Pass1State& st, SectionType section) {
+[[nodiscard]] uint32_t sectionBaseAddress(const Pass1State& st,
+                                          const SectionType section) noexcept {
     switch (section) {
     case SectionType::Text:
         return 0u;
@@ -118,8 +118,9 @@ void emitDataItemIntoText(const Pass1State& st, const DataItem& item,
     }
 }
 
-const DataItem* matchTextItem(const SectionsScratch& scratch, std::size_t& index,
-                              const util::SourceLoc& loc) {
+[[nodiscard]] const DataItem* matchTextItem(const SectionsScratch& scratch,
+                                            std::size_t& index,
+                                            const util::SourceLoc& loc) noexcept {
     if (index >= scratch.text.items.size()) {
         return nullptr;
     }
@@ -236,16 +237,19 @@ void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
 
         const std::size_t emitted = text_bytes.size() - inst_start;
         if (emitted != specs.size) {
-            throw std::logic_error("instruction size mismatch during pass2");
+            throw util::Error{util::ErrorKind::Internal,
+                              "instruction size mismatch during pass2"};
         }
     }
 
     if (text_item_index != scratch.text.items.size()) {
-        throw std::logic_error("text directive bookkeeping mismatch in pass2");
+        throw util::Error{util::ErrorKind::Internal,
+                          "text directive bookkeeping mismatch in pass2"};
     }
 
     if (text_bytes.size() != st.lc_text) {
-        throw std::logic_error("text section size mismatch after pass2 emission");
+        throw util::Error{util::ErrorKind::Internal,
+                          "text section size mismatch after pass2 emission"};
     }
 
     Directives::emitPass2(scratch, st.symbol_table, out);
@@ -276,7 +280,7 @@ void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
         }
 
         if (reloc.offset > 0xFFFFu) {
-            throw std::logic_error("text relocation offset exceeds 16 bits");
+            throw util::Error{reloc.loc, "text relocation offset exceeds 16 bits"};
         }
 
         obj::RelocEntry entry{};

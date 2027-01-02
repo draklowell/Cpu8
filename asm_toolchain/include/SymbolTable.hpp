@@ -72,7 +72,6 @@ class SymbolTable {
      * @param binding_type The binding type of the symbol (Local, Global, Weak). Default
      * is Local.
      * @return The defined symbol.
-     * @throws std::runtime_error if the symbol is already defined.
      */
     Symbol define(std::string name, SectionType section, uint32_t offset,
                   SymbolBinding binding_type = SymbolBinding::Local);

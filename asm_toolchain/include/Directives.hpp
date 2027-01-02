@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "../object_generator/ObjectFormat.hpp"
+#include "ObjectFormat.hpp"
 #include "Parser.hpp"
 #include "Pass1.hpp"
 #include "SymbolTable.hpp"

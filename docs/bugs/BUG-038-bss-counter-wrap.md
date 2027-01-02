@@ -5,7 +5,7 @@
 | Status         | Fixed                                                                                   |
 | Severity       | High                                                                                    |
 | Modules        | Assembler                                                                               |
-| Parts and nets | [Directives.cpp](../../asm_toolchain/src/asm/Directives.cpp), `Directives::handlePass1` |
+| Parts and nets | [Directives.cpp](../../asm_toolchain/src/Directives.cpp), `Directives::handlePass1`     |
 | Reported       | 2027-01-01, `adfa052`                                                                   |
 | Related        | [BUG-033](BUG-033-numeric-literal-overflow.md), [BUG-039](BUG-039-bss-address-limit.md) |
 

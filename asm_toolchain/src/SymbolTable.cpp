@@ -3,8 +3,9 @@
 
 #include "SymbolTable.hpp"
 
+#include "Util.hpp"
+
 #include <map>
-#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -24,8 +25,8 @@ Symbol& SymbolTable::declare(const std::string& name) {
     return instIt->second;
 }
 
-Symbol SymbolTable::define(std::string name, SectionType section, uint32_t offset,
-                           SymbolBinding binding_type) {
+Symbol SymbolTable::define(std::string name, const SectionType section,
+                           const uint32_t offset, const SymbolBinding binding_type) {
     const auto it = map_.find(name);
     if (it == map_.end()) {
         Symbol symbol;
@@ -39,7 +40,8 @@ Symbol SymbolTable::define(std::string name, SectionType section, uint32_t offse
 
     Symbol& sym = it->second;
     if (sym.defined) {
-        throw std::runtime_error("redifinition pf symbol 1 '" + sym.name + "'");
+        throw util::Error{util::ErrorKind::Assembly,
+                          "redefinition of symbol '" + sym.name + "'"};
     }
     sym.section = section;
     sym.value = offset;
