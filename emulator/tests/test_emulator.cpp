@@ -6,7 +6,6 @@
 #include <iostream>
 #include <limits>
 #include <sstream>
-#include <stdexcept>
 #include <string_view>
 
 namespace {
@@ -115,8 +114,10 @@ bool testProgramLoad(CPU& cpu) {
     cpu.loadProgramFromVector(std::vector<uint8_t>(addressSpaceSize, 0xDD));
     try {
         cpu.loadProgramFromVector(std::vector<uint8_t>(addressSpaceSize + 1, 0));
-    } catch (const std::runtime_error&) {
-        return check(cpu.readByte(0) == 0xDD && cpu.readByte(0xFFFF) == 0xDD,
+    } catch (const emu::Error& error) {
+        return check(error.kind() == emu::ErrorKind::Program && !error.location(),
+                     "A vector load reports a program error") &&
+               check(cpu.readByte(0) == 0xDD && cpu.readByte(0xFFFF) == 0xDD,
                      "A rejected program leaves memory intact");
     }
     return check(false, "Oversized program rejected");
@@ -152,6 +153,26 @@ bool testCycles(CPU& cpu, const char* tablePath) {
     return check(count == 222, "Expected 222 defined opcodes") && ok;
 }
 
+bool testErrorContext() {
+    const emu::Error file{
+        emu::ErrorKind::File, "Unable to open program", {"image.bin", {}}};
+    const emu::Error row{emu::ErrorKind::InstructionTable,
+                         "Invalid instruction table row",
+                         {"opcodes.csv", 2}};
+    std::ostringstream output;
+    output << row;
+    return check(file.kind() == emu::ErrorKind::File && file.location() &&
+                     file.location()->path == "image.bin" && !file.location()->line &&
+                     std::string_view{file.what()} ==
+                         "Unable to open program: image.bin",
+                 "File error context") &&
+           check(row.kind() == emu::ErrorKind::InstructionTable && row.location() &&
+                     row.location()->path == "opcodes.csv" &&
+                     row.location()->line == 2 &&
+                     output.str() == "Invalid instruction table row 2 in opcodes.csv",
+                 "Instruction table row context");
+}
+
 }
 
 int main(const int argc, char** argv) {
@@ -163,6 +184,7 @@ int main(const int argc, char** argv) {
     ok &= testOperations(cpu);
     ok &= testInterrupt(cpu);
     ok &= testProgramLoad(cpu);
+    ok &= testErrorContext();
     ok &= testCycles(cpu, argv[1]);
     return ok ? 0 : 1;
 }

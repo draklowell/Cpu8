@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-int main(const int argc, char** argv) {
+int main(const int argc, char** argv) try {
     if (argc < 3 || argc > 5) {
         std::cerr << "Usage: " << argv[0]
                   << " <instruction_table.csv> <program.bin> [steps] [verbosity]\n"
@@ -19,41 +19,46 @@ int main(const int argc, char** argv) {
         return 1;
     }
 
-    const std::string tablePath = argv[1];
-    const std::string programPath = argv[2];
+    const std::string tablePath{argv[1]};
+    const std::string programPath{argv[2]};
     uint64_t steps{std::numeric_limits<uint64_t>::max()};
     if (argc >= 4 && std::string_view{argv[3]} != "-1") {
         const std::string_view text{argv[3]};
         const auto* last{text.data() + text.size()};
         const auto [end, error]{std::from_chars(text.data(), last, steps)};
         if (error != std::errc{} || end != last) {
-            std::cerr << "Invalid step count: " << text << '\n';
-            return 1;
+            throw emu::Error{emu::ErrorKind::Option,
+                             "Invalid step count: " + std::string{text}};
         }
     }
-    const std::string verbosityStr = (argc >= 5) ? argv[4] : "TRACE";
+    const std::string_view verbosityStr{(argc >= 5) ? argv[4] : "TRACE"};
 
-    DebugVerbosity verbosity;
-    if (verbosityStr == "SILENT")
-        verbosity = DebugVerbosity::SILENT;
-    else if (verbosityStr == "STEP")
-        verbosity = DebugVerbosity::STEP;
-    else if (verbosityStr == "TRACE")
-        verbosity = DebugVerbosity::TRACE;
-    else {
-        std::cerr << "Unknown verbosity: " << verbosityStr
-                  << " (use SILENT, STEP, or TRACE)\n";
-        return 1;
-    }
+    const auto verbosity{[verbosityStr]() {
+        if (verbosityStr == "SILENT") {
+            return DebugVerbosity::SILENT;
+        }
+        if (verbosityStr == "STEP") {
+            return DebugVerbosity::STEP;
+        }
+        if (verbosityStr == "TRACE") {
+            return DebugVerbosity::TRACE;
+        }
+        throw emu::Error{emu::ErrorKind::Option,
+                         "Unknown verbosity: " + std::string{verbosityStr} +
+                             " (use SILENT, STEP, or TRACE)"};
+    }()};
 
-    try {
-        CPU cpu{tablePath};
-        cpu.loadProgramFromFile(programPath);
-        cpu.run(steps, verbosity);
-    } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << '\n';
-        return 1;
-    }
-
+    CPU cpu{tablePath};
+    cpu.loadProgramFromFile(programPath);
+    cpu.run(steps, verbosity);
     return 0;
+} catch (const emu::Error& error) {
+    if (error.kind() != emu::ErrorKind::Option) {
+        std::cerr << "Error: ";
+    }
+    std::cerr << error << '\n';
+    return 1;
+} catch (const std::exception& error) {
+    std::cerr << "Error: " << error.what() << '\n';
+    return 1;
 }

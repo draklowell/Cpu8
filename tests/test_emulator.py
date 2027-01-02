@@ -40,7 +40,18 @@ def test_invalid_step_count(emulator_build: Path, tmp_path: Path, steps: str) ->
         text=True,
     )
     assert result.returncode == 1
-    assert "Invalid step count" in result.stderr
+    assert result.stderr == f"Invalid step count: {steps}\n"
+
+
+def test_invalid_verbosity(emulator_build: Path, tmp_path: Path) -> None:
+    """Print option errors before trying to open program files."""
+    result = subprocess.run(
+        [emulator_build / "emulate", MICROCODE_TABLE, tmp_path / "missing.bin", "1", "UNKNOWN"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert result.stderr == "Unknown verbosity: UNKNOWN (use SILENT, STEP, or TRACE)\n"
 
 
 @pytest.mark.parametrize("steps", ["0", "-1"])
@@ -68,7 +79,9 @@ def test_invalid_rom(emulator_build: Path, tmp_path: Path, size: int | None) -> 
         capture_output=True,
         text=True,
     )
-    assert result.returncode == 1 and "Error:" in result.stderr
+    assert result.returncode == 1
+    message = "Unable to open program" if size is None else "Program too large for memory"
+    assert result.stderr == f"Error: {message}: {rom}\n"
     assert "Starting Execution" not in result.stdout
 
 
@@ -96,6 +109,8 @@ def test_invalid_table(emulator_build: Path, tmp_path: Path, kind: str) -> None:
         text=True,
     )
     assert result.returncode == 1 and "instruction table" in result.stderr
+    if kind == "short":
+        assert result.stderr == f"Error: Invalid instruction table row 2 in {table}\n"
     assert "Starting Execution" not in result.stdout
 
 

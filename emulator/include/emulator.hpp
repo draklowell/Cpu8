@@ -1,5 +1,7 @@
 #ifndef EMULATOR_C_EMULATOR_HPP
 #define EMULATOR_C_EMULATOR_HPP
+#include "emulator_error.hpp"
+
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -42,65 +44,75 @@ class CPU {
     void setupOpcodeHandlers();
 
   public:
-    std::string dumpMemory(uint16_t startAddr, int lines) const;
+    [[nodiscard]] std::string dumpMemory(uint16_t startAddr, int lines) const;
     // constructor and reset
     explicit CPU(const std::string& tablePath);
-    void reset();
+    void reset() noexcept;
 
     // GETTERS AND SETTERS
     // PC
-    uint16_t getPC() const { return PC; }
-    void setPC(const uint16_t value) { PC = value; }
+    [[nodiscard]] uint16_t getPC() const noexcept { return PC; }
+    void setPC(const uint16_t value) noexcept { PC = value; }
 
     // SP
-    uint16_t getSP() const { return SP; }
-    void setSP(const uint16_t value) { SP = value; }
+    [[nodiscard]] uint16_t getSP() const noexcept { return SP; }
+    void setSP(const uint16_t value) noexcept { SP = value; }
 
     // X(XH | AC)
-    uint16_t getX() const { return (static_cast<uint16_t>(XH) << 8) | AC; }
-    void setX(const uint16_t value) {
+    [[nodiscard]] uint16_t getX() const noexcept {
+        return (static_cast<uint16_t>(XH) << 8) | AC;
+    }
+    void setX(const uint16_t value) noexcept {
         XH = (value >> 8) & 0xFF;
         AC = value & 0xFF;
     }
 
     // Y(YH | YL)
-    uint16_t getY() const { return (static_cast<uint16_t>(YH) << 8) | YL; }
-    void setY(const uint16_t value) {
+    [[nodiscard]] uint16_t getY() const noexcept {
+        return (static_cast<uint16_t>(YH) << 8) | YL;
+    }
+    void setY(const uint16_t value) noexcept {
         YH = (value >> 8) & 0xFF;
         YL = value & 0xFF;
     }
 
     // Z(ZH | ZL)
-    uint16_t getZ() const { return (static_cast<uint16_t>(ZH) << 8) | ZL; }
-    void setZ(const uint16_t value) {
+    [[nodiscard]] uint16_t getZ() const noexcept {
+        return (static_cast<uint16_t>(ZH) << 8) | ZL;
+    }
+    void setZ(const uint16_t value) noexcept {
         ZH = (value >> 8) & 0xFF;
         ZL = value & 0xFF;
     }
 
     // Flags
-    void setFlags(int result, bool carryFlag);
+    void setFlags(int result, bool carryFlag) noexcept;
     [[nodiscard]] bool flagZ() const noexcept { return (FR & 0x80) != 0; }
     [[nodiscard]] bool flagC() const noexcept { return (FR & 0x40) == 0; }
     [[nodiscard]] bool flagS() const noexcept { return (FR & 0x20) != 0; }
-    void requestInterrupt(uint8_t code) noexcept { interruptCode = code; }
+    void requestInterrupt(const uint8_t code) noexcept { interruptCode = code; }
 
     // MEMORY ACCESS
     // read
-    uint8_t readByte(const uint16_t addr) const { return memory[addr]; }
+    [[nodiscard]] uint8_t readByte(const uint16_t addr) const noexcept {
+        return memory[addr];
+    }
 
-    uint16_t readWord(const uint16_t addr) const {
-        uint8_t hi = readByte(addr);
-        uint8_t lo = readByte(addr + 1);
+    [[nodiscard]] uint16_t readWord(const uint16_t addr) const noexcept {
+        const uint8_t hi{readByte(addr)};
+        const uint8_t lo{readByte(static_cast<uint16_t>(addr + 1))};
         return (static_cast<uint16_t>(hi) << 8) | lo;
     }
     // write
-    void writeByte(const uint16_t addr, const uint8_t value) { memory[addr] = value; }
+    void writeByte(const uint16_t addr, const uint8_t value) noexcept {
+        memory[addr] = value;
+    }
 
-    void writeWord(const uint16_t addr, const uint16_t value) {
-        uint8_t hi = value >> 8;
-        uint8_t lo = value & 0xFF;
+    void writeWord(const uint16_t addr, const uint16_t value) noexcept {
+        const auto hi{static_cast<uint8_t>(value >> 8)};
+        const auto lo{static_cast<uint8_t>(value)};
         writeByte(addr, hi);
-        writeByte(addr + 1, lo);
+        writeByte(static_cast<uint16_t>(addr + 1), lo);
     }
 
     // STACK LOGIC
@@ -139,7 +151,7 @@ class CPU {
     int op_ldi_word_Y();
     int op_ldi_word_Z();
     int op_ld_mem(uint8_t& reg);
-    int op_ldx(uint8_t& reg);
+    int op_ldx(uint8_t& reg) const noexcept;
     // STORE
     int op_st_mem(uint8_t reg);
     int op_stx(uint8_t reg);
@@ -198,9 +210,9 @@ class CPU {
 
     void loadProgramFromFile(const std::string& programPath);
 
-    std::string getStatusString() const;
+    [[nodiscard]] std::string getStatusString() const;
 
     void run(uint64_t max_instructions, DebugVerbosity verbosity);
-    void clear_memory() { memory.fill(0); };
+    void clear_memory() noexcept { memory.fill(0); }
 };
 #endif // EMULATOR_C_EMULATOR_HPP

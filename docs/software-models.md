@@ -14,6 +14,8 @@ The models differ in which aspects of the CPU they represent. The [emulator bug 
 
 ## Emulator
 
+The C++ API reports file, instruction table and program errors through `emu::Error`. Callers can inspect the error category and optional file and line through `kind()` and `location()`. `what()` and stream output include the same diagnostic text.
+
 The emulator follows the implemented [ISA](architecture/isa.md) for word stack order, flag positions, branches, indexed loads and ALU behavior. Tests compare the cycle range of every defined opcode with the generated microcode table. The emulator operates at instruction boundaries and counts nominal instruction cycles.
 
 `CPU::requestInterrupt(code)` queues one request. A newer request replaces a pending code. An enabled CPU services it before executing another instruction, saves the next instruction address and jumps through the vector at `0x1C00 + code`. The first handler instruction runs before another interrupt can be accepted, matching the fetch at the end of `inth`. Direct execution of `inth` uses code zero. Reset clears the pending request and starts with interrupts enabled and `SP=0`.
