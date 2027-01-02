@@ -1,6 +1,6 @@
 # Faults of the emulator and the netlist simulator
 
-Verified on 2026-12-30 at commit `969ca3d`. These faults exist only in software models, so they are not in the [bug registry](bugs/README.md). They decide which test results can be used as evidence about the CPU. None of the faults below is fixed at `08287ae`.
+Verified on 2026-12-30 at commit `969ca3d`. These faults exist only in software models. See the [emulator bug registry](bugs/README.md#emulator) for individual reports and their current status. They decide which test results can be used as evidence about the CPU. None of the faults below is fixed at `08287ae`.
 
 ## Which model to trust
 
