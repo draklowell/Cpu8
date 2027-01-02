@@ -429,17 +429,22 @@ void Directives::emitPass2(const SectionsScratch& scratch, const SymbolTable& sy
                 desc.data.resize(desc.data.size() + item.words.size() * 2U);
                 for (std::size_t idx = 0; idx < item.words.size(); ++idx) {
                     const auto& entry = item.words[idx];
-                    uint8_t* target = desc.data.data() + base_offset + idx * 2U;
+                    const auto offset{base_offset + idx * 2U};
+                    uint8_t* const target{desc.data.data() + offset};
                     if (std::holds_alternative<uint16_t>(entry)) {
                         const uint16_t value = std::get<uint16_t>(entry);
                         target[0] = static_cast<uint8_t>((value >> 8U) & 0xFFU);
                         target[1] = static_cast<uint8_t>(value & 0xFFU);
                     } else {
+                        if (offset > 0xFFFFu) {
+                            throw util::Error{item.loc,
+                                              desc.name +
+                                                  " relocation offset exceeds 16 bits"};
+                        }
                         target[0] = 0;
                         target[1] = 0;
                         pending_relocs.push_back(
-                            PendingReloc{section_index,
-                                         static_cast<uint16_t>(base_offset + idx * 2U),
+                            PendingReloc{section_index, static_cast<uint16_t>(offset),
                                          std::get<std::string>(entry), item.loc});
                     }
                 }

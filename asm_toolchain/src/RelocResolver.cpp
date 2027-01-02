@@ -217,8 +217,10 @@ void RelocResolver::apply(const std::vector<obj::ObjectFile>& objects,
                 base_offset = plan.rodata_offsets[obj_index];
             }
 
-            const std::size_t patch_offset = base_offset + reloc.offset;
-            if (patch_offset + 1 >= target->size()) {
+            const auto* section{getSection(object, section_index)};
+            const std::size_t patch_offset{base_offset + reloc.offset};
+            if (!section || reloc.offset + 2U > section->data.size() ||
+                patch_offset + 2U > target->size()) {
                 throw util::Error{util::ErrorKind::Link,
                                   "Relocation for symbol '" + symbol.name +
                                       "' writes outside section bounds"};

@@ -34,13 +34,13 @@ namespace {
     return nullptr;
 }
 
-[[nodiscard]] uint32_t sectionDataSize(const obj::ObjectFile& object,
-                                       const size_t index) noexcept {
+[[nodiscard]] std::size_t sectionDataSize(const obj::ObjectFile& object,
+                                          const size_t index) noexcept {
     const auto* section = getSection(object, index);
     if (section == nullptr) {
         return 0;
     }
-    return static_cast<uint32_t>(section->data.size());
+    return section->data.size();
 }
 
 [[nodiscard]] uint32_t sectionBssSize(const obj::ObjectFile& object,
@@ -58,7 +58,9 @@ namespace link {
 
 MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
                               const uint32_t rom_base, const uint32_t text_align,
-                              const uint32_t rodata_align, const uint32_t bss_base) {
+                              const uint32_t rodata_align, const uint32_t bss_base,
+                              const uint32_t rom_size) {
+    util::validateAddressRange("ROM", rom_base, rom_size);
     MergePlan plan;
     plan.text_offsets.resize(objects.size(), 0);
     plan.rodata_offsets.resize(objects.size(), 0);
@@ -75,30 +77,32 @@ MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
 
         text_cursor = alignUp(text_cursor, text_align);
         plan.text_offsets[i] = text_cursor;
-        text_cursor += sectionDataSize(object, 0);
+        const uint64_t end{uint64_t{text_cursor} + sectionDataSize(object, 0)};
+        util::validateAddressRange("ROM", rom_base, end);
+        text_cursor = static_cast<uint32_t>(end);
     }
 
     const uint32_t rodata_base_offset{alignUp(text_cursor, rodata_align)};
+    util::validateAddressRange("ROM", rom_base, rodata_base_offset);
     plan.layout.text_base = rom_base;
     plan.layout.text_size = rodata_base_offset;
+    plan.layout.rodata_base = rom_base + rodata_base_offset;
 
     uint32_t rodata_cursor = 0;
     for (size_t i = 0; i < objects.size(); ++i) {
         rodata_cursor = alignUp(rodata_cursor, rodata_align);
         plan.rodata_offsets[i] = rodata_cursor;
-        rodata_cursor += sectionDataSize(objects[i], 3);
+        const uint64_t end{uint64_t{rodata_cursor} + sectionDataSize(objects[i], 3)};
+        util::validateAddressRange("ROM", plan.layout.rodata_base, end);
+        rodata_cursor = static_cast<uint32_t>(end);
     }
 
-    plan.layout.rodata_base = rom_base + rodata_base_offset;
     plan.layout.rodata_size = rodata_cursor;
 
     uint32_t bss_cursor{};
     for (size_t i = 0; i < objects.size(); ++i) {
         const uint32_t size{sectionBssSize(objects[i], 2)};
-        if (uint64_t{bss_base} + bss_cursor + size > 0x10000U) {
-            throw util::Error{util::ErrorKind::Link,
-                              ".bss exceeds the 16-bit address space"};
-        }
+        util::validateAddressRange(".bss", bss_base, uint64_t{bss_cursor} + size);
         plan.bss_offsets[i] = bss_cursor;
         bss_cursor += size;
     }
@@ -106,9 +110,11 @@ MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
     plan.layout.bss_base = bss_base;
     plan.layout.bss_size = bss_cursor;
 
-    const uint64_t total_rom{uint64_t{plan.layout.text_size} + plan.layout.rodata_size};
-    if (total_rom > std::numeric_limits<uint32_t>::max()) {
-        throw util::Error{util::ErrorKind::Link, "section size overflow"};
+    const auto rom_end{
+        std::max(plan.layout.rodata_base + rodata_cursor, rom_base + rom_size)};
+    if (rom_end > rom_base && bss_cursor != 0 && rom_base < bss_base + bss_cursor &&
+        bss_base < rom_end) {
+        throw util::Error{util::ErrorKind::Link, "ROM and .bss overlap"};
     }
 
     return plan;

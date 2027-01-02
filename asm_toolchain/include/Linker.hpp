@@ -3,6 +3,7 @@
 
 #pragma once
 #include "ObjectFormat.hpp"
+#include "Util.hpp"
 
 #include <string>
 #include <vector>
@@ -15,7 +16,7 @@ struct LinkOptions {
     uint8_t rom_fill = 0xFF;       // fill byte
     uint32_t text_align = 1;       // simple alignment
     uint32_t rodata_align = 1;
-    uint32_t bss_base = 0x4000; // informational for map
+    uint32_t bss_base{util::kRamBaseAddress};
     std::string entry_symbol = "main";
     bool mapfile = true;
     std::string map_path = "a.map";

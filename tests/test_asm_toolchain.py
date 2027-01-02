@@ -1,4 +1,5 @@
 import csv
+import struct
 import subprocess
 from pathlib import Path
 
@@ -209,6 +210,93 @@ def test_bss_limit(binaries: Path, tmp_path: Path, first_size: int) -> None:
             assert result.returncode != 0 and ".bss" in result.stderr
         else:
             result.check_returncode()
+
+
+@pytest.mark.parametrize("section", [".text", ".rodata", ".data"])
+def test_word_relocation_offset(binaries: Path, tmp_path: Path, section: str) -> None:
+    """Check the offset of each symbolic word before narrowing it to 16 bits."""
+    prefix = "A" * 65534
+    source = f'.extern target\n{section}\n.ascii "{prefix}"\n'
+    assemble(binaries, source + ".word target", tmp_path / "valid.o").check_returncode()
+    obj = tmp_path / "overflow.o"
+    result = assemble(binaries, source + ".word 0, target", obj)
+    assert result.returncode == 1 and "relocation offset" in result.stderr
+    assert not obj.exists()
+
+
+@pytest.mark.parametrize("section", [".text", ".rodata"])
+def test_relocation_input_bounds(binaries: Path, tmp_path: Path, section: str) -> None:
+    """Prevent the last byte of an ABS16 patch from spilling into the next object."""
+    left = tmp_path / "left.o"
+    right = tmp_path / "right.o"
+    rom = tmp_path / "image.bin"
+    assemble(binaries, f".extern main\n{section}\n.word main", left).check_returncode()
+    assemble(binaries, ".global main\nmain: hlt\n.rodata\n.byte 0xAB", right).check_returncode()
+    data = bytearray(left.read_bytes())
+    relocation = struct.Struct("<BHBHi")
+    index, offset, kind, symbol, addend = relocation.unpack_from(data, -relocation.size)
+    assert offset == 0
+    relocation.pack_into(data, -relocation.size, index, 1, kind, symbol, addend)
+    left.write_bytes(data)
+    result = subprocess.run([binaries / "cpul", rom, left, right], capture_output=True, text=True)
+    assert result.returncode == 1 and "section bounds" in result.stderr
+    assert not rom.exists()
+
+
+def test_flat_bss_limit(binaries: Path, tmp_path: Path) -> None:
+    """Apply the RAM address limit to flat images without relocations."""
+    source = "hlt\n.bss\n.res "
+    assemble(binaries, source + "49152", tmp_path / "valid.bin").check_returncode()
+    rom = tmp_path / "invalid.bin"
+    result = assemble(binaries, source + "49153", rom)
+    assert result.returncode == 1 and ".bss" in result.stderr
+    assert not rom.exists()
+
+
+@pytest.mark.parametrize("section", [".text", ".rodata"])
+@pytest.mark.parametrize(("limit", "bss"), [(65536, 0), (16384, 1)])
+def test_rom_layout(binaries: Path, tmp_path: Path, section: str, limit: int, bss: int) -> None:
+    """Accept an exact fit but reject unaddressable bytes and overlapping RAM."""
+    main = tmp_path / "main.o"
+    tail = tmp_path / "tail.o"
+    payload = "A" * (limit - 1)
+    source = f'.global main\nmain: hlt\n{section}\n.ascii "{payload}"\n.bss\n.res {bss}'
+    assemble(binaries, source, main).check_returncode()
+    assemble(binaries, f"{section}\n.byte 1", tail).check_returncode()
+    valid = tmp_path / "valid.bin"
+    subprocess.run([binaries / "cpul", valid, main, "--rom-size", "0"], check=True)
+    assert valid.stat().st_size == limit
+    invalid = tmp_path / "invalid.bin"
+    result = subprocess.run(
+        [binaries / "cpul", invalid, main, tail, "--rom-size", "0"], capture_output=True, text=True
+    )
+    assert result.returncode == 1
+    assert ("overlap" if bss else "16-bit") in result.stderr
+    assert not invalid.exists()
+
+
+def test_rom_padding_limit(binaries: Path, tmp_path: Path) -> None:
+    """Reject configured ROM sizes beyond the CPU address space before padding."""
+    obj = tmp_path / "main.o"
+    rom = tmp_path / "oversized.bin"
+    assemble(binaries, ".global main\nmain: hlt", obj).check_returncode()
+    result = subprocess.run(
+        [binaries / "cpul", rom, obj, "--rom-size", "65537"], capture_output=True, text=True
+    )
+    assert result.returncode == 1 and "16-bit" in result.stderr
+    assert not rom.exists()
+
+
+def test_rom_padding_overlaps_ram(binaries: Path, tmp_path: Path) -> None:
+    """Include fill bytes when checking for ROM and BSS overlap."""
+    obj = tmp_path / "main.o"
+    rom = tmp_path / "image.bin"
+    assemble(binaries, ".global main\nmain: hlt\n.bss\n.res 1", obj).check_returncode()
+    result = subprocess.run(
+        [binaries / "cpul", rom, obj, "--rom-size", "16385"], capture_output=True, text=True
+    )
+    assert result.returncode == 1 and "overlap" in result.stderr
+    assert not rom.exists()
 
 
 def test_entry_preserves_reset_stub(binaries: Path, tmp_path: Path) -> None:

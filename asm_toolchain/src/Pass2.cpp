@@ -32,7 +32,6 @@ namespace {
     }
     return lowered;
 }
-constexpr uint16_t kRamBaseAddress = 0x4000;
 
 [[nodiscard]] uint32_t sectionBaseAddress(const Pass1State& st,
                                           const SectionType section) noexcept {
@@ -44,7 +43,7 @@ constexpr uint16_t kRamBaseAddress = 0x4000;
     case SectionType::Data:
         return st.lc_text + st.lc_rodata;
     case SectionType::Bss:
-        return kRamBaseAddress;
+        return util::kRamBaseAddress;
     case SectionType::None:
         break;
     }
