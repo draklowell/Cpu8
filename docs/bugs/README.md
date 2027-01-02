@@ -68,8 +68,8 @@ These reports cover `asm_toolchain` and its examples. The affected component is 
 | [BUG-044](BUG-044-repeated-source-location.md)   | Repeated line markers reorder text bytes                         | Assembler            | High     | Fixed  |
 | [BUG-045](BUG-045-cr-comment-termination.md)     | Comments swallow later lines in CR-only source                   | Assembler            | Medium   | Fixed  |
 | [BUG-046](BUG-046-section-directive-operands.md) | Section directives silently discard operands                     | Assembler            | Medium   | Fixed  |
-| [BUG-047](BUG-047-undefined-local-word.md)       | An undefined local word can bind to another object               | Assembler and linker | High     | Open   |
-| [BUG-048](BUG-048-weak-symbol-override.md)       | A strong definition cannot override a weak symbol                | Linker               | Medium   | Open   |
+| [BUG-047](BUG-047-undefined-local-word.md)       | An undefined local word can bind to another object               | Assembler and linker | High     | Fixed  |
+| [BUG-048](BUG-048-weak-symbol-override.md)       | A strong definition cannot override a weak symbol                | Linker               | Medium   | Fixed  |
 | [BUG-049](BUG-049-word-relocation-offset.md)     | Large data relocation offsets wrap to zero                       | Assembler            | High     | Fixed  |
 | [BUG-050](BUG-050-relocation-input-bounds.md)    | Relocations can overwrite the next input section                 | Linker               | High     | Fixed  |
 | [BUG-051](BUG-051-rom-address-limit.md)          | The linker accepts code beyond address 0xFFFF                    | Linker               | High     | Fixed  |

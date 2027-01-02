@@ -191,6 +191,46 @@ def test_invalid_object(binaries: Path, tmp_path: Path) -> None:
     assert dump.stderr == "Error: Invalid magic number in object file\n"
 
 
+@pytest.mark.parametrize("section", [".text", ".data", ".rodata"])
+def test_undefined_local_word(binaries: Path, tmp_path: Path, section: str) -> None:
+    """Reject undefined local word operands before the assembler writes an object."""
+    obj = tmp_path / "missing.o"
+    result = assemble(binaries, f"{section}\n.word target", obj)
+    assert result.returncode == 1
+    assert ":2:1 -> undefined symbol 'target'" in result.stderr
+    assert not obj.exists()
+
+
+def test_forward_word_bindings(binaries: Path, tmp_path: Path) -> None:
+    """Resolve forward local definitions and external declarations in a word list."""
+    caller = tmp_path / "caller.o"
+    provider = tmp_path / "provider.o"
+    rom = tmp_path / "image.bin"
+    source = ".global main\nmain: hlt\n.rodata\n.word local, target\nlocal: .byte 8\n.extern target"
+    assemble(binaries, source, caller).check_returncode()
+    assemble(binaries, ".global target\ntarget: nop", provider).check_returncode()
+    subprocess.run([binaries / "cpul", rom, caller, provider, "--rom-size", "0"], check=True)
+    assert rom.read_bytes() == bytes.fromhex("dd 00 00 06 00 01 08")
+
+
+def test_duplicate_global_definition(binaries: Path, tmp_path: Path) -> None:
+    """Reject duplicate strong definitions even when both objects are identical."""
+    obj = tmp_path / "main.o"
+    rom = tmp_path / "image.bin"
+    assemble(binaries, ".global main\nmain: hlt", obj).check_returncode()
+    result = subprocess.run([binaries / "cpul", rom, obj, obj], capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "Multiple definition of symbol 'main'" in result.stderr
+    assert not rom.exists()
+
+
+def test_symbol_bindings(binaries: Path) -> None:
+    """Check weak overrides and local visibility through the object API."""
+    build = binaries.parent
+    subprocess.run(["cmake", "--build", build, "--target", "test_symbol_bindings"], check=True)
+    subprocess.run([build / "test_symbol_bindings"], check=True)
+
+
 def test_inline_labels_and_strings(binaries: Path, tmp_path: Path) -> None:
     """Relocate inline labels across sections and preserve escaped bytes."""
     source = r"""

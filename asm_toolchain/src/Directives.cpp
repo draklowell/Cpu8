@@ -496,9 +496,11 @@ void Directives::emitPass2(const SectionsScratch& scratch, const SymbolTable& sy
 
     for (const PendingReloc& rel : pending_relocs) {
         const auto it{symbol_indices.find(rel.symbol)};
-        if (it == symbol_indices.end()) {
-            throw util::Error(rel.loc,
-                              "undefined symbol '" + rel.symbol + "' in relocation");
+        if (it == symbol_indices.end() ||
+            (!symbols[it->second].defined &&
+             symbols[it->second].bind == SymbolBinding::Local)) {
+            throw util::Error{rel.loc,
+                              "undefined symbol '" + rel.symbol + "' in relocation"};
         }
 
         obj::RelocEntry entry;

@@ -14,6 +14,9 @@
 
 namespace {
 
+constexpr uint8_t kLocalBinding{0};
+constexpr uint8_t kWeakBinding{2};
+
 [[nodiscard]] const obj::SectionDescription*
 getSection(const obj::ObjectFile& object, const std::size_t index) noexcept {
     if (index < object.sections.size()) {
@@ -55,10 +58,10 @@ getSection(const obj::ObjectFile& object, const std::size_t index) noexcept {
     return static_cast<uint32_t>(section->data.size());
 }
 
-link::ResolvedSym resolveDefinedSymbol(const obj::ObjectFile& object,
-                                       const std::size_t object_index,
-                                       const obj::SymbolDescription& symbol,
-                                       const link::MergePlan& plan) {
+link::ResolvedSym resolveObjectSymbol(const obj::ObjectFile& object,
+                                      const std::size_t object_index,
+                                      const obj::SymbolDescription& symbol,
+                                      const link::MergePlan& plan) {
     if (symbol.section_index < 0) {
         return link::ResolvedSym{-1, 0, symbol.bind};
     }
@@ -114,16 +117,16 @@ link::ResolvedSym
 resolveSymbolForReloc(const obj::ObjectFile& object, const std::size_t object_index,
                       const obj::SymbolDescription& symbol, const link::MergePlan& plan,
                       const std::unordered_map<std::string, link::ResolvedSym>& gsym) {
-    if (symbol.section_index >= 0) {
-        return resolveDefinedSymbol(object, object_index, symbol, plan);
+    if (symbol.bind == kLocalBinding) {
+        if (symbol.section_index >= 0) {
+            return resolveObjectSymbol(object, object_index, symbol, plan);
+        }
+    } else if (const auto it{gsym.find(symbol.name)};
+               it != gsym.end() && it->second.section_index >= 0) {
+        return it->second;
     }
-
-    const auto it = gsym.find(symbol.name);
-    if (it == gsym.end() || it->second.section_index < 0) {
-        throw util::Error{util::ErrorKind::Link, "Undefined symbol '" + symbol.name +
-                                                     "' referenced in relocation"};
-    }
-    return it->second;
+    throw util::Error{util::ErrorKind::Link, "Undefined symbol '" + symbol.name +
+                                                 "' referenced in relocation"};
 }
 
 } // namespace
@@ -138,32 +141,28 @@ RelocResolver::buildGlobalSymtab(const std::vector<obj::ObjectFile>& objects,
     for (std::size_t obj_index = 0; obj_index < objects.size(); ++obj_index) {
         const auto& object = objects[obj_index];
         for (const auto& symbol : object.symbols) {
-            if (symbol.section_index >= 0) {
-                const auto resolved =
-                    resolveDefinedSymbol(object, obj_index, symbol, plan);
+            const auto resolved{resolveObjectSymbol(object, obj_index, symbol, plan)};
+            if (symbol.bind == kLocalBinding) {
+                continue;
+            }
 
-                if (symbol.bind == 0) {
-                    continue; // local definition
-                }
+            const auto [it, inserted] = table.try_emplace(symbol.name, resolved);
+            if (inserted || resolved.section_index < 0) {
+                continue;
+            }
 
-                const auto it{table.find(symbol.name)};
-                if (it != table.end()) {
-                    if (it->second.section_index >= 0) {
-                        throw util::Error{util::ErrorKind::Link,
-                                          "Multiple definition of symbol '" +
-                                              symbol.name + "'"};
-                    }
-                    it->second = resolved;
-                } else {
-                    table.emplace(symbol.name, resolved);
+            auto& current{it->second};
+            if (current.section_index >= 0) {
+                if (resolved.bind == kWeakBinding) {
+                    continue;
                 }
-            } else if (symbol.bind != 0) {
-                auto [it, inserted] =
-                    table.emplace(symbol.name, ResolvedSym{-1, 0, symbol.bind});
-                if (!inserted && it->second.section_index >= 0) {
-                    // definition already recorded; keep it
+                if (current.bind != kWeakBinding) {
+                    throw util::Error{util::ErrorKind::Link,
+                                      "Multiple definition of symbol '" + symbol.name +
+                                          "'"};
                 }
             }
+            current = resolved;
         }
     }
 
