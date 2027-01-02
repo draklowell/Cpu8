@@ -73,7 +73,7 @@ class SymbolTable {
      * is Local.
      * @return The defined symbol.
      */
-    Symbol define(std::string name, SectionType section, uint32_t offset,
+    Symbol define(const std::string& name, SectionType section, uint32_t offset,
                   SymbolBinding binding_type = SymbolBinding::Local);
 
     [[nodiscard]] std::optional<Symbol> fnd(const std::string& name) const;

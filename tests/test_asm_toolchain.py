@@ -39,6 +39,13 @@ def assemble(binaries: Path, source: str, output: Path) -> subprocess.CompletedP
     )
 
 
+def test_symbol_offsets(binaries: Path) -> None:
+    """Check returned and stored offsets with and without a prior declaration."""
+    build = binaries.parent
+    subprocess.run(["cmake", "--build", build, "--target", "test_symbol_table"], check=True)
+    subprocess.run([build / "test_symbol_table"], check=True)
+
+
 def test_table_matches_microcode() -> None:
     """Check the assembler opcodes, mnemonics and both cycle counts."""
     table = TOOLCHAIN / "src" / "tools" / "table.csv"

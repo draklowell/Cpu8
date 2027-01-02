@@ -25,20 +25,9 @@ Symbol& SymbolTable::declare(const std::string& name) {
     return instIt->second;
 }
 
-Symbol SymbolTable::define(std::string name, const SectionType section,
+Symbol SymbolTable::define(const std::string& name, const SectionType section,
                            const uint32_t offset, const SymbolBinding binding_type) {
-    const auto it = map_.find(name);
-    if (it == map_.end()) {
-        Symbol symbol;
-        symbol.name = std::move(name);
-        symbol.section = section;
-        symbol.bind = binding_type;
-        symbol.defined = true;
-        auto [insIt, _] = map_.emplace(symbol.name, symbol);
-        return insIt->second;
-    }
-
-    Symbol& sym = it->second;
+    Symbol& sym{declare(name)};
     if (sym.defined) {
         throw util::Error{util::ErrorKind::Assembly,
                           "redefinition of symbol '" + sym.name + "'"};
