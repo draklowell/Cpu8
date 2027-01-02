@@ -46,7 +46,8 @@ void Assembler::pass1(const ParseResult& result, Pass1State& state,
 
     const EncodeTable& encode_table = EncodeTable::get();
 
-    for (const Line& line : result.lines) {
+    for (std::size_t i = 0; i < result.lines.size(); ++i) {
+        const auto& line{result.lines[i]};
         if (const auto* label = std::get_if<Label>(&line)) {
             Symbol& sym = state.symbol_table.declare(label->name);
             if (sym.defined) {
@@ -58,7 +59,11 @@ void Assembler::pass1(const ParseResult& result, Pass1State& state,
             sym.value = selectLocationCounter(state, state.current);
             sym.defined = true;
         } else if (const auto* directive = std::get_if<Directive>(&line)) {
+            const auto item_count{scratch.text.items.size()};
             Directives::handlePass1(*directive, state, scratch);
+            if (scratch.text.items.size() != item_count) {
+                scratch.text.items.back().line_index = i;
+            }
         } else if (const auto* inst = std::get_if<Instruction>(&line)) {
             if (state.current != SectionType::Text) {
                 throw util::Error(inst->loc,

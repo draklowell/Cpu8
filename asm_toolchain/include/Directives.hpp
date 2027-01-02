@@ -8,6 +8,7 @@
 #include "Pass1.hpp"
 #include "SymbolTable.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <variant>
@@ -39,6 +40,7 @@ struct DataItem {
     std::vector<std::variant<uint16_t, std::string>> words;
 
     util::SourceLoc loc;
+    std::size_t line_index{};
 };
 
 /**

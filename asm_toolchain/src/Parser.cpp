@@ -364,17 +364,9 @@ std::vector<Token> Parser::lex(const std::string& text, const std::string& file)
             ++col;
             continue;
         }
-        if (ch == ';') {
+        if (ch == ';' || (ch == '/' && i + 1 < text.size() && text[i + 1] == '/')) {
             atLineStart = false;
-            while (i < text.size() && text[i] != '\n') {
-                ++i;
-            }
-            continue;
-        }
-        if (ch == '/' && i + 1 < text.size() && text[i + 1] == '/') {
-            atLineStart = false;
-            i += 2;
-            while (i < text.size() && text[i] != '\n') {
+            while (i < text.size() && text[i] != '\n' && text[i] != '\r') {
                 ++i;
             }
             continue;

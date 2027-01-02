@@ -2,7 +2,7 @@
 
 | Field          | Value                                                           |
 | -------------- | --------------------------------------------------------------- |
-| Status         | Open                                                            |
+| Status         | Fixed                                                           |
 | Severity       | Medium                                                          |
 | Modules        | Assembler                                                       |
 | Parts and nets | [Parser.cpp](../../asm_toolchain/src/Parser.cpp), `Parser::lex` |
@@ -11,13 +11,13 @@
 
 ## Affected components
 
-| Component  | State        | Affected from                     | Affected until |
-| ---------- | ------------ | --------------------------------- | -------------- |
-| Logisim    | Not affected |                                   |                |
-| Schematics | Not affected |                                   |                |
-| PCB        | Not affected |                                   |                |
-| Microcode  | Not affected |                                   |                |
-| Assembler  | Affected     | Present at `adfa052` (2026-12-30) |                |
+| Component  | State        | Affected from                     | Affected until         |
+| ---------- | ------------ | --------------------------------- | ---------------------- |
+| Logisim    | Not affected |                                   |                        |
+| Schematics | Not affected |                                   |                        |
+| PCB        | Not affected |                                   |                        |
+| Microcode  | Not affected |                                   |                        |
+| Assembler  | Fixed        | Present at `adfa052` (2026-12-30) | `c5e2b1b` (2027-01-02) |
 
 The fault occurs in the host toolchain before execution. The CPU models, boards and microcode do not perform this operation.
 
@@ -33,7 +33,7 @@ The assembler can return success with a truncated program. A missing `hlt` lets 
 
 ### Assembler
 
-Proposed, not implemented. Stop both comment loops at CR or LF and let the existing newline logic consume the terminator.
+Both comment styles use the same scan, which stops at CR or LF and leaves line endings for the lexer.
 
 ### Logisim, schematics and PCB
 
@@ -43,11 +43,15 @@ No changes required.
 
 Not recorded.
 
-## Workaround
+## Workaround for earlier versions
 
 Convert CR-only source to LF or CRLF before assembling.
 
 ## Verification
+
+Both comment styles retain the following `hlt` with CR, LF and CRLF.
+
+### Before the fix
 
 With preprocessing disabled, the bytes represented by `nop ; first\rhlt\r` produced `00 FF` at the start of the ROM. The same happened with `// first`. A CR-only file without the comment and a CRLF file with the comment both produced `00 DD`.
 
