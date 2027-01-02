@@ -31,8 +31,8 @@ struct LinkedImage {
 
 class Linker {
   public:
-    static LinkedImage link(const std::vector<obj::ObjectFile>& objects,
-                            const LinkOptions& opt);
+    [[nodiscard]] static LinkedImage link(const std::vector<obj::ObjectFile>& objects,
+                                          const LinkOptions& opt);
 };
 
 } // namespace link

@@ -15,7 +15,7 @@
 namespace asmx {
 namespace {
 [[nodiscard]] bool sameLocation(const util::SourceLoc& lhs,
-                                const util::SourceLoc& rhs) {
+                                const util::SourceLoc& rhs) noexcept {
     return lhs.file == rhs.file && lhs.pos.line == rhs.pos.line &&
            lhs.pos.col == rhs.pos.col;
 }
@@ -23,7 +23,7 @@ namespace {
 [[nodiscard]] std::string normaliseDirectiveName(const std::string& raw) {
     std::string lowered;
     lowered.reserve(raw.size());
-    for (char ch : raw) {
+    for (const char ch : raw) {
         lowered.push_back(
             static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
     }
@@ -34,7 +34,8 @@ namespace {
 }
 constexpr uint16_t kRamBaseAddress = 0x4000;
 
-[[nodiscard]] uint32_t sectionBaseAddress(const Pass1State& st, SectionType section) {
+[[nodiscard]] uint32_t sectionBaseAddress(const Pass1State& st,
+                                          const SectionType section) noexcept {
     switch (section) {
     case SectionType::Text:
         return 0u;
@@ -117,8 +118,9 @@ void emitDataItemIntoText(const Pass1State& st, const DataItem& item,
     }
 }
 
-const DataItem* matchTextItem(const SectionsScratch& scratch, std::size_t& index,
-                              const util::SourceLoc& loc) {
+[[nodiscard]] const DataItem* matchTextItem(const SectionsScratch& scratch,
+                                            std::size_t& index,
+                                            const util::SourceLoc& loc) noexcept {
     if (index >= scratch.text.items.size()) {
         return nullptr;
     }

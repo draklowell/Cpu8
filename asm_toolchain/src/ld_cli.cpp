@@ -24,7 +24,7 @@ void printUsage(std::ostream& out = std::cerr) {
            "Place startup code or a jump to the entry symbol at 0x0000.\n";
 }
 
-uint32_t parseUint32(const std::string& value) {
+[[nodiscard]] uint32_t parseUint32(const std::string& value) {
     char* end{};
     errno = 0;
     const auto parsed{std::strtoul(value.c_str(), &end, 0)};
@@ -40,7 +40,7 @@ uint32_t parseUint32(const std::string& value) {
     return static_cast<uint32_t>(parsed);
 }
 
-uint8_t parseUint8(const std::string& value) {
+[[nodiscard]] uint8_t parseUint8(const std::string& value) {
     const auto parsed{parseUint32(value)};
     if (parsed > 0xFFU) {
         throw util::Error{util::ErrorKind::Option,

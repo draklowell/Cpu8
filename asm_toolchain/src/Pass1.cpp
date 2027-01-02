@@ -9,7 +9,8 @@
 
 namespace asmx {
 namespace {
-uint32_t& selectLocationCounter(Pass1State& state, SectionType section) {
+[[nodiscard]] uint32_t selectLocationCounter(const Pass1State& state,
+                                             const SectionType section) {
     switch (section) {
     case SectionType::Text:
         return state.lc_text;
@@ -26,7 +27,7 @@ uint32_t& selectLocationCounter(Pass1State& state, SectionType section) {
                       "Invalid section for location counter"};
 }
 
-void syncScratchCounters(const Pass1State& state, SectionsScratch& scratch) {
+void syncScratchCounters(const Pass1State& state, SectionsScratch& scratch) noexcept {
     scratch.text.lc = state.lc_text;
     scratch.data.lc = state.lc_data;
     scratch.bss.lc = state.lc_bss;

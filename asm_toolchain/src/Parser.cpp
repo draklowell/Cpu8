@@ -75,7 +75,7 @@ void pushToken(std::vector<Token>& tokens, const TokenKind kind, std::string tok
         Token{kind, std::move(tokenText), makeLoc(file, tokenLine, tokenCol)});
 }
 
-[[nodiscard]] bool isHorizontalWhitespace(const char ch) noexcept {
+[[nodiscard]] constexpr bool isHorizontalWhitespace(const char ch) noexcept {
     return ch == ' ' || ch == '\t';
 }
 
@@ -593,7 +593,7 @@ ParseResult Parser::parse(const std::vector<Token>& tokens) {
                 }
 
                 if (cur.kind == TokenKind::Number) {
-                    auto value = parseNumber(cur);
+                    const auto value{parseNumber(cur)};
                     dir.args.push_back(std::to_string(value));
                 } else if (cur.kind == TokenKind::Ident ||
                            cur.kind == TokenKind::String) {
@@ -623,7 +623,7 @@ ParseResult Parser::parseText(const std::string& text, const std::string& file) 
 }
 
 ParseResult Parser::parseFile(const std::string& path) {
-    std::ifstream input(path);
+    const std::ifstream input{path};
     if (!input) {
         throw util::Error{util::ErrorKind::File, "Failed to open file: " + path};
     }

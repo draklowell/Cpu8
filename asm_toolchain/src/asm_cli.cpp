@@ -26,9 +26,9 @@ void printUsage() {
                  "  --help            Show this help message\n";
 }
 
-std::string runPreprocessor(const std::string& path) {
-    std::string command = "cpp -E \"" + path + "\"";
-    FILE* pipe = popen(command.c_str(), "r");
+[[nodiscard]] std::string runPreprocessor(const std::string& path) {
+    const std::string command{"cpp -E \"" + path + "\""};
+    FILE* const pipe{popen(command.c_str(), "r")};
     if (!pipe) {
         throw util::Error{util::ErrorKind::Assembly,
                           "Failed to invoke preprocessor: cpp"};
@@ -50,8 +50,9 @@ std::string runPreprocessor(const std::string& path) {
     return output;
 }
 
-std::string determineOutputPath(const std::vector<std::string>& positional,
-                                const std::string& explicitOutput) {
+[[nodiscard]] std::string
+determineOutputPath(const std::vector<std::string>& positional,
+                    const std::string& explicitOutput) {
     if (!explicitOutput.empty()) {
         return explicitOutput;
     }
@@ -63,7 +64,7 @@ std::string determineOutputPath(const std::vector<std::string>& positional,
 
 } // namespace
 
-int main(int argc, char** argv) {
+int main(const int argc, char** argv) {
     bool emitObject = false;
     bool runCpp = true;
     bool verbose = false;
@@ -71,7 +72,7 @@ int main(int argc, char** argv) {
     std::vector<std::string> positional;
 
     for (int i = 1; i < argc; ++i) {
-        std::string arg = argv[i];
+        const std::string arg{argv[i]};
         if (arg == "--help") {
             printUsage();
             return 0;
@@ -161,8 +162,8 @@ int main(int argc, char** argv) {
 
         const auto& textSection = object.sections[0];
         const auto& rodataSection = object.sections[3];
-        std::vector<uint8_t> rom = binout::ImageWriter::makeFlatROM(
-            textSection.data, rodataSection.data, kRomSize, kRomFill);
+        const auto rom{binout::ImageWriter::makeFlatROM(
+            textSection.data, rodataSection.data, kRomSize, kRomFill)};
         binout::ImageWriter::writeBIN(outputPath, rom);
 
         std::cout << "Assembled successfully: " << outputPath << "\n";

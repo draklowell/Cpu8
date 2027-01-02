@@ -16,7 +16,7 @@ struct ResolvedSym {
 class RelocResolver {
   public:
     // Build a unified symbol table, enforce ODR, resolve absolute addresses.
-    static std::unordered_map<std::string, ResolvedSym>
+    [[nodiscard]] static std::unordered_map<std::string, ResolvedSym>
     buildGlobalSymtab(const std::vector<obj::ObjectFile>& objects,
                       const MergePlan& plan);
 

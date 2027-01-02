@@ -10,7 +10,7 @@
 #include <unordered_set>
 
 namespace asmx {
-inline std::string regToTokenLower(Reg r) {
+[[nodiscard]] inline std::string regToTokenLower(const Reg r) {
     switch (r) {
     case Reg::AC:
         return "ac";
@@ -42,7 +42,7 @@ inline std::string regToTokenLower(Reg r) {
     return "";
 }
 
-inline bool isImplicitRegMnemonic(std::string_view mnemonic_lower) {
+[[nodiscard]] inline bool isImplicitRegMnemonic(const std::string_view mnemonic_lower) {
     static const std::unordered_set<std::string_view> mnemonics = {
         "push", "pop", "add", "sub", "nand", "xor", "nor", "adc", "sbb",
         "inc",  "dec", "icc", "dcb", "not",  "cmp", "ldx", "stx"};

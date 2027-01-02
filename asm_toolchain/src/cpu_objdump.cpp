@@ -5,10 +5,11 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <iterator>
 #include <string>
 #include <vector>
 
-static uint8_t readU8(const std::vector<uint8_t>& data, size_t& pos) {
+[[nodiscard]] static uint8_t readU8(const std::vector<uint8_t>& data, size_t& pos) {
     if (pos + 1 > data.size()) {
         throw util::Error{util::ErrorKind::Object,
                           "Unexpected end of file while reading u8"};
@@ -16,35 +17,35 @@ static uint8_t readU8(const std::vector<uint8_t>& data, size_t& pos) {
     return data[pos++];
 }
 
-static uint16_t readU16(const std::vector<uint8_t>& data, size_t& pos) {
+[[nodiscard]] static uint16_t readU16(const std::vector<uint8_t>& data, size_t& pos) {
     if (pos + 2 > data.size()) {
         throw util::Error{util::ErrorKind::Object,
                           "Unexpected end of file while reading u16"};
     }
-    uint16_t value =
+    const uint16_t value =
         static_cast<uint16_t>(data[pos]) | static_cast<uint16_t>(data[pos + 1]) << 8U;
     pos += 2;
     return value;
 }
 
-static uint32_t readU32(const std::vector<uint8_t>& data, size_t& pos) {
+[[nodiscard]] static uint32_t readU32(const std::vector<uint8_t>& data, size_t& pos) {
     if (pos + 4 > data.size()) {
         throw util::Error{util::ErrorKind::Object,
                           "Unexpected end of file while reading u32"};
     }
-    uint32_t value = static_cast<uint32_t>(data[pos]) |
-                     (static_cast<uint32_t>(data[pos + 1]) << 8U) |
-                     (static_cast<uint32_t>(data[pos + 2]) << 16U) |
-                     (static_cast<uint32_t>(data[pos + 3]) << 24U);
+    const uint32_t value = static_cast<uint32_t>(data[pos]) |
+                           (static_cast<uint32_t>(data[pos + 1]) << 8U) |
+                           (static_cast<uint32_t>(data[pos + 2]) << 16U) |
+                           (static_cast<uint32_t>(data[pos + 3]) << 24U);
     pos += 4;
     return value;
 }
 
-static int16_t readI16(const std::vector<uint8_t>& data, size_t& pos) {
+[[nodiscard]] static int16_t readI16(const std::vector<uint8_t>& data, size_t& pos) {
     return static_cast<int16_t>(readU16(data, pos));
 }
 
-static int32_t readI32(const std::vector<uint8_t>& data, size_t& pos) {
+[[nodiscard]] static int32_t readI32(const std::vector<uint8_t>& data, size_t& pos) {
     return static_cast<int32_t>(readU32(data, pos));
 }
 
@@ -75,9 +76,9 @@ struct RelocInfo {
     int32_t addend;       // Додаткове зміщення відносно адреси символу
 };
 
-static const char* sectionNameFromIndex(uint8_t index) {
-    static const char* kNames[] = {".text", ".data", ".bss", ".rodata"};
-    const size_t count = sizeof(kNames) / sizeof(kNames[0]);
+[[nodiscard]] static const char* sectionNameFromIndex(const uint8_t index) {
+    static constexpr const char* kNames[]{".text", ".data", ".bss", ".rodata"};
+    constexpr size_t count{std::size(kNames)};
     if (index >= count) {
         throw util::Error{util::ErrorKind::Object,
                           "Unsupported section index " + std::to_string(index)};
@@ -85,7 +86,7 @@ static const char* sectionNameFromIndex(uint8_t index) {
     return kNames[index];
 }
 
-static const char* bindingName(uint8_t bind) {
+[[nodiscard]] static constexpr const char* bindingName(const uint8_t bind) noexcept {
     switch (bind) {
     case 0:
         return "LOCAL";
@@ -98,7 +99,7 @@ static const char* bindingName(uint8_t bind) {
     }
 }
 
-static const char* relocTypeName(uint8_t type) {
+[[nodiscard]] static constexpr const char* relocTypeName(const uint8_t type) noexcept {
     switch (type) {
     case 0:
         return "ABS16";
@@ -107,18 +108,18 @@ static const char* relocTypeName(uint8_t type) {
     }
 }
 
-static void printHexField(uint32_t value, int width) {
+static void printHexField(const uint32_t value, const int width) {
     std::cout << std::setw(width) << std::showbase << std::hex << value;
     std::cout << std::dec << std::noshowbase;
 }
 
-int main(int argc, char** argv) try {
+int main(const int argc, char** argv) try {
     if (argc != 2) {
         std::cerr << "Usage: cpu8-objdump <object-file>" << std::endl;
         return 1;
     }
 
-    const char* path = argv[1];
+    const char* const path{argv[1]};
     std::ifstream input(path, std::ios::binary);
     if (!input) {
         std::cerr << "Failed to open file: " << path << std::endl;
@@ -126,7 +127,7 @@ int main(int argc, char** argv) try {
     }
 
     input.seekg(0, std::ios::end);
-    std::streampos fileSize = input.tellg();
+    const auto fileSize{input.tellg()};
     if (fileSize < 12) {
         throw util::Error{util::ErrorKind::Object,
                           "File too small to contain object header"};
@@ -139,7 +140,7 @@ int main(int argc, char** argv) try {
     }
 
     size_t pos = 0;
-    const char expectedMagic[4] = {'C', '8', 'O', '1'};
+    constexpr char expectedMagic[4]{'C', '8', 'O', '1'};
     for (int i = 0; i < 4; ++i) {
         if (data[pos + i] != static_cast<uint8_t>(expectedMagic[i])) {
             throw util::Error{util::ErrorKind::Object,

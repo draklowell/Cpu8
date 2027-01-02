@@ -11,29 +11,31 @@
 
 namespace {
 
-uint32_t alignUp(uint32_t value, uint32_t align) {
+[[nodiscard]] uint32_t alignUp(const uint32_t value, const uint32_t align) {
     if (align <= 1) {
         return value;
     }
-    uint32_t remainder = value % align;
+    const uint32_t remainder{value % align};
     if (remainder == 0) {
         return value;
     }
-    uint64_t result = static_cast<uint64_t>(value) + (align - remainder);
+    const uint64_t result{uint64_t{value} + (align - remainder)};
     if (result > std::numeric_limits<uint32_t>::max()) {
         throw util::Error{util::ErrorKind::Link, "section size overflow"};
     }
     return static_cast<uint32_t>(result);
 }
 
-const obj::SectionDescription* getSection(const obj::ObjectFile& object, size_t index) {
+[[nodiscard]] const obj::SectionDescription* getSection(const obj::ObjectFile& object,
+                                                        const size_t index) noexcept {
     if (index < object.sections.size()) {
         return &object.sections[index];
     }
     return nullptr;
 }
 
-uint32_t sectionDataSize(const obj::ObjectFile& object, size_t index) {
+[[nodiscard]] uint32_t sectionDataSize(const obj::ObjectFile& object,
+                                       const size_t index) noexcept {
     const auto* section = getSection(object, index);
     if (section == nullptr) {
         return 0;
@@ -41,7 +43,8 @@ uint32_t sectionDataSize(const obj::ObjectFile& object, size_t index) {
     return static_cast<uint32_t>(section->data.size());
 }
 
-uint32_t sectionBssSize(const obj::ObjectFile& object, size_t index) {
+[[nodiscard]] uint32_t sectionBssSize(const obj::ObjectFile& object,
+                                      const size_t index) noexcept {
     const auto* section = getSection(object, index);
     if (section == nullptr) {
         return 0;
@@ -54,8 +57,8 @@ uint32_t sectionBssSize(const obj::ObjectFile& object, size_t index) {
 namespace link {
 
 MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
-                              uint32_t rom_base, uint32_t text_align,
-                              uint32_t rodata_align, uint32_t bss_base) {
+                              const uint32_t rom_base, const uint32_t text_align,
+                              const uint32_t rodata_align, const uint32_t bss_base) {
     MergePlan plan;
     plan.text_offsets.resize(objects.size(), 0);
     plan.rodata_offsets.resize(objects.size(), 0);
@@ -75,8 +78,7 @@ MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
         text_cursor += sectionDataSize(object, 0);
     }
 
-    uint32_t text_size = text_cursor;
-    uint32_t rodata_base_offset = alignUp(text_size, rodata_align);
+    const uint32_t rodata_base_offset{alignUp(text_cursor, rodata_align)};
     plan.layout.text_base = rom_base;
     plan.layout.text_size = rodata_base_offset;
 
@@ -104,8 +106,7 @@ MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
     plan.layout.bss_base = bss_base;
     plan.layout.bss_size = bss_cursor;
 
-    uint64_t total_rom = static_cast<uint64_t>(plan.layout.text_size) +
-                         static_cast<uint64_t>(plan.layout.rodata_size);
+    const uint64_t total_rom{uint64_t{plan.layout.text_size} + plan.layout.rodata_size};
     if (total_rom > std::numeric_limits<uint32_t>::max()) {
         throw util::Error{util::ErrorKind::Link, "section size overflow"};
     }

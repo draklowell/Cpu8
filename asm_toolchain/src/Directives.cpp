@@ -32,7 +32,7 @@ struct PendingReloc {
 [[nodiscard]] std::string normaliseDirectiveName(const std::string& raw) {
     std::string lowered;
     lowered.reserve(raw.size());
-    for (char c : raw) {
+    for (const char c : raw) {
         lowered.push_back(
             static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
     }
@@ -42,7 +42,7 @@ struct PendingReloc {
     return lowered;
 }
 
-[[nodiscard]] bool isStringLiteral(const std::string& token) {
+[[nodiscard]] bool isStringLiteral(const std::string& token) noexcept {
     return token.size() >= 2U && token.front() == '"' && token.back() == '"';
 }
 
@@ -107,7 +107,8 @@ struct PendingReloc {
     return bytes;
 }
 
-[[nodiscard]] std::optional<uint32_t> parseDirectiveNumber(std::string_view text) {
+[[nodiscard]] std::optional<uint32_t>
+parseDirectiveNumber(const std::string_view text) noexcept {
     uint32_t value{};
     const auto* last{text.data() + text.size()};
     const auto [end, error] = std::from_chars(text.data(), last, value);
@@ -117,7 +118,7 @@ struct PendingReloc {
     return value;
 }
 
-[[nodiscard]] std::string formatHex(uint64_t value) {
+[[nodiscard]] std::string formatHex(const uint64_t value) {
     std::ostringstream oss;
     oss << "0x" << std::hex << std::uppercase << value;
     return oss.str();
@@ -201,7 +202,8 @@ uint32_t& selectLocationCounter(Pass1State& state, const SectionType section) {
                       "invalid section for location counter"};
 }
 
-[[nodiscard]] int32_t sectionIndexFromType(const SectionType section) {
+[[nodiscard]] constexpr int32_t
+sectionIndexFromType(const SectionType section) noexcept {
     switch (section) {
     case SectionType::Text:
         return 0;
@@ -226,7 +228,7 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
                              SectionsScratch& scratch) {
     const std::string directive = normaliseDirectiveName(dir.name);
 
-    auto ensureArgs = [&dir](const bool condition, const std::string& message) {
+    const auto ensureArgs = [&dir](const bool condition, const std::string& message) {
         if (!condition) {
             throw util::Error(dir.loc, message);
         }
@@ -318,7 +320,7 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
 
         for (const std::string& arg : dir.args) {
             if (isStringLiteral(arg)) {
-                auto bytes = decodeStringLiteral(arg, dir.loc);
+                const auto bytes{decodeStringLiteral(arg, dir.loc)};
                 appendBytes(item.bytes, bytes);
             } else {
                 item.bytes.push_back(parseByteValue(arg, dir.loc));
@@ -412,8 +414,9 @@ void Directives::emitPass2(const SectionsScratch& scratch, const SymbolTable& sy
 
     std::vector<PendingReloc> pending_relocs;
 
-    auto emitSection = [&](const SectionBuffer& buf, obj::SectionDescription& desc,
-                           uint8_t section_index) {
+    const auto emitSection = [&](const SectionBuffer& buf,
+                                 obj::SectionDescription& desc,
+                                 const uint8_t section_index) {
         for (const DataItem& item : buf.items) {
             switch (item.kind) {
             case DataItem::Kind::Byte:
@@ -422,7 +425,7 @@ void Directives::emitPass2(const SectionsScratch& scratch, const SymbolTable& sy
                 appendBytes(desc.data, item.bytes);
                 break;
             case DataItem::Kind::Word: {
-                std::size_t base_offset = desc.data.size();
+                const auto base_offset{desc.data.size()};
                 desc.data.resize(desc.data.size() + item.words.size() * 2U);
                 for (std::size_t idx = 0; idx < item.words.size(); ++idx) {
                     const auto& entry = item.words[idx];
@@ -482,7 +485,7 @@ void Directives::emitPass2(const SectionsScratch& scratch, const SymbolTable& sy
     }
 
     for (const PendingReloc& rel : pending_relocs) {
-        auto it = symbol_indices.find(rel.symbol);
+        const auto it{symbol_indices.find(rel.symbol)};
         if (it == symbol_indices.end()) {
             throw util::Error(rel.loc,
                               "undefined symbol '" + rel.symbol + "' in relocation");

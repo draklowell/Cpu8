@@ -120,7 +120,7 @@ class BinaryReader {
     std::string file_path;
 };
 
-std::string sectionNameFromIndex(uint8_t index) {
+std::string sectionNameFromIndex(const uint8_t index) {
     if (index >= kSectionNames.size()) {
         throw util::Error{util::ErrorKind::Object,
                           "Unsupported section index " + std::to_string(index)};
@@ -137,7 +137,7 @@ void Serializer::writeToFile(const std::string& path, const ObjectFile& obj) {
                           "Unable to open file for writing: " + path};
     }
 
-    const BinaryWriter writer(out, path);
+    const BinaryWriter writer{out, path};
 
     if (obj.sections.size() > std::numeric_limits<uint16_t>::max()) {
         throw util::Error{util::ErrorKind::Object, "Too many sections to serialize"};
@@ -229,7 +229,7 @@ ObjectFile Serializer::readFromFile(const std::string& path) {
                           "Unable to open file for reading: " + path};
     }
 
-    BinaryReader reader(in, path);
+    const BinaryReader reader{in, path};
     reader.verifyMagic();
     const uint16_t version = reader.readU16LE();
     if (version != kCurrentVersion) {

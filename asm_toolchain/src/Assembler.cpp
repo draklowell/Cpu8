@@ -8,7 +8,7 @@
 namespace asmx {
 obj::ObjectFile Assembler::assembleOne(const std::string& text,
                                        const std::string& file) {
-    ParseResult pr = Parser::parseText(text, file);
+    const auto pr{Parser::parseText(text, file)};
 
     Pass1State st{};
     SectionsScratch scratch{};

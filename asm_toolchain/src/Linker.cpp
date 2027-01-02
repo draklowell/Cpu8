@@ -18,7 +18,7 @@
 
 namespace {
 
-std::string bindToString(uint8_t bind) {
+[[nodiscard]] constexpr const char* bindToString(const uint8_t bind) noexcept {
     switch (bind) {
     case 0:
         return "LOCAL";

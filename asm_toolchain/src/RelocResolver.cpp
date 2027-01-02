@@ -14,15 +14,15 @@
 
 namespace {
 
-const obj::SectionDescription* getSection(const obj::ObjectFile& object,
-                                          std::size_t index) {
+[[nodiscard]] const obj::SectionDescription*
+getSection(const obj::ObjectFile& object, const std::size_t index) noexcept {
     if (index < object.sections.size()) {
         return &object.sections[index];
     }
     return nullptr;
 }
 
-std::string sectionNameFromIndex(int32_t index) {
+[[nodiscard]] constexpr const char* sectionNameFromIndex(const int32_t index) noexcept {
     switch (index) {
     case 0:
         return ".text";
@@ -37,13 +37,14 @@ std::string sectionNameFromIndex(int32_t index) {
     }
 }
 
-std::string toUpperHex(uint32_t value) {
+[[nodiscard]] std::string toUpperHex(const uint32_t value) {
     std::ostringstream oss;
     oss << std::hex << std::uppercase << value;
     return oss.str();
 }
 
-uint32_t sectionLogicalSize(const obj::ObjectFile& object, int32_t index) {
+[[nodiscard]] uint32_t sectionLogicalSize(const obj::ObjectFile& object,
+                                          const int32_t index) noexcept {
     const auto* section = getSection(object, static_cast<std::size_t>(index));
     if (section == nullptr) {
         return 0;
@@ -55,7 +56,7 @@ uint32_t sectionLogicalSize(const obj::ObjectFile& object, int32_t index) {
 }
 
 link::ResolvedSym resolveDefinedSymbol(const obj::ObjectFile& object,
-                                       std::size_t object_index,
+                                       const std::size_t object_index,
                                        const obj::SymbolDescription& symbol,
                                        const link::MergePlan& plan) {
     if (symbol.section_index < 0) {
@@ -110,7 +111,7 @@ link::ResolvedSym resolveDefinedSymbol(const obj::ObjectFile& object,
 }
 
 link::ResolvedSym
-resolveSymbolForReloc(const obj::ObjectFile& object, std::size_t object_index,
+resolveSymbolForReloc(const obj::ObjectFile& object, const std::size_t object_index,
                       const obj::SymbolDescription& symbol, const link::MergePlan& plan,
                       const std::unordered_map<std::string, link::ResolvedSym>& gsym) {
     if (symbol.section_index >= 0) {
@@ -145,7 +146,7 @@ RelocResolver::buildGlobalSymtab(const std::vector<obj::ObjectFile>& objects,
                     continue; // local definition
                 }
 
-                auto it = table.find(symbol.name);
+                const auto it{table.find(symbol.name)};
                 if (it != table.end()) {
                     if (it->second.section_index >= 0) {
                         throw util::Error{util::ErrorKind::Link,

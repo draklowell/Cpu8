@@ -25,8 +25,8 @@ Symbol& SymbolTable::declare(const std::string& name) {
     return instIt->second;
 }
 
-Symbol SymbolTable::define(std::string name, SectionType section, uint32_t offset,
-                           SymbolBinding binding_type) {
+Symbol SymbolTable::define(std::string name, const SectionType section,
+                           const uint32_t offset, const SymbolBinding binding_type) {
     const auto it = map_.find(name);
     if (it == map_.end()) {
         Symbol symbol;

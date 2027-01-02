@@ -35,7 +35,7 @@ class Error final : public std::exception {
     ErrorKind kind;
     std::optional<SourceLoc> loc;
 
-    Error(ErrorKind kind, std::string message)
+    Error(const ErrorKind kind, std::string message) noexcept
         : message_{std::move(message)}, kind{kind} {}
 
     Error(const SourceLoc& source, std::string message)
