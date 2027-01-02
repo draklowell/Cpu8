@@ -6,8 +6,8 @@
 #include "RegisterDependent.hpp"
 
 #include <cctype>
+#include <charconv>
 #include <fstream>
-#include <iomanip>
 #include <limits>
 #include <sstream>
 #include <stdexcept>
@@ -35,123 +35,38 @@ namespace {
     return text;
 }
 
-[[nodiscard]] bool isEightBitRegister(const Reg reg) noexcept {
-    switch (reg) {
-    case Reg::AC:
-    case Reg::XH:
-    case Reg::YL:
-    case Reg::YH:
-    case Reg::ZL:
-    case Reg::ZH:
-    case Reg::FR:
-        return true;
-    default:
-        return false;
-    }
-}
-
-[[nodiscard]] bool isSixteenBitRegister(const Reg reg) noexcept {
-    switch (reg) {
-    case Reg::X:
-    case Reg::Y:
-    case Reg::Z:
-    case Reg::SP:
-    case Reg::PC:
-        return true;
-    default:
-        return false;
-    }
-}
-
-[[nodiscard]] std::string formatImmediateValue(const uint16_t value,
-                                               const unsigned width) {
-    std::ostringstream oss;
-    oss << "0x" << std::uppercase << std::hex << std::setw(width) << std::setfill('0')
-        << static_cast<unsigned>(value);
-    return oss.str();
-}
-
 void adjustImmediateArgument(Instruction& instr, const size_t position,
                              const util::SourceLoc& loc) {
-    if (position >= instr.args.size()) {
-        return;
-    }
-
-    auto& arg = instr.args[position];
+    auto& arg{instr.args[position]};
     if (arg.operant_type != OperandType::Imm16) {
         return;
     }
 
-    const auto mnemonicLower = toLower(instr.mnemonic);
-    bool allowImm8 = false;
-    bool allowImm16 = false;
-
-    const auto& entries = EncodeTable::get().entries();
-    for (const auto& entry : entries) {
-        if (entry.first.mnemonic != mnemonicLower) {
-            continue;
-        }
-        if (position >= entry.first.signature.size()) {
-            continue;
-        }
-
-        const auto expected = entry.first.signature[position];
-        if (expected == OperandType::Imm8) {
-            allowImm8 = true;
-        } else if (expected == OperandType::Imm16) {
-            allowImm16 = true;
-        }
-    }
-
-    if (!allowImm8 && !allowImm16) {
-        return;
-    }
-
-    const auto value = arg.value;
-
-    if (!allowImm16) {
-        if (value > 0xFF) {
-            std::ostringstream msg;
-            msg << "Immediate value " << formatImmediateValue(value, 2)
-                << " does not fit into 8-bit operand of instruction '" << mnemonicLower
-                << "'";
-            throw util::Error(loc, msg.str());
-        }
-        arg.operant_type = OperandType::Imm8;
-        return;
-    }
-
-    if (!allowImm8) {
-        arg.operant_type = OperandType::Imm16;
-        return;
-    }
-
-    if (mnemonicLower == "ldi" && position == 1 && !instr.args.empty() &&
-        instr.args[0].operant_type == OperandType::Reg) {
-        const auto targetReg = instr.args[0].reg;
-        if (isEightBitRegister(targetReg)) {
-            if (value > 0xFF) {
-                std::ostringstream msg;
-                const std::string token = regToTokenLower(targetReg);
-                msg << "Immediate value " << formatImmediateValue(value, 2)
-                    << " does not fit into 8-bit register '"
-                    << (token.empty() ? "invalid" : token) << "'";
-                throw util::Error(loc, msg.str());
-            }
-            arg.operant_type = OperandType::Imm8;
-            return;
-        }
-        if (isSixteenBitRegister(targetReg)) {
-            arg.operant_type = OperandType::Imm16;
-            return;
-        }
-    }
-
-    if (value <= 0xFF) {
-        arg.operant_type = OperandType::Imm8;
+    Key key{toLower(instr.mnemonic), {}};
+    if (position == 0) {
+        key.signature = {OperandType::Imm8};
+    } else if (position == 1 && instr.args[0].operant_type == OperandType::Reg) {
+        key.signature = {OperandType::Reg, OperandType::Imm8};
+        key.first = instr.args[0].reg;
     } else {
-        arg.operant_type = OperandType::Imm16;
+        return;
     }
+
+    if (!EncodeTable::get().contains(key)) {
+        return;
+    }
+    if (arg.value > 0xFF) {
+        std::ostringstream msg;
+        msg << "Immediate value 0x" << std::uppercase << std::hex << arg.value
+            << " does not fit into 8-bit ";
+        if (key.first != Reg::Invalid) {
+            msg << "register '" << regToTokenLower(key.first) << "'";
+        } else {
+            msg << "operand of instruction '" << key.mnemonic << "'";
+        }
+        throw util::Error{loc, msg.str()};
+    }
+    arg.operant_type = OperandType::Imm8;
 }
 
 void pushToken(std::vector<Token>& tokens, const TokenKind kind, std::string tokenText,
@@ -257,56 +172,31 @@ void pushToken(std::vector<Token>& tokens, const TokenKind kind, std::string tok
     index = i;
     return true;
 }
+
 [[nodiscard]] uint32_t parseNumber(const Token& token) {
-    const auto& text = token.text;
+    const auto& text{token.text};
     if (text.empty()) {
-        throw util::Error(token.loc, "Empty number literal");
+        throw util::Error{token.loc, "Empty number literal"};
     }
 
-    const size_t text_size = text.size();
-    uint32_t value = 0;
-    if (text_size >= 2 && (text[0] == '0') && (text[1] == 'x' || text[1] == 'X')) {
-        if (text_size == 2) {
-            throw util::Error(token.loc, "Hex literal requires digits after 0x");
+    int base{10};
+    if (text.size() >= 2 && text[0] == '0') {
+        if (text[1] == 'x' || text[1] == 'X') {
+            base = 16;
+        } else if (text[1] == 'b' || text[1] == 'B') {
+            base = 2;
         }
-        for (size_t i = 2; i < text_size; i++) {
-            const char ch = text[i];
-            value <<= 4;
-            if (ch >= '0' && ch <= '9') {
-                value += static_cast<uint32_t>(ch - '0');
-            } else if (ch >= 'a' && ch <= 'f') {
-                value += static_cast<uint32_t>(10 + ch - 'a');
-            } else if (ch >= 'A' && ch <= 'F') {
-                value += static_cast<uint32_t>(10 + ch - 'A');
-            } else {
-                throw util::Error(token.loc, "Invalid hexadecimal digit in literal");
-            }
-        }
-    } else if (text_size >= 2 && (text[0] == '0') &&
-               (text[1] == 'b' || text[1] == 'B')) {
-        if (text_size == 2) {
-            throw util::Error(token.loc, "Binary literal requires digits after 0b");
-        }
+    }
 
-        for (size_t i = 2; i < text_size; i++) {
-            const char ch = text[i];
-            value <<= 1;
-            if (ch == '0') {
-                continue;
-            }
-            if (ch == '1') {
-                value++;
-                continue;
-            }
-            throw util::Error(token.loc, "Invalid binary digit in literal");
-        }
-    } else {
-        for (const char ch : text) {
-            if (ch < '0' || ch > '9') {
-                throw util::Error(token.loc, "Invalid decimal digit in literal");
-            }
-            value = value * 10 + static_cast<uint32_t>(ch - '0');
-        }
+    const char* first{text.data() + (base == 10 ? 0 : 2)};
+    const char* last{text.data() + text.size()};
+    uint32_t value{};
+    const auto [end, error] = std::from_chars(first, last, value, base);
+    if (error == std::errc::result_out_of_range) {
+        throw util::Error{token.loc, "Numeric literal is out of range"};
+    }
+    if (error != std::errc{} || end != last) {
+        throw util::Error{token.loc, "Invalid numeric literal '" + text + "'"};
     }
     return value;
 }
@@ -380,7 +270,7 @@ void pushToken(std::vector<Token>& tokens, const TokenKind kind, std::string tok
         }
 
         arg.value = static_cast<uint16_t>(value);
-        arg.operant_type = value <= 0xFF ? OperandType::Imm8 : OperandType::Imm16;
+        arg.operant_type = OperandType::Imm16;
         ++index;
         return arg;
     }
@@ -625,6 +515,12 @@ ParseResult Parser::parse(const std::vector<Token>& tokens) {
             ++index;
             continue;
         }
+        if (tok.kind == TokenKind::Ident && index + 1 < tokens.size() &&
+            tokens[index + 1].kind == TokenKind::Colon) {
+            result.lines.emplace_back(Label{tok.text, {}, tok.loc});
+            index += 2;
+            continue;
+        }
 
         std::vector<Token> lineTokens;
         while (index < tokens.size() && tokens[index].kind != TokenKind::NewLine &&
@@ -642,17 +538,6 @@ ParseResult Parser::parse(const std::vector<Token>& tokens) {
 
         const Token& first = lineTokens.front();
         if (first.kind == TokenKind::Ident) {
-            if (lineTokens.size() >= 2 && lineTokens[1].kind == TokenKind::Colon) {
-                if (lineTokens.size() != 2) {
-                    throw util::Error(lineTokens[2].loc,
-                                      "Unexpected tokens after label definition");
-                }
-                Label label;
-                label.name = first.text;
-                label.loc = first.loc;
-                result.lines.emplace_back(std::move(label));
-                continue;
-            }
             Instruction instr;
             instr.mnemonic = first.text;
             instr.loc = first.loc;
@@ -710,7 +595,8 @@ ParseResult Parser::parse(const std::vector<Token>& tokens) {
                 if (cur.kind == TokenKind::Number) {
                     auto value = parseNumber(cur);
                     dir.args.push_back(std::to_string(value));
-                } else if (cur.kind == TokenKind::Ident) {
+                } else if (cur.kind == TokenKind::Ident ||
+                           cur.kind == TokenKind::String) {
                     dir.args.push_back(cur.text);
                 } else {
                     throw util::Error(cur.loc,

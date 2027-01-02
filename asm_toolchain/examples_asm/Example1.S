@@ -8,6 +8,7 @@
 
 
 
+.global main
 .text
 main:
   ldi sp, 0xffff
@@ -20,7 +21,7 @@ main:
   shl
   inte
 
-  ldi zl, data
+  ldi z, data
   shr
   ld zl, [n]
   call test

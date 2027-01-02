@@ -34,3 +34,16 @@ A bug is open while at least one component is affected.
 | Low      | No functional effect                                           |
 
 The registry does not cover faults that exist only in the emulator or the netlist simulator. They are listed in [software-models.md](../software-models.md), because they affect how test results must be read.
+
+## Assembly toolchain
+
+These reports cover `asm_toolchain` and its examples. The affected component is listed separately because the CPU hardware and microcode do not need changes for these faults. See the [ISA audit](../asm-toolchain.md) for the scope of the encoding checks.
+
+| ID                                              | Bug                                                | Component          | Severity | Status |
+| ----------------------------------------------- | -------------------------------------------------- | ------------------ | -------- | ------ |
+| [BUG-031](BUG-031-immediate-width.md)           | Small constants select the wrong operand width     | Assembler          | High     | Fixed  |
+| [BUG-032](BUG-032-missing-register-encoding.md) | Unsupported register combinations emit opcode zero | Assembler          | High     | Fixed  |
+| [BUG-033](BUG-033-numeric-literal-overflow.md)  | Numeric literals wrap before range checks          | Assembler          | High     | Fixed  |
+| [BUG-034](BUG-034-directive-strings.md)         | Directive parser rejects quoted strings            | Assembler          | Medium   | Fixed  |
+| [BUG-035](BUG-035-inline-labels.md)             | Parser rejects statements after a label            | Assembler          | Medium   | Fixed  |
+| [BUG-036](BUG-036-assembler-branch-cycles.md)   | Assembler CSV understates untaken branch cycles    | Assembler metadata | Low      | Fixed  |

@@ -80,12 +80,7 @@ array:
 | Регістр до регістра | `mov xh, ac`     | Копіює значення між регістрами. |
 | 16-бітні адреси     | `ldi z, label`   | Завантажує повну адресу мітки.  |
 
-⚠️(NOT SUPPORTED YET) **Помилка:** якщо спробувати завантажити 16-бітне значення в 8-бітний регістр, з’явиться повідомлення:
-
-```
-error: cannot load 16-bit immediate into 8-bit register 'zl'
-note: use 'ld zl, [label]' if you meant to load a byte
-```
+`ldi` takes a byte for `ac`, `xh`, `yl`, `yh`, `fr`, `zl` and `zh`. It always takes a big-endian word for `x`, `y`, `z` and `sp`, even for values below 256. Use `ldi z, label` for an address or `ld zl, [label]` for a byte at that address. Use `cpua --object` and `cpul` for sources that reference labels.
 
 ## 5. Mnemonics and instruction set
 
@@ -132,22 +127,22 @@ main:
 
 ## 7. Diagnostics — error messages
 
-| Помилка                                            | Пояснення                                        |
-| -------------------------------------------------- | ------------------------------------------------ |
-| `undefined symbol`                                 | Посилання на мітку, яка не визначена.            |
-| `invalid operands for instruction`                 | Невідповідні операнди, наприклад `mov ac, 0x12`. |
-| `cannot load 16-bit immediate into 8-bit register` | Спроба `ldi zl, label` або `ldi ac, 0x1234`.     |
-| `.byte not allowed in .bss`                        | Заборонені директиви в секції `.bss`.            |
-| `unknown instruction`                              | Мнемоніка відсутня у `table.csv`.                |
+| Помилка                            | Пояснення                                        |
+| ---------------------------------- | ------------------------------------------------ |
+| `undefined symbol`                 | Посилання на мітку, яка не визначена.            |
+| `invalid operands for instruction` | Невідповідні операнди, наприклад `mov ac, 0x12`. |
+| `does not fit into 8-bit register` | `ldi ac, 0x1234` exceeds the destination width.  |
+| `.byte not allowed in .bss`        | Заборонені директиви в секції `.bss`.            |
+| `unknown instruction`              | Мнемоніка відсутня у `table.csv`.                |
 
 ______________________________________________________________________
 
 ## CLI utilities
 
-### `asm_cli`
+### `cpua`
 
 ```bash
-Usage: asm_cli [options] <input.asm> [output]
+Usage: cpua [options] <input.asm> [output]
 Options:
   -o <file>         Output path (bin or obj)
   --object          Emit relocatable object (.o)
@@ -159,13 +154,13 @@ Options:
 - **Базова збірка ROM** (16 КБ образ, заповнений `0xFF`):
 
   ```bash
-  ./asm_cpu program.S build/program.bin
+  build/asm_toolchain/bin/cpua program.S build/program.bin
   ```
 
 - **Вивід обʼєкта для лінкера**:
 
   ```bash
-  ./asm_cpu --object -o build/program.o program.S
+  build/asm_toolchain/bin/cpua --object -o build/program.o program.S
   ```
 
   У цьому режимі `.text`, `.rodata` та релокації зберігаються для подальшого лінкування.
@@ -173,13 +168,13 @@ Options:
 - **Вимкнення зовнішнього препроцесора** — корисно, якщо файл уже пройшов `cpp` або препроцесор не потрібен (притримуємось конвенції, що .s файли не потребують препроцесингу, а .S файли — потребують):
 
   ```bash
-  ./asm_cpu --no-preprocess program_pp.S build/program.bin
+  build/asm_toolchain/bin/cpua --no-preprocess program_pp.S build/program.bin
   ```
 
 - **Додаткові підказки про розмір секцій**:
 
   ```bash
-  ./asm_cpu --verbose program.S build/program.bin
+  build/asm_toolchain/bin/cpua --verbose program.S build/program.bin
   ```
 
   Після успішної збірки утиліта виведе кількість байтів у `.text` та `.rodata`, а також сумарний розмір ROM.

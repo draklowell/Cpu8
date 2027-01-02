@@ -4,15 +4,11 @@
 #include "Assembler.hpp"
 #include "Directives.hpp"
 #include "InstrEncoding.hpp"
-#include "RegisterDependent.hpp"
 
-#include <algorithm>
 #include <cctype>
 #include <cstdint>
-#include <optional>
 #include <stdexcept>
 #include <string>
-#include <string_view>
 #include <unordered_map>
 #include <variant>
 #include <vector>
@@ -23,15 +19,6 @@ namespace {
                                 const util::SourceLoc& rhs) {
     return lhs.file == rhs.file && lhs.pos.line == rhs.pos.line &&
            lhs.pos.col == rhs.pos.col;
-}
-
-[[nodiscard]] std::string toLowerCopy(const std::string& text) {
-    std::string lowered;
-    lowered.reserve(text.size());
-    std::transform(
-        text.begin(), text.end(), std::back_inserter(lowered),
-        [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-    return lowered;
 }
 
 [[nodiscard]] std::string normaliseDirectiveName(const std::string& raw) {
@@ -143,52 +130,6 @@ const DataItem* matchTextItem(const SectionsScratch& scratch, std::size_t& index
     ++index;
     return &candidate;
 }
-std::vector<OperandType> buildSignature(const Instruction& instruction) {
-    std::vector<OperandType> signature;
-    signature.reserve(instruction.args.size());
-    for (const auto& a : instruction.args) {
-        auto type = a.operant_type;
-        if (type == OperandType::Label) {
-            type = OperandType::Imm16;
-        }
-        signature.push_back(type);
-    }
-    return signature;
-}
-uint8_t pickOpcode(const EncodeTable& table, const Instruction& instruction) {
-    const std::string mnem = toLowerCopy(instruction.mnemonic);
-    const auto signature = buildSignature(instruction);
-
-    if (isRegisterDependentMnemonic(mnem, signature)) {
-        if (mnem == "mov") {
-            const Reg dst = instruction.args[0].reg;
-            const Reg src = instruction.args[1].reg;
-            return table.movOpcode(dst, src);
-        }
-        if (mnem == "ldi") {
-            const Reg r = instruction.args[0].reg;
-            if (signature[1] == OperandType::Imm8) {
-                return table.ldiImm8Opcode(r);
-            }
-            return table.ldiImm16Opcode(r);
-        }
-        if (mnem == "ld") {
-            const Reg r = instruction.args[0].reg;
-            return table.ldAbs16Opcode(r);
-        }
-        if (mnem == "st") {
-            const Reg reg = instruction.args[1].reg;
-            return table.stAbs16Opcode(reg);
-        }
-        throw util::Error(instruction.loc, "Undefined register dependent mnemonic");
-    }
-    const auto specs = table.find(mnem, signature);
-    if (!specs) {
-        throw util::Error(instruction.loc, "invalid operands for instruction '" +
-                                               instruction.mnemonic + "'");
-    }
-    return specs->opcode;
-}
 } // namespace
 
 void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
@@ -238,55 +179,9 @@ void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
             continue;
         }
 
-        const std::string mnemonic_lower = toLowerCopy(inst->mnemonic);
-        const bool implicit_candidate = isImplicitRegMnemonic(mnemonic_lower);
-        const auto compound = makeImplicitRegKey(mnemonic_lower, *inst);
-        if (compound) {
-            const auto specs = table.find(*compound, std::vector<OperandType>{});
-            if (!specs) {
-                throw util::Error(inst->loc,
-                                  "unknown instruction variant '" + *compound + "'");
-            }
-
-            const std::size_t inst_start = text_bytes.size();
-            text_bytes.push_back(specs->opcode);
-            const std::size_t emitted = text_bytes.size() - inst_start;
-            if (emitted != specs->size) {
-                throw std::logic_error("instruction size mismatch during pass2");
-            }
-            continue;
-        }
-
-        if (implicit_candidate) {
-            throw util::Error(inst->loc, "invalid operands for instruction '" +
-                                             inst->mnemonic +
-                                             "' — expected exactly one register");
-        }
-
-        std::vector<OperandType> signature;
-        signature.reserve(inst->args.size());
-        for (const Argument& arg : inst->args) {
-            OperandType operand = arg.operant_type;
-            if (operand == OperandType::Label) {
-                operand = OperandType::Imm16;
-            }
-            signature.push_back(operand);
-        }
-
-        auto specs = table.find(mnemonic_lower, signature);
-        uint8_t size = 0;
-        if (specs) {
-            size = specs->size;
-        } else if (auto s = inferRegisterDependentSize(mnemonic_lower, signature)) {
-            size = *s;
-        } else {
-            throw util::Error(inst->loc, "invalid operands for instruction '" +
-                                             inst->mnemonic + "'");
-        }
-
-        const std::size_t inst_start = text_bytes.size();
-        const uint8_t opcode = pickOpcode(table, *inst);
-        text_bytes.push_back(opcode);
+        const auto& specs{table.resolve(*inst)};
+        const std::size_t inst_start{text_bytes.size()};
+        text_bytes.push_back(specs.opcode);
 
         for (const Argument& arg : inst->args) {
             switch (arg.operant_type) {
@@ -340,7 +235,7 @@ void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
         }
 
         const std::size_t emitted = text_bytes.size() - inst_start;
-        if (emitted != size) {
+        if (emitted != specs.size) {
             throw std::logic_error("instruction size mismatch during pass2");
         }
     }
