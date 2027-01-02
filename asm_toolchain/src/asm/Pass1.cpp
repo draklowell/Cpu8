@@ -5,7 +5,6 @@
 #include "Directives.hpp"
 #include "InstrEncoding.hpp"
 
-#include <stdexcept>
 #include <variant>
 
 namespace asmx {
@@ -23,7 +22,8 @@ uint32_t& selectLocationCounter(Pass1State& state, SectionType section) {
     case SectionType::None:
         break;
     }
-    throw std::logic_error("Invalid section for location counter");
+    throw util::Error{util::ErrorKind::Internal,
+                      "Invalid section for location counter"};
 }
 
 void syncScratchCounters(const Pass1State& state, SectionsScratch& scratch) {

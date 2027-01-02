@@ -4,8 +4,10 @@
 #pragma once
 
 #include <cstdint>
-#include <stdexcept>
+#include <exception>
+#include <optional>
 #include <string>
+#include <utility>
 
 namespace util {
 /**
@@ -24,9 +26,23 @@ struct SourceLoc {
     SourcePos pos;
 };
 
-struct Error final : std::runtime_error {
-    SourceLoc loc;
-    explicit Error(const SourceLoc& l, const std::string& message)
-        : std::runtime_error(message), loc(l) {}
+enum class ErrorKind { Assembly, Link, Object, Image, File, Option, Internal };
+
+class Error final : public std::exception {
+    std::string message_;
+
+  public:
+    ErrorKind kind;
+    std::optional<SourceLoc> loc;
+
+    Error(ErrorKind kind, std::string message)
+        : message_{std::move(message)}, kind{kind} {}
+
+    Error(const SourceLoc& source, std::string message)
+        : message_{std::move(message)}, kind{ErrorKind::Assembly}, loc{source} {}
+
+    [[nodiscard]] const char* what() const noexcept override {
+        return message_.c_str();
+    }
 };
 } // namespace util

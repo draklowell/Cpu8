@@ -10,7 +10,6 @@
 #include <fstream>
 #include <limits>
 #include <sstream>
-#include <stdexcept>
 #include <utility>
 
 namespace asmx {
@@ -245,7 +244,8 @@ void pushToken(std::vector<Token>& tokens, const TokenKind kind, std::string tok
 
 [[nodiscard]] Argument parseArgument(const std::vector<Token>& line, size_t& index) {
     if (index >= line.size()) {
-        throw std::logic_error("parseArgument called out of range");
+        throw util::Error{util::ErrorKind::Internal,
+                          "parseArgument called out of range"};
     }
     const Token& token = line[index];
     Argument arg;
@@ -625,7 +625,7 @@ ParseResult Parser::parseText(const std::string& text, const std::string& file) 
 ParseResult Parser::parseFile(const std::string& path) {
     std::ifstream input(path);
     if (!input) {
-        throw std::runtime_error("Failed to open file: " + path);
+        throw util::Error{util::ErrorKind::File, "Failed to open file: " + path};
     }
 
     std::ostringstream ss;

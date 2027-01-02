@@ -7,7 +7,6 @@
 
 #include <cctype>
 #include <cstdint>
-#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <variant>
@@ -236,16 +235,19 @@ void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
 
         const std::size_t emitted = text_bytes.size() - inst_start;
         if (emitted != specs.size) {
-            throw std::logic_error("instruction size mismatch during pass2");
+            throw util::Error{util::ErrorKind::Internal,
+                              "instruction size mismatch during pass2"};
         }
     }
 
     if (text_item_index != scratch.text.items.size()) {
-        throw std::logic_error("text directive bookkeeping mismatch in pass2");
+        throw util::Error{util::ErrorKind::Internal,
+                          "text directive bookkeeping mismatch in pass2"};
     }
 
     if (text_bytes.size() != st.lc_text) {
-        throw std::logic_error("text section size mismatch after pass2 emission");
+        throw util::Error{util::ErrorKind::Internal,
+                          "text section size mismatch after pass2 emission"};
     }
 
     Directives::emitPass2(scratch, st.symbol_table, out);
@@ -276,7 +278,7 @@ void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
         }
 
         if (reloc.offset > 0xFFFFu) {
-            throw std::logic_error("text relocation offset exceeds 16 bits");
+            throw util::Error{reloc.loc, "text relocation offset exceeds 16 bits"};
         }
 
         obj::RelocEntry entry{};

@@ -1,26 +1,25 @@
+#include "src/common/Util.hpp"
+
 #include <cstdint>
-#include <cstdlib>
+#include <exception>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
 
-static void fail(const std::string& message) {
-    std::cerr << "Error: " << message << std::endl;
-    std::exit(1);
-}
-
 static uint8_t readU8(const std::vector<uint8_t>& data, size_t& pos) {
     if (pos + 1 > data.size()) {
-        fail("Unexpected end of file while reading u8");
+        throw util::Error{util::ErrorKind::Object,
+                          "Unexpected end of file while reading u8"};
     }
     return data[pos++];
 }
 
 static uint16_t readU16(const std::vector<uint8_t>& data, size_t& pos) {
     if (pos + 2 > data.size()) {
-        fail("Unexpected end of file while reading u16");
+        throw util::Error{util::ErrorKind::Object,
+                          "Unexpected end of file while reading u16"};
     }
     uint16_t value =
         static_cast<uint16_t>(data[pos]) | static_cast<uint16_t>(data[pos + 1]) << 8U;
@@ -30,7 +29,8 @@ static uint16_t readU16(const std::vector<uint8_t>& data, size_t& pos) {
 
 static uint32_t readU32(const std::vector<uint8_t>& data, size_t& pos) {
     if (pos + 4 > data.size()) {
-        fail("Unexpected end of file while reading u32");
+        throw util::Error{util::ErrorKind::Object,
+                          "Unexpected end of file while reading u32"};
     }
     uint32_t value = static_cast<uint32_t>(data[pos]) |
                      (static_cast<uint32_t>(data[pos + 1]) << 8U) |
@@ -79,7 +79,8 @@ static const char* sectionNameFromIndex(uint8_t index) {
     static const char* kNames[] = {".text", ".data", ".bss", ".rodata"};
     const size_t count = sizeof(kNames) / sizeof(kNames[0]);
     if (index >= count) {
-        fail("Unsupported section index " + std::to_string(index));
+        throw util::Error{util::ErrorKind::Object,
+                          "Unsupported section index " + std::to_string(index)};
     }
     return kNames[index];
 }
@@ -111,7 +112,7 @@ static void printHexField(uint32_t value, int width) {
     std::cout << std::dec << std::noshowbase;
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) try {
     if (argc != 2) {
         std::cerr << "Usage: cpu8-objdump <object-file>" << std::endl;
         return 1;
@@ -127,27 +128,30 @@ int main(int argc, char** argv) {
     input.seekg(0, std::ios::end);
     std::streampos fileSize = input.tellg();
     if (fileSize < 12) {
-        fail("File too small to contain object header");
+        throw util::Error{util::ErrorKind::Object,
+                          "File too small to contain object header"};
     }
     input.seekg(0, std::ios::beg);
 
     std::vector<uint8_t> data(static_cast<size_t>(fileSize));
     if (!input.read(reinterpret_cast<char*>(data.data()), data.size())) {
-        fail("Failed to read file contents");
+        throw util::Error{util::ErrorKind::File, "Failed to read file contents"};
     }
 
     size_t pos = 0;
     const char expectedMagic[4] = {'C', '8', 'O', '1'};
     for (int i = 0; i < 4; ++i) {
         if (data[pos + i] != static_cast<uint8_t>(expectedMagic[i])) {
-            fail("Invalid magic number in object file");
+            throw util::Error{util::ErrorKind::Object,
+                              "Invalid magic number in object file"};
         }
     }
     pos += 4;
 
     const uint16_t version = readU16(data, pos);
     if (version != 1) {
-        fail("Unsupported version: " + std::to_string(version));
+        throw util::Error{util::ErrorKind::Object,
+                          "Unsupported version: " + std::to_string(version)};
     }
     const uint16_t sectionCount = readU16(data, pos);
     const uint16_t symbolCount = readU16(data, pos);
@@ -158,8 +162,10 @@ int main(int argc, char** argv) {
     for (uint16_t i = 0; i < sectionCount; ++i) {
         const uint8_t index = readU8(data, pos);
         if (index != i) {
-            fail("Section indices out of order: expected " + std::to_string(i) +
-                 ", found " + std::to_string(index));
+            throw util::Error{util::ErrorKind::Object,
+                              "Section indices out of order: expected " +
+                                  std::to_string(i) + ", found " +
+                                  std::to_string(index)};
         }
         SectionInfo info{};
         info.name = sectionNameFromIndex(index);
@@ -169,7 +175,9 @@ int main(int argc, char** argv) {
         info.hasData = info.dataSize > 0;
         if (info.hasData) {
             if (pos + info.dataSize > data.size()) {
-                fail("Section data exceeds file size for section " + std::to_string(i));
+                throw util::Error{util::ErrorKind::Object,
+                                  "Section data exceeds file size for section " +
+                                      std::to_string(i)};
             }
             info.fileOffset = pos;
             pos += info.dataSize;
@@ -184,7 +192,8 @@ int main(int argc, char** argv) {
     for (uint16_t i = 0; i < symbolCount; ++i) {
         const uint16_t nameLen = readU16(data, pos);
         if (pos + nameLen > data.size()) {
-            fail("Symbol name extends past end of file");
+            throw util::Error{util::ErrorKind::Object,
+                              "Symbol name extends past end of file"};
         }
         std::string name;
         if (nameLen > 0) {
@@ -207,15 +216,19 @@ int main(int argc, char** argv) {
         info.symbolIndex = readU16(data, pos);
         info.addend = readI32(data, pos);
         if (info.sectionIndex >= sections.size()) {
-            fail("Relocation references invalid section index: " +
-                 std::to_string(info.sectionIndex));
+            throw util::Error{util::ErrorKind::Object,
+                              "Relocation references invalid section index: " +
+                                  std::to_string(info.sectionIndex)};
         }
         if (info.symbolIndex >= symbols.size()) {
-            fail("Relocation references invalid symbol index: " +
-                 std::to_string(info.symbolIndex));
+            throw util::Error{util::ErrorKind::Object,
+                              "Relocation references invalid symbol index: " +
+                                  std::to_string(info.symbolIndex)};
         }
         if (info.addend < -32768 || info.addend > 32767) {
-            fail("Relocation addend out of range for entry " + std::to_string(i));
+            throw util::Error{util::ErrorKind::Object,
+                              "Relocation addend out of range for entry " +
+                                  std::to_string(i)};
         }
         relocs.push_back(info);
     }
@@ -277,4 +290,10 @@ int main(int argc, char** argv) {
     }
 
     return 0;
+} catch (const util::Error& err) {
+    std::cerr << "Error: " << err.what() << '\n';
+    return 1;
+} catch (const std::exception& err) {
+    std::cerr << "Unexpected failure: " << err.what() << '\n';
+    return 1;
 }

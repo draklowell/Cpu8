@@ -4,6 +4,7 @@
 #include "Linker.hpp"
 
 #include "../binary_generator/ImageWriter.hpp"
+#include "../common/Util.hpp"
 #include "RelocResolver.hpp"
 #include "SectionMerger.hpp"
 
@@ -11,7 +12,6 @@
 #include <cstdint>
 #include <fstream>
 #include <iomanip>
-#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -77,28 +77,31 @@ LinkedImage Linker::link(const std::vector<obj::ObjectFile>& objects,
 
     const auto entry_it = gsym.find(opt.entry_symbol);
     if (entry_it == gsym.end() || entry_it->second.section_index < 0) {
-        throw std::runtime_error("Entry symbol '" + opt.entry_symbol +
-                                 "' is undefined");
+        throw util::Error{util::ErrorKind::Link,
+                          "Entry symbol '" + opt.entry_symbol + "' is undefined"};
     }
 
     const auto& entry_sym = entry_it->second;
     if (entry_sym.section_index != 0 && entry_sym.section_index != 3) {
-        throw std::runtime_error("Entry symbol '" + opt.entry_symbol +
-                                 "' must reside in ROM (.text or .rodata)");
+        throw util::Error{util::ErrorKind::Link,
+                          "Entry symbol '" + opt.entry_symbol +
+                              "' must reside in ROM (.text or .rodata)"};
     }
 
     const auto rom_min = static_cast<uint64_t>(opt.rom_base);
     if (const uint64_t rom_max = rom_min + image.rom.size();
         static_cast<uint64_t>(entry_sym.abs_addr) < rom_min ||
         static_cast<uint64_t>(entry_sym.abs_addr) >= rom_max) {
-        throw std::runtime_error("Entry symbol '" + opt.entry_symbol +
-                                 "' lies outside the generated ROM image");
+        throw util::Error{util::ErrorKind::Link,
+                          "Entry symbol '" + opt.entry_symbol +
+                              "' lies outside the generated ROM image"};
     }
 
     if (opt.mapfile) {
         std::ofstream map(opt.map_path);
         if (!map.is_open()) {
-            throw std::runtime_error("Unable to open map file: " + opt.map_path);
+            throw util::Error{util::ErrorKind::File,
+                              "Unable to open map file: " + opt.map_path};
         }
 
         map << "ROM layout:\n";
@@ -122,7 +125,8 @@ LinkedImage Linker::link(const std::vector<obj::ObjectFile>& objects,
         }
 
         if (!map) {
-            throw std::runtime_error("Failed to write map file: " + opt.map_path);
+            throw util::Error{util::ErrorKind::File,
+                              "Failed to write map file: " + opt.map_path};
         }
     }
 

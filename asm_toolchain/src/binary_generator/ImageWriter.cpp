@@ -3,9 +3,10 @@
 
 #include "ImageWriter.hpp"
 
+#include "../common/Util.hpp"
+
 #include <cstdint>
 #include <fstream>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -21,9 +22,10 @@ std::vector<uint8_t> ImageWriter::makeFlatROM(const std::vector<uint8_t>& text,
 
     if (rom_size != 0U) {
         if (rom.size() > static_cast<std::size_t>(rom_size)) {
-            throw std::runtime_error("ROM image exceeds configured size (" +
-                                     std::to_string(rom.size()) + " > " +
-                                     std::to_string(rom_size) + ")");
+            throw util::Error{util::ErrorKind::Image,
+                              "ROM image exceeds configured size (" +
+                                  std::to_string(rom.size()) + " > " +
+                                  std::to_string(rom_size) + ")"};
         }
         rom.resize(static_cast<std::size_t>(rom_size), fill);
     }
@@ -34,13 +36,14 @@ std::vector<uint8_t> ImageWriter::makeFlatROM(const std::vector<uint8_t>& text,
 void ImageWriter::writeBIN(const std::string& path, const std::vector<uint8_t>& rom) {
     std::ofstream file(path, std::ios::binary);
     if (!file.is_open()) {
-        throw std::runtime_error("Unable to open output file: " + path);
+        throw util::Error{util::ErrorKind::File, "Unable to open output file: " + path};
     }
 
     file.write(reinterpret_cast<const char*>(rom.data()),
                static_cast<std::streamsize>(rom.size()));
     if (!file) {
-        throw std::runtime_error("Failed to write ROM image to: " + path);
+        throw util::Error{util::ErrorKind::File,
+                          "Failed to write ROM image to: " + path};
     }
 }
 

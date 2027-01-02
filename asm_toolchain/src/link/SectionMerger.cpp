@@ -3,10 +3,11 @@
 
 #include "SectionMerger.hpp"
 
+#include "../common/Util.hpp"
+
 #include <algorithm>
 #include <cstdint>
 #include <limits>
-#include <stdexcept>
 
 namespace {
 
@@ -20,7 +21,7 @@ uint32_t alignUp(uint32_t value, uint32_t align) {
     }
     uint64_t result = static_cast<uint64_t>(value) + (align - remainder);
     if (result > std::numeric_limits<uint32_t>::max()) {
-        throw std::runtime_error("section size overflow");
+        throw util::Error{util::ErrorKind::Link, "section size overflow"};
     }
     return static_cast<uint32_t>(result);
 }
@@ -66,7 +67,7 @@ MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
 
         const auto* data_section = getSection(object, 1);
         if (data_section != nullptr && !data_section->data.empty()) {
-            throw std::runtime_error("initialized .data not supported");
+            throw util::Error{util::ErrorKind::Link, "initialized .data not supported"};
         }
 
         text_cursor = alignUp(text_cursor, text_align);
@@ -93,7 +94,8 @@ MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
     for (size_t i = 0; i < objects.size(); ++i) {
         const uint32_t size{sectionBssSize(objects[i], 2)};
         if (uint64_t{bss_base} + bss_cursor + size > 0x10000U) {
-            throw std::runtime_error{".bss exceeds the 16-bit address space"};
+            throw util::Error{util::ErrorKind::Link,
+                              ".bss exceeds the 16-bit address space"};
         }
         plan.bss_offsets[i] = bss_cursor;
         bss_cursor += size;
@@ -105,7 +107,7 @@ MergePlan SectionMerger::plan(const std::vector<obj::ObjectFile>& objects,
     uint64_t total_rom = static_cast<uint64_t>(plan.layout.text_size) +
                          static_cast<uint64_t>(plan.layout.rodata_size);
     if (total_rom > std::numeric_limits<uint32_t>::max()) {
-        throw std::runtime_error("section size overflow");
+        throw util::Error{util::ErrorKind::Link, "section size overflow"};
     }
 
     return plan;
@@ -123,7 +125,7 @@ void SectionMerger::mergeBytes(const std::vector<obj::ObjectFile>& objects,
         if (text_section != nullptr && !text_section->data.empty()) {
             const auto offset = plan.text_offsets[i];
             if (offset + text_section->data.size() > out_text.size()) {
-                throw std::runtime_error("section size overflow");
+                throw util::Error{util::ErrorKind::Link, "section size overflow"};
             }
             std::copy(text_section->data.begin(), text_section->data.end(),
                       out_text.begin() + offset);
@@ -133,7 +135,7 @@ void SectionMerger::mergeBytes(const std::vector<obj::ObjectFile>& objects,
         if (rodata_section != nullptr && !rodata_section->data.empty()) {
             const auto offset = plan.rodata_offsets[i];
             if (offset + rodata_section->data.size() > out_rodata.size()) {
-                throw std::runtime_error("section size overflow");
+                throw util::Error{util::ErrorKind::Link, "section size overflow"};
             }
             std::copy(rodata_section->data.begin(), rodata_section->data.end(),
                       out_rodata.begin() + offset);

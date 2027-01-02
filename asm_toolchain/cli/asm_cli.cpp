@@ -11,7 +11,6 @@
 #include <cstdio>
 #include <exception>
 #include <iostream>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -31,7 +30,8 @@ std::string runPreprocessor(const std::string& path) {
     std::string command = "cpp -E \"" + path + "\"";
     FILE* pipe = popen(command.c_str(), "r");
     if (!pipe) {
-        throw std::runtime_error("Failed to invoke preprocessor: cpp");
+        throw util::Error{util::ErrorKind::Assembly,
+                          "Failed to invoke preprocessor: cpp"};
     }
 
     std::string output;
@@ -43,7 +43,8 @@ std::string runPreprocessor(const std::string& path) {
 
     const int status = pclose(pipe);
     if (status != 0) {
-        throw std::runtime_error("Preprocessor failed for file: " + path);
+        throw util::Error{util::ErrorKind::Assembly,
+                          "Preprocessor failed for file: " + path};
     }
 
     return output;
@@ -145,14 +146,14 @@ int main(int argc, char** argv) {
         }
 
         if (!object.sections[1].data.empty()) {
-            throw std::runtime_error{
-                "Flat ROM output does not support initialized .data. "
-                "Use .rodata for ROM tables."};
+            throw util::Error{util::ErrorKind::Assembly,
+                              "Flat ROM output does not support initialized .data. "
+                              "Use .rodata for ROM tables."};
         }
 
         if (!object.reloc_entries.empty()) {
-            throw std::runtime_error(
-                "Relocations present; use the linker or --object output");
+            throw util::Error{util::ErrorKind::Assembly,
+                              "Relocations present; use the linker or --object output"};
         }
 
         constexpr uint32_t kRomSize = 16U * 1024U;
@@ -173,11 +174,16 @@ int main(int argc, char** argv) {
 
         return 0;
     } catch (const util::Error& err) {
-        std::cerr << "Assembler error at " << err.loc.file << ':' << err.loc.pos.line
-                  << ':' << err.loc.pos.col << " -> " << err.what() << "\n";
-        return 1;
-    } catch (const std::runtime_error& ex) {
-        std::cerr << "Error: " << ex.what() << "\n";
+        if (err.loc) {
+            const auto& loc{*err.loc};
+            std::cerr << "Assembler error at " << loc.file << ':' << loc.pos.line << ':'
+                      << loc.pos.col << " -> ";
+        } else if (err.kind == util::ErrorKind::Internal) {
+            std::cerr << "Unexpected failure: ";
+        } else {
+            std::cerr << "Error: ";
+        }
+        std::cerr << err.what() << '\n';
         return 1;
     } catch (const std::exception& ex) {
         std::cerr << "Unexpected failure: " << ex.what() << "\n";

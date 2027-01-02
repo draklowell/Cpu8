@@ -3,8 +3,9 @@
 
 #include "SymbolTable.hpp"
 
+#include "../common/Util.hpp"
+
 #include <map>
-#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -39,7 +40,8 @@ Symbol SymbolTable::define(std::string name, SectionType section, uint32_t offse
 
     Symbol& sym = it->second;
     if (sym.defined) {
-        throw std::runtime_error("redifinition pf symbol 1 '" + sym.name + "'");
+        throw util::Error{util::ErrorKind::Assembly,
+                          "redefinition of symbol '" + sym.name + "'"};
     }
     sym.section = section;
     sym.value = offset;
