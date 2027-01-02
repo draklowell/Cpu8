@@ -48,18 +48,32 @@ The registry does not cover faults that exist only in the emulator or the netlis
 
 These reports cover `asm_toolchain` and its examples. The affected component is listed separately because the CPU hardware and microcode do not need changes for these faults. See the [ISA audit](../asm-toolchain.md) for the scope of the encoding checks.
 
-| ID                                              | Bug                                                       | Component            | Severity | Status |
-| ----------------------------------------------- | --------------------------------------------------------- | -------------------- | -------- | ------ |
-| [BUG-029](BUG-029-mul-shift-carry.md)           | Multiplication example loses the high bit of the low byte | Example program      | High     | Fixed  |
-| [BUG-030](BUG-030-mul-stack-initialization.md)  | Multiplication example calls a subroutine with SP at zero | Example program      | High     | Fixed  |
-| [BUG-031](BUG-031-immediate-width.md)           | Small constants select the wrong operand width            | Assembler            | High     | Fixed  |
-| [BUG-032](BUG-032-missing-register-encoding.md) | Unsupported register combinations emit opcode zero        | Assembler            | High     | Fixed  |
-| [BUG-033](BUG-033-numeric-literal-overflow.md)  | Numeric literals wrap before range checks                 | Assembler            | High     | Fixed  |
-| [BUG-034](BUG-034-directive-strings.md)         | Directive parser rejects quoted strings                   | Assembler            | Medium   | Fixed  |
-| [BUG-035](BUG-035-inline-labels.md)             | Parser rejects statements after a label                   | Assembler            | Medium   | Fixed  |
-| [BUG-036](BUG-036-assembler-branch-cycles.md)   | Assembler CSV understates untaken branch cycles           | Assembler metadata   | Low      | Fixed  |
-| [BUG-037](BUG-037-flat-rom-data-loss.md)        | Flat ROM output silently drops initialized data           | Assembler            | High     | Fixed  |
-| [BUG-038](BUG-038-bss-counter-wrap.md)          | Successive reservations wrap the assembler BSS counter    | Assembler            | High     | Fixed  |
-| [BUG-039](BUG-039-bss-address-limit.md)         | Linker accepts BSS beyond the 16-bit address space        | Linker               | High     | Fixed  |
-| [BUG-040](BUG-040-entry-reset-address.md)       | Linker guide omits the reset address constraint           | Linker documentation | Medium   | Fixed  |
-| [BUG-041](BUG-041-symbol-offset.md)             | Defining a new symbol discards its offset                 | Assembler            | Low      | Fixed  |
+| ID                                               | Bug                                                              | Component            | Severity | Status |
+| ------------------------------------------------ | ---------------------------------------------------------------- | -------------------- | -------- | ------ |
+| [BUG-029](BUG-029-mul-shift-carry.md)            | Multiplication example loses the high bit of the low byte        | Example program      | High     | Fixed  |
+| [BUG-030](BUG-030-mul-stack-initialization.md)   | Multiplication example calls a subroutine with SP at zero        | Example program      | High     | Fixed  |
+| [BUG-031](BUG-031-immediate-width.md)            | Small constants select the wrong operand width                   | Assembler            | High     | Fixed  |
+| [BUG-032](BUG-032-missing-register-encoding.md)  | Unsupported register combinations emit opcode zero               | Assembler            | High     | Fixed  |
+| [BUG-033](BUG-033-numeric-literal-overflow.md)   | Numeric literals wrap before range checks                        | Assembler            | High     | Fixed  |
+| [BUG-034](BUG-034-directive-strings.md)          | Directive parser rejects quoted strings                          | Assembler            | Medium   | Fixed  |
+| [BUG-035](BUG-035-inline-labels.md)              | Parser rejects statements after a label                          | Assembler            | Medium   | Fixed  |
+| [BUG-036](BUG-036-assembler-branch-cycles.md)    | Assembler CSV understates untaken branch cycles                  | Assembler metadata   | Low      | Fixed  |
+| [BUG-037](BUG-037-flat-rom-data-loss.md)         | Flat ROM output silently drops initialized data                  | Assembler            | High     | Fixed  |
+| [BUG-038](BUG-038-bss-counter-wrap.md)           | Successive reservations wrap the assembler BSS counter           | Assembler            | High     | Fixed  |
+| [BUG-039](BUG-039-bss-address-limit.md)          | Linker accepts BSS beyond the 16-bit address space               | Linker               | High     | Fixed  |
+| [BUG-040](BUG-040-entry-reset-address.md)        | Linker guide omits the reset address constraint                  | Linker documentation | Medium   | Fixed  |
+| [BUG-041](BUG-041-symbol-offset.md)              | Defining a new symbol discards its offset                        | Assembler            | Low      | Fixed  |
+| [BUG-042](BUG-042-extra-asm-paths.md)            | Extra input paths can overwrite assembly source                  | Assembler CLI        | High     | Open   |
+| [BUG-043](BUG-043-preprocessor-file-name.md)     | Preprocessing can select a different source file                 | Assembler CLI        | High     | Open   |
+| [BUG-044](BUG-044-repeated-source-location.md)   | Repeated line markers reorder text bytes                         | Assembler            | High     | Open   |
+| [BUG-045](BUG-045-cr-comment-termination.md)     | Comments swallow later lines in CR-only source                   | Assembler            | Medium   | Open   |
+| [BUG-046](BUG-046-section-directive-operands.md) | Section directives silently discard operands                     | Assembler            | Medium   | Open   |
+| [BUG-047](BUG-047-undefined-local-word.md)       | An undefined local word can bind to another object               | Assembler and linker | High     | Open   |
+| [BUG-048](BUG-048-weak-symbol-override.md)       | A strong definition cannot override a weak symbol                | Linker               | Medium   | Open   |
+| [BUG-049](BUG-049-word-relocation-offset.md)     | Large data relocation offsets wrap to zero                       | Assembler            | High     | Open   |
+| [BUG-050](BUG-050-relocation-input-bounds.md)    | Relocations can overwrite the next input section                 | Linker               | High     | Open   |
+| [BUG-051](BUG-051-rom-address-limit.md)          | The linker accepts code beyond address 0xFFFF                    | Linker               | High     | Open   |
+| [BUG-052](BUG-052-rom-bss-overlap.md)            | ROM and BSS can occupy the same address                          | Linker               | High     | Open   |
+| [BUG-053](BUG-053-flat-bss-limit.md)             | Flat ROM assembly accepts impossible BSS sizes                   | Assembler CLI        | Medium   | Open   |
+| [BUG-054](BUG-054-overlapping-file-paths.md)     | Output paths can overwrite inputs or each other                  | Toolchain CLI        | High     | Open   |
+| [BUG-055](BUG-055-partial-object-output.md)      | Failed serialization replaces a valid object with a partial file | Object writer        | Medium   | Open   |
