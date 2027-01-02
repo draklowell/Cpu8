@@ -40,6 +40,41 @@ def assemble(binaries: Path, source: str, output: Path) -> subprocess.CompletedP
     )
 
 
+def test_repeated_line_markers(binaries: Path, tmp_path: Path) -> None:
+    """Keep text directives in program order when source coordinates repeat."""
+    source = """# 1 "shared.s"
+.text
+nop
+# 1 "shared.s"
+.byte 0x12
+hlt
+"""
+    rom = tmp_path / "markers.bin"
+    assemble(binaries, source, rom).check_returncode()
+    assert rom.read_bytes()[:3] == bytes.fromhex("00 12 dd")
+
+
+@pytest.mark.parametrize("comment", [";", "//"])
+@pytest.mark.parametrize("newline", ["\r", "\n", "\r\n"])
+def test_comment_endings(binaries: Path, tmp_path: Path, comment: str, newline: str) -> None:
+    """Keep instructions after comments for every supported line ending."""
+    rom = tmp_path / "comments.bin"
+    assemble(binaries, f"nop {comment} first{newline}hlt{newline}", rom).check_returncode()
+    assert rom.read_bytes()[:2] == bytes.fromhex("00 dd")
+
+
+@pytest.mark.parametrize("section", ["text", "code", "data", "rodata", "bss"])
+def test_section_operands(binaries: Path, tmp_path: Path, section: str) -> None:
+    """Reject stray operands on section switches at the directive's source location."""
+    obj = tmp_path / "section.o"
+    result = assemble(binaries, f".{section} hlt", obj)
+    assert result.returncode == 1
+    assert result.stderr == (
+        f"Assembler error at {obj.with_suffix('.s')}:1:1 -> .{section} takes no arguments\n"
+    )
+    assert not obj.exists()
+
+
 def test_symbol_offsets(binaries: Path) -> None:
     """Check returned and stored offsets with and without a prior declaration."""
     build = binaries.parent

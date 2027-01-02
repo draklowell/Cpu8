@@ -234,20 +234,25 @@ void Directives::handlePass1(const Directive& dir, Pass1State& st,
         }
     };
 
+    const auto switchSection = [&](const SectionType section) {
+        ensureArgs(dir.args.empty(), "." + directive + " takes no arguments");
+        st.current = section;
+    };
+
     if (directive == "text" || directive == "code") {
-        st.current = SectionType::Text;
+        switchSection(SectionType::Text);
         return;
     }
     if (directive == "data") {
-        st.current = SectionType::Data;
+        switchSection(SectionType::Data);
         return;
     }
     if (directive == "bss") {
-        st.current = SectionType::Bss;
+        switchSection(SectionType::Bss);
         return;
     }
     if (directive == "rodata") {
-        st.current = SectionType::RoData;
+        switchSection(SectionType::RoData);
         return;
     }
 

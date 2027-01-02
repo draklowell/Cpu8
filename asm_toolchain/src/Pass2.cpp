@@ -5,7 +5,6 @@
 #include "Directives.hpp"
 #include "InstrEncoding.hpp"
 
-#include <cctype>
 #include <cstdint>
 #include <string>
 #include <unordered_map>
@@ -14,25 +13,6 @@
 
 namespace asmx {
 namespace {
-[[nodiscard]] bool sameLocation(const util::SourceLoc& lhs,
-                                const util::SourceLoc& rhs) noexcept {
-    return lhs.file == rhs.file && lhs.pos.line == rhs.pos.line &&
-           lhs.pos.col == rhs.pos.col;
-}
-
-[[nodiscard]] std::string normaliseDirectiveName(const std::string& raw) {
-    std::string lowered;
-    lowered.reserve(raw.size());
-    for (const char ch : raw) {
-        lowered.push_back(
-            static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
-    }
-    if (!lowered.empty() && lowered.front() == '.') {
-        lowered.erase(lowered.begin());
-    }
-    return lowered;
-}
-
 [[nodiscard]] uint32_t sectionBaseAddress(const Pass1State& st,
                                           const SectionType section) noexcept {
     switch (section) {
@@ -117,19 +97,6 @@ void emitDataItemIntoText(const Pass1State& st, const DataItem& item,
     }
 }
 
-[[nodiscard]] const DataItem* matchTextItem(const SectionsScratch& scratch,
-                                            std::size_t& index,
-                                            const util::SourceLoc& loc) noexcept {
-    if (index >= scratch.text.items.size()) {
-        return nullptr;
-    }
-    const DataItem& candidate = scratch.text.items[index];
-    if (!sameLocation(candidate.loc, loc)) {
-        return nullptr;
-    }
-    ++index;
-    return &candidate;
-}
 } // namespace
 
 void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
@@ -140,42 +107,17 @@ void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
     text_bytes.reserve(st.lc_text);
     std::vector<PendingTextReloc> pending_text_relocs;
 
-    SectionType current_section = SectionType::Text;
-    std::size_t text_item_index = 0;
-
-    for (const Line& line : pr.lines) {
-        if (std::holds_alternative<Label>(line)) {
+    auto item{scratch.text.items.begin()};
+    for (std::size_t i = 0; i < pr.lines.size(); ++i) {
+        if (item != scratch.text.items.end() && item->line_index == i) {
+            emitDataItemIntoText(st, *item, st.symbol_table, text_bytes,
+                                 pending_text_relocs);
+            ++item;
             continue;
         }
 
-        if (const auto* directive = std::get_if<Directive>(&line)) {
-            const std::string normalized = normaliseDirectiveName(directive->name);
-            if (normalized == "text" || normalized == "code") {
-                current_section = SectionType::Text;
-            } else if (normalized == "data") {
-                current_section = SectionType::Data;
-            } else if (normalized == "bss") {
-                current_section = SectionType::Bss;
-            } else if (normalized == "rodata") {
-                current_section = SectionType::RoData;
-            }
-
-            if (current_section == SectionType::Text) {
-                if (const DataItem* item =
-                        matchTextItem(scratch, text_item_index, directive->loc)) {
-                    emitDataItemIntoText(st, *item, st.symbol_table, text_bytes,
-                                         pending_text_relocs);
-                }
-            }
-            continue;
-        }
-
-        const auto* inst = std::get_if<Instruction>(&line);
+        const auto* inst = std::get_if<Instruction>(&pr.lines[i]);
         if (inst == nullptr) {
-            continue;
-        }
-
-        if (current_section != SectionType::Text) {
             continue;
         }
 
@@ -241,7 +183,7 @@ void Assembler::pass2(const ParseResult& pr, const Pass1State& st,
         }
     }
 
-    if (text_item_index != scratch.text.items.size()) {
+    if (item != scratch.text.items.end()) {
         throw util::Error{util::ErrorKind::Internal,
                           "text directive bookkeeping mismatch in pass2"};
     }
