@@ -211,6 +211,11 @@ Report failures rather than weakening checks to make them pass. Distinguish pre-
 14. Add focused tests for command behavior, structured output, and relevant failure cases.
 15. Do not introduce placeholder commands, unused abstractions, speculative interfaces, or commands without a concrete use case.
 16. Keep environment setup, compilation, formatting, linting, and development workflows in the Makefile. Avoid duplicating application logic between the Makefile and the CLI.
+17. Keep reusable operations independent of argument parsing, stdout and process exits. Reuse source records and carry their origin through structured results.
+18. Preserve exact module, reference, pin and net identifiers. Keep raw CADSTAR evidence, simulated connectivity and recorded observations distinct.
+19. Keep the versioned JSON envelope stable. Use deterministic ordering and explicit units. Report missing evidence separately from measured values.
+20. Add a planned Python signature only when explicitly requested and documented in [the CLI design](docs/cli-api.md). Include typed arguments, a return type, a TODO and an unconditional `NotImplementedError`. Register the command only after implementing and testing it.
+21. Compare observations at documented boundaries. Record both sources and the first differing field. Do not assume either side is correct.
 
 ## CPU Bug Reports
 
