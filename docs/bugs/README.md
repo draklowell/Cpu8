@@ -53,3 +53,4 @@ These reports cover `asm_toolchain` and its examples. The affected component is 
 | [BUG-038](BUG-038-bss-counter-wrap.md)          | Successive reservations wrap the assembler BSS counter    | Assembler            | High     | Fixed  |
 | [BUG-039](BUG-039-bss-address-limit.md)         | Linker accepts BSS beyond the 16-bit address space        | Linker               | High     | Fixed  |
 | [BUG-040](BUG-040-entry-reset-address.md)       | Linker guide omits the reset address constraint           | Linker documentation | Medium   | Fixed  |
+| [BUG-041](BUG-041-symbol-offset.md)             | Defining a new symbol discards its offset                 | Assembler            | Low      | Fixed  |
