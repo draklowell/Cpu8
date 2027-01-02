@@ -1,23 +1,23 @@
 # BUG-044: Repeated line markers reorder text bytes
 
-| Field          | Value                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------- |
-| Status         | Open                                                                                   |
-| Severity       | High                                                                                   |
-| Modules        | Assembler                                                                              |
-| Parts and nets | [Pass2.cpp](../../asm_toolchain/src/Pass2.cpp), `matchTextItem` and `Assembler::pass2` |
-| Reported       | 2027-01-02, `8cb83e1`                                                                  |
-| Related        | [BUG-035](BUG-035-inline-labels.md)                                                    |
+| Field          | Value                                                              |
+| -------------- | ------------------------------------------------------------------ |
+| Status         | Fixed                                                              |
+| Severity       | High                                                               |
+| Modules        | Assembler                                                          |
+| Parts and nets | [Pass2.cpp](../../asm_toolchain/src/Pass2.cpp), `Assembler::pass2` |
+| Reported       | 2027-01-02, `8cb83e1`                                              |
+| Related        | [BUG-035](BUG-035-inline-labels.md)                                |
 
 ## Affected components
 
-| Component  | State        | Affected from                     | Affected until |
-| ---------- | ------------ | --------------------------------- | -------------- |
-| Logisim    | Not affected |                                   |                |
-| Schematics | Not affected |                                   |                |
-| PCB        | Not affected |                                   |                |
-| Microcode  | Not affected |                                   |                |
-| Assembler  | Affected     | Present at `adfa052` (2026-12-30) |                |
+| Component  | State        | Affected from                     | Affected until         |
+| ---------- | ------------ | --------------------------------- | ---------------------- |
+| Logisim    | Not affected |                                   |                        |
+| Schematics | Not affected |                                   |                        |
+| PCB        | Not affected |                                   |                        |
+| Microcode  | Not affected |                                   |                        |
+| Assembler  | Fixed        | Present at `adfa052` (2026-12-30) | `c5e2b1b` (2027-01-02) |
 
 The fault occurs in the host toolchain before execution. The CPU models, boards and microcode do not perform this operation.
 
@@ -33,7 +33,7 @@ The output length still matches pass 1. A data byte can become the first opcode 
 
 ### Assembler
 
-Proposed, not implemented. Associate each emitted data item with its directive by position in the parsed program. Use source coordinates for diagnostics only.
+Pass 1 records the parsed line index on each text data item. Pass 2 emits each item at that index and uses source coordinates for diagnostics.
 
 ### Logisim, schematics and PCB
 
@@ -43,11 +43,15 @@ No changes required.
 
 Not recorded.
 
-## Workaround
+## Workaround for earlier versions
 
 Keep source coordinates unique or remove line markers from already preprocessed input.
 
 ## Verification
+
+The regression test now emits `00 12 DD` with repeated source coordinates.
+
+### Before the fix
 
 Pass the following preprocessed input to `cpua --no-preprocess`. It emitted `12 00 DD`. Removing the two markers produced the expected `00 12 DD`. The default preprocessor path also reproduced the error with `#line 1 "shared.s"` in place of each marker.
 

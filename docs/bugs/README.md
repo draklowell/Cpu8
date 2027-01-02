@@ -65,9 +65,9 @@ These reports cover `asm_toolchain` and its examples. The affected component is 
 | [BUG-041](BUG-041-symbol-offset.md)              | Defining a new symbol discards its offset                        | Assembler            | Low      | Fixed  |
 | [BUG-042](BUG-042-extra-asm-paths.md)            | Extra input paths can overwrite assembly source                  | Assembler CLI        | High     | Open   |
 | [BUG-043](BUG-043-preprocessor-file-name.md)     | Preprocessing can select a different source file                 | Assembler CLI        | High     | Open   |
-| [BUG-044](BUG-044-repeated-source-location.md)   | Repeated line markers reorder text bytes                         | Assembler            | High     | Open   |
-| [BUG-045](BUG-045-cr-comment-termination.md)     | Comments swallow later lines in CR-only source                   | Assembler            | Medium   | Open   |
-| [BUG-046](BUG-046-section-directive-operands.md) | Section directives silently discard operands                     | Assembler            | Medium   | Open   |
+| [BUG-044](BUG-044-repeated-source-location.md)   | Repeated line markers reorder text bytes                         | Assembler            | High     | Fixed  |
+| [BUG-045](BUG-045-cr-comment-termination.md)     | Comments swallow later lines in CR-only source                   | Assembler            | Medium   | Fixed  |
+| [BUG-046](BUG-046-section-directive-operands.md) | Section directives silently discard operands                     | Assembler            | Medium   | Fixed  |
 | [BUG-047](BUG-047-undefined-local-word.md)       | An undefined local word can bind to another object               | Assembler and linker | High     | Open   |
 | [BUG-048](BUG-048-weak-symbol-override.md)       | A strong definition cannot override a weak symbol                | Linker               | Medium   | Open   |
 | [BUG-049](BUG-049-word-relocation-offset.md)     | Large data relocation offsets wrap to zero                       | Assembler            | High     | Fixed  |
