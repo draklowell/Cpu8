@@ -68,7 +68,7 @@ Polarity below is that of the generated images. Logisim inverts most signals beh
 
 The two bits marked "code bit 4, low" are active high in the ROM contents of `main.circ`, because its decoders need that polarity. Commit `a1e18f0` (2026-01-10) inverted them in the generator for the board decoders. The difference is intentional.
 
-To load a generated image into Logisim, invert bits 3 and 4 of image 2 (`rom2.bin` XOR `0x18` for every byte). Images 0, 1 and 3 need no change. For all 21,072 addresses defined at `4e8bee4` this reproduces the present ROM contents exactly. Unused addresses differ, because the present contents predate the halt filler (BUG-016). A converted set of images from `db00d5d` ran in Logisim for opcodes `0xC8` to `0xFF` without a difference.
+To load a generated image into Logisim, invert bits 3 and 4 of image 2 (`rom2.bin` XOR `0x18` for every byte). Images 0, 1 and 3 need no change. Since `d373582` the ROM contents of `main.circ` equal the converted images at all addresses, and `tests/test_logisim_microcode.py` checks this. A change of the microcode must therefore update `main.circ` as well.
 
 ## ALU
 
@@ -80,29 +80,29 @@ To load a generated image into Logisim, invert bits 3 and 4 of image 2 (`rom2.bi
 
 ## Flag register
 
-| Bit    | Flag                                                            | Control store bit | Board net |
-| ------ | --------------------------------------------------------------- | ----------------- | --------- |
-| 5      | Sign                                                            | 8                 | `STATE8`  |
-| 6      | Inverted carry                                                  | 9                 | `STATE9`  |
-| 7      | Zero                                                            | 10                | `STATE10` |
-| 0 to 4 | See [cpu.md](cpu.md#differences-between-logisim-and-the-boards) | None              | None      |
+| Bit    | Flag                                             | Control store bit | Board net |
+| ------ | ------------------------------------------------ | ----------------- | --------- |
+| 5      | Sign                                             | 8                 | `STATE8`  |
+| 6      | Inverted carry                                   | 9                 | `STATE9`  |
+| 7      | Zero                                             | 10                | `STATE10` |
+| 0 to 4 | Stored from the bus, cleared by an ALU operation | None              | None      |
 
 `FR` loads from the ALU when flag update is active, or from the bus with code `0x0E`. No microinstruction does both.
 
 ## Common microinstruction sequences
 
-| Sequence        | Cycles | Steps                                                                    |
-| --------------- | ------ | ------------------------------------------------------------------------ |
-| Fetch           | 3      | AH from PCH. AL from PCL. `IR` from memory, `PC`+1, clear step.          |
-| Interrupt entry | 1      | `IR` from the constant, clear step. Replaces the fetch.                  |
-| Read byte       | 3      | AH from PCH. AL from PCL. Target from memory, `PC`+1, address+1.         |
-| Read word       | 4      | Read byte into the high part. Low part from memory, `PC`+1.              |
-| Push byte       | 3      | AH from SPH. AL from SPL. Memory from source, `SP`-1, address-1.         |
-| Push word       | 4      | Push the low byte. Memory from the high byte, `SP`-1.                    |
-| Pop byte        | 4      | `SP`+1. AH from SPH. AL from SPL. Target from memory, `SP`+1, address+1. |
-| Pop word        | 5      | Pop byte into the high part. Low part from memory.                       |
+| Sequence        | Cycles | Steps                                                                                             |
+| --------------- | ------ | ------------------------------------------------------------------------------------------------- |
+| Fetch           | 3      | AH from PCH. AL from PCL. `IR` from memory, `PC`+1, clear step.                                   |
+| Interrupt entry | 1      | `IR` from the constant, clear step. Replaces the fetch.                                           |
+| Read byte       | 3      | AH from PCH. AL from PCL. Target from memory, `PC`+1, address+1.                                  |
+| Read word       | 4      | Read byte into the high part. Low part from memory, `PC`+1.                                       |
+| Push byte       | 3      | AH from SPH. AL from SPL. Memory from source, `SP`-1, address-1.                                  |
+| Push word       | 4      | Push the low byte. Memory from the high byte, `SP`-1.                                             |
+| Pop byte        | 4      | `SP`+1. AH from SPH. AL from SPL. Target from memory.                                             |
+| Pop word        | 5      | `SP`+1. AH from SPH. AL from SPL. High part from memory, `SP`+1, address+1. Low part from memory. |
 
-The second `SP` increment in "pop byte" is needed by "pop word" and wrong for a single byte (BUG-010).
+Before `ba3d454`, "pop byte" incremented `SP` twice (BUG-010).
 
 ## Clock gating on the boards
 

@@ -1747,6 +1747,11 @@
     <a name="circuit" val="FlagRegister"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
     <a name="simulationFrequency" val="1.0"/>
+    <comp lib="0" loc="(210,540)" name="Constant">
+      <a name="facing" val="north"/>
+      <a name="value" val="0x0"/>
+      <a name="width" val="5"/>
+    </comp>
     <comp lib="0" loc="(230,470)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="label" val="FlagsIn"/>
@@ -1776,11 +1781,6 @@
       <a name="appearance" val="classic"/>
       <a name="label" val="DIn"/>
       <a name="width" val="8"/>
-    </comp>
-    <comp lib="0" loc="(280,510)" name="Constant">
-      <a name="facing" val="north"/>
-      <a name="value" val="0x0"/>
-      <a name="width" val="5"/>
     </comp>
     <comp lib="0" loc="(330,480)" name="Splitter">
       <a name="appear" val="center"/>
@@ -1822,6 +1822,10 @@
       <a name="output" val="true"/>
       <a name="width" val="8"/>
     </comp>
+    <comp lib="1" loc="(280,530)" name="Controlled Buffer">
+      <a name="facing" val="north"/>
+      <a name="width" val="5"/>
+    </comp>
     <comp lib="1" loc="(300,570)" name="Controlled Buffer">
       <a name="width" val="8"/>
     </comp>
@@ -1836,20 +1840,26 @@
     <comp lib="4" loc="(430,540)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
     </comp>
+    <wire from="(210,510)" to="(210,540)"/>
+    <wire from="(210,510)" to="(240,510)"/>
     <wire from="(230,470)" to="(310,470)"/>
     <wire from="(230,640)" to="(290,640)"/>
     <wire from="(230,670)" to="(310,670)"/>
     <wire from="(230,700)" to="(380,700)"/>
     <wire from="(230,730)" to="(420,730)"/>
     <wire from="(230,760)" to="(460,760)"/>
+    <wire from="(240,510)" to="(240,550)"/>
+    <wire from="(240,550)" to="(280,550)"/>
     <wire from="(250,570)" to="(250,580)"/>
     <wire from="(250,570)" to="(280,570)"/>
-    <wire from="(280,480)" to="(280,510)"/>
+    <wire from="(280,480)" to="(280,530)"/>
     <wire from="(280,480)" to="(310,480)"/>
+    <wire from="(290,540)" to="(310,540)"/>
     <wire from="(290,580)" to="(290,590)"/>
     <wire from="(290,590)" to="(290,640)"/>
     <wire from="(290,590)" to="(340,590)"/>
     <wire from="(300,570)" to="(390,570)"/>
+    <wire from="(310,540)" to="(310,630)"/>
     <wire from="(310,630)" to="(310,670)"/>
     <wire from="(310,630)" to="(340,630)"/>
     <wire from="(330,480)" to="(390,480)"/>
@@ -2457,7 +2467,7 @@ b5 b5 22*30 39 30 bf 30 bf 30 39 30
 33 3b 33 3b 33 3b 33 3b
 33 3b 33 3b 33 3b 33 3b
 33 3b 37 3f 37 3f 37 3f
-30 b0 b0 30 34*0 bf 20*30 5*38
+30 b0 b0 35*30 bf 20*30 5*38
 8*30 5*38 b4 b2 b6 b3 b1 b5
 b8 ba be bb b9 bd b0 b4
 b6 b3 b1 b5 b8 bc ba bb
@@ -2478,7 +2488,7 @@ ba be bb b9 3a b5 b5 22*30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 37
 3f 37 3f 37 3f 30 b0 b0
-30 34*0 bf 20*30 5*38 8*30 5*38 b4
+35*30 bf 20*30 5*38 8*30 5*38 b4
 b2 b6 b3 b1 b5 b8 ba be
 bb b9 bd b0 b4 b6 b3 b1
 b5 b8 bc ba bb b9 bd b0
@@ -2499,7 +2509,7 @@ b9 3a b5 b5 22*30 39 30 bf
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 37
 3f 37 3f 37 3f 30 b0 b0
-30 34*0 bf 20*30 5*38 8*30 5*38 b4
+35*30 bf 20*30 5*38 8*30 5*38 b4
 b2 b6 b3 b1 b5 b8 ba be
 bb b9 bd b0 b4 b6 b3 b1
 b5 b8 bc ba bb b9 bd b0
@@ -2519,7 +2529,7 @@ b9 3a b5 b5 22*30 39 30 bf
 33 3b 33 3b 33 3b 33 3b
 33 3b 33 3b 33 3b 33 3b
 33 3b 33 3b 37 3f 37 3f
-37 3f 30 b0 b0 30 34*0 bf
+37 3f 30 b0 b0 35*30 bf
 20*30 5*38 8*30 5*38 b4 b2 b6 b3
 b1 b5 b8 ba be bb b9 bd
 b0 b4 b6 b3 b1 b5 b8 bc
@@ -2540,7 +2550,7 @@ b5 21*30 30 bf 30 39 30 bf
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 37 3f 37
-3f 37 3f 30 b0 b0 30 34*0
+3f 37 3f 30 b0 b0 35*30
 bf 20*30 5*38 8*30 5*38 b4 b2 b6
 b3 b1 b5 b8 ba be bb b9
 bd b0 b4 b6 b3 b1 b5 b8
@@ -2562,7 +2572,7 @@ bf 30 bf 30 bf 30 30 37
 33 3b 33 3b 33 3b 33 3b
 33 3b 33 3b 33 3b 37 3f
 37 3f 37 3f 30 b0 b0 30
-34*0 bf 20*30 5*38 8*30 5*38 b4 b2
+34*30 bf 20*30 5*38 8*30 5*38 b4 b2
 b6 b3 b1 b5 b8 ba be bb
 b9 bd b0 b4 b6 b3 b1 b5
 b8 bc ba bb b9 bd b0 b4
@@ -2583,7 +2593,7 @@ b3 b5 b8 bc ba be bb b9
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 37
 3f 37 3f 37 3f 30 b0 b0
-30 34*0 bf 20*30 5*38 8*30 5*38 b4
+35*30 bf 20*30 5*38 8*30 5*38 b4
 b2 b6 b3 b1 b5 b8 ba be
 bb b9 bd b0 b4 b6 b3 b1
 b5 b8 bc ba bb b9 bd b0
@@ -2603,7 +2613,7 @@ b9 3a b5 b5 21*30 30 bf 30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 37 3f 37
-3f 37 3f 30 b0 b0 30 34*0
+3f 37 3f 30 b0 b0 35*30
 3c bf bf 18*3c 5*34 8*3c 5*34 42*bf
 36 b9 b9 11*3c 10*30 3c 35 30 3c 30 3c 3c
 35 3c 35 30 3c 3c 35 3c 30 30 3c 3c 30 3c
@@ -2611,9 +2621,9 @@ b9 3a b5 b5 21*30 30 bf 30
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 6*33 3c 6*33 3c 80 84 82
 86 81 85 a0 a4 a2 a6 a1
-a5 80 84 82 86 81 85 a0
-a4 a2 a6 a1 a5 e0 e4 e2
-e6 e1 e5 6*33 3c bf bf 35*0
+a5 80 84 82 86 81 85 80
+84 82 86 81 85 e0 e4 e2
+e6 e1 e5 6*33 3c bf bf 35*30
 3c bf bf 18*3c 5*34 8*3c 5*34 42*bf
 36 b9 b9 11*3c 10*30 3c 35 30 3c 30 3c 3c
 35 30 3c 3c 35 3c 35 3c 30 30 3c 30 3c 3c
@@ -2621,9 +2631,9 @@ e6 e1 e5 6*33 3c bf bf 35*0
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 6*33 3c 6*33 3c 80 84 82
 86 81 85 a0 a4 a2 a6 a1
-a5 80 84 82 86 81 85 a0
-a4 a2 a6 a1 a5 e0 e4 e2
-e6 e1 e5 6*33 3c bf bf 35*0
+a5 80 84 82 86 81 85 80
+84 82 86 81 85 e0 e4 e2
+e6 e1 e5 6*33 3c bf bf 35*30
 3c bf bf 18*3c 5*34 8*3c 5*34 42*bf
 36 b9 b9 11*3c 10*30 3c 35 30
 3c 3c 35 30 3c 3c 35 30
@@ -2632,9 +2642,9 @@ e6 e1 e5 6*33 3c bf bf 35*0
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 80 84 82 86 81 85 a0
 a4 a2 a6 a1 a5 a0 a4 a2
-a6 a1 a5 80 84 82 86 81
-85 e0 e4 e2 e6 e1 e5 6*33
-3c bf bf 35*0 3c bf bf 18*3c
+a6 a1 a5 a0 a4 a2 a6 a1
+a5 e0 e4 e2 e6 e1 e5 6*33
+3c bf bf 35*30 3c bf bf 18*3c
 5*34 8*3c 5*34 42*bf 36 b9 b9 11*3c
 10*30 3c 35 30 3c 3c 35 30 3c 30 3c 3c
 35 3c 35 3c 30 3c 30 30 3c 3c 30 3c 30 3c
@@ -2642,9 +2652,9 @@ a6 a1 a5 80 84 82 86 81
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 80 84 82 86 81 85 a0
 a4 a2 a6 a1 a5 a0 a4 a2
-a6 a1 a5 80 84 82 86 81
-85 e0 e4 e2 e6 e1 e5 6*33
-3c bf bf 35*0 3c bf bf 18*3c
+a6 a1 a5 a0 a4 a2 a6 a1
+a5 e0 e4 e2 e6 e1 e5 6*33
+3c bf bf 35*30 3c bf bf 18*3c
 5*34 8*3c 5*34 42*bf 36 b9 b9 11*3c
 10*30 30 3c 3c 35 30 3c 3c
 35 3c 35 30 3c 3c 35 30 3c 30 3c 3c 30 3c 3c
@@ -2652,9 +2662,9 @@ a6 a1 a5 80 84 82 86 81
 6*33 3c 6*33 3c 6*33 3c 6*33 3c
 6*33 3c 6*33 3c 80 84 82 86
 81 85 a0 a4 a2 a6 a1 a5
-80 84 82 86 81 85 a0 a4
-a2 a6 a1 a5 e0 e4 e2 e6
-e1 e5 6*33 3c bf bf 35*0 3c
+80 84 82 86 81 85 80 84
+82 86 81 85 e0 e4 e2 e6
+e1 e5 6*33 3c bf bf 35*30 3c
 bf bf 18*3c 5*34 8*3c 5*34 42*bf 36
 b9 b9 11*3c 10*30 30 3c 3c 35
 30 3c 3c 35 30 3c 3c 35
@@ -2663,9 +2673,9 @@ b9 b9 11*3c 10*30 30 3c 3c 35
 3c 6*33 3c 6*33 3c 6*33 3c 80
 84 82 86 81 85 a0 a4 a2
 a6 a1 a5 80 84 82 86 81
-85 a0 a4 a2 a6 a1 a5 e0
+85 80 84 82 86 81 85 e0
 e4 e2 e6 e1 e5 6*33 3c bf
-bf 35*0 3c bf bf 18*3c 5*34 8*3c
+bf 35*30 3c bf bf 18*3c 5*34 8*3c
 5*34 42*bf 36 b9 b9 11*3c 10*30 30
 3c 3c 35 3c 35 30 3c 3c
 35 30 3c 3c 35 30 3c 3c 30 3c 30 3c 3c 30 30
@@ -2673,9 +2683,9 @@ bf 35*0 3c bf bf 18*3c 5*34 8*3c
 6*33 3c 6*33 3c 6*33 3c 6*33 3c
 6*33 3c 80 84 82 86 81 85
 a0 a4 a2 a6 a1 a5 a0 a4
-a2 a6 a1 a5 80 84 82 86
-81 85 e0 e4 e2 e6 e1 e5
-6*33 3c bf bf 35*0 3c bf bf
+a2 a6 a1 a5 a0 a4 a2 a6
+a1 a5 e0 e4 e2 e6 e1 e5
+6*33 3c bf bf 35*30 3c bf bf
 18*3c 5*34 8*3c 5*34 42*bf 36 b9 b9
 11*3c 10*30 30 3c 3c 35 3c 35
 30 3c 30 3c 3c 35 3c 35 30 3c 3c 30 30 3c 3c 3c 30 30 3c
@@ -2683,9 +2693,9 @@ a2 a6 a1 a5 80 84 82 86
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 80 84 82 86 81 85 a0
 a4 a2 a6 a1 a5 a0 a4 a2
-a6 a1 a5 80 84 82 86 81
-85 e0 e4 e2 e6 e1 e5 6*33
-3c bf bf 35*0 bf 3c 3c b8
+a6 a1 a5 a0 a4 a2 a6 a1
+a5 e0 e4 e2 e6 e1 e5 6*33
+3c bf bf 35*30 bf 3c 3c b8
 3b bc 3b ba 3b be 3b bb
 3b b9 3b bd 3b bc be bd
 3a b8 bc ba be bb 3b 3b
@@ -2696,8 +2706,8 @@ bf bf bf 34 3c 34 3c 34
 3b bf bf 3b 3b bf 3b 3c
 bf bf 3c 3c bf 3c 6*a0 3f
 6*80 3f 6*e0 3f 6*e0 3f 6*e0 3f
-6*80 3f 6*a0 3f 30*bf 6*0 3f 3c
-3c 35*0 bf 3c 3c b8 3b bc
+6*80 3f 6*80 3f 30*bf 6*0 3f 3c
+3c 35*30 bf 3c 3c b8 3b bc
 3b ba 3b be 3b bb 3b b9
 3b bd 3b bc be bd 3a b8
 bc ba be bb 3b 3b 3c 5*3b
@@ -2708,7 +2718,7 @@ bf bf 3b bf 3b bf 3b bf
 bf 3b bf 3b 3b 3c bf bf
 3c bf 3c 3c 6*a0 3f 6*80 3f
 6*e0 3f 6*e0 3f 6*e0 3f 6*80 3f
-6*a0 3f 30*bf 6*0 3f 3c 3c 35*0
+6*80 3f 30*bf 6*0 3f 3c 3c 35*30
 bf 3c 3c b8 3b bc 3b ba
 3b be 3b bb 3b b9 3b bd
 3b bc be bd 3a b8 bc ba
@@ -2720,8 +2730,8 @@ bf bf 3b bf bf bf 3b bf
 3b bf 3b bf 3b bf 3b 3c
 bf 3c bf 3c bf 3c 6*a0 3f
 6*80 3f 6*e0 3f 6*e0 3f 6*e0 3f
-6*a0 3f 6*80 3f 30*bf 6*0 3f 3c
-3c 35*0 bf 3c 3c b8 3b bc
+6*a0 3f 6*a0 3f 30*bf 6*0 3f 3c
+3c 35*30 bf 3c 3c b8 3b bc
 3b ba 3b be 3b bb 3b b9
 3b bd 3b bc be bd 3a b8
 bc ba be bb 3b 3b 3c 5*3b
@@ -2732,7 +2742,7 @@ bf 34 3c 34 3c 34 34 3c
 3b bf bf 3b 3b 3c bf 3c
 bf bf 3c 3c 6*a0 3f 6*80 3f
 6*e0 3f 6*e0 3f 6*e0 3f 6*a0 3f
-6*80 3f 30*bf 6*0 3f 3c 3c 35*0
+6*a0 3f 30*bf 6*0 3f 3c 3c 35*30
 bf 3c 3c b8 3b bc 3b ba
 3b be 3b bb 3b b9 3b bd
 3b bc be bd 3a b8 bc ba
@@ -2744,8 +2754,8 @@ be bb 3b 3b 3c 5*3b 34 3c
 bf 3b bf 3b 3b bf 3b bf
 3c bf 3c 3c bf 3c 6*a0 3f
 6*80 3f 6*e0 3f 6*e0 3f 6*e0 3f
-6*80 3f 6*a0 3f 30*bf 6*0 3f 3c
-3c 35*0 bf 3c 3c b8 3b bc
+6*80 3f 6*80 3f 30*bf 6*0 3f 3c
+3c 35*30 bf 3c 3c b8 3b bc
 3b ba 3b be 3b bb 3b b9
 3b bd 3b bc be bd 3a b8
 bc ba be bb 3b 3b 3c 5*3b
@@ -2756,8 +2766,8 @@ bf bf 3b bf bf bf 3b bf
 3b bf bf 3b bf 3b bf 3b
 3b bf 3c bf 3c bf 3c 3c
 6*a0 3f 6*80 3f 6*e0 3f 6*e0 3f
-6*e0 3f 6*80 3f 6*a0 3f 30*bf 6*0
-3f 3c 3c 35*0 bf 3c 3c b8
+6*e0 3f 6*80 3f 6*80 3f 30*bf 6*0
+3f 3c 3c 35*30 bf 3c 3c b8
 3b bc 3b ba 3b be 3b bb
 3b b9 3b bd 3b bc be bd
 3a b8 bc ba be bb 3b 3b
@@ -2768,8 +2778,8 @@ bf bf bf 34 3c 34 3c 34
 bf bf 3b bf bf 3b 3b bf
 3b bf 3b bf 3c 3c bf 3c
 bf 3c 6*a0 3f 6*80 3f 6*e0 3f
-6*e0 3f 6*e0 3f 6*a0 3f 6*80 3f
-30*bf 6*0 3f 3c 3c 35*0 bf 3c
+6*e0 3f 6*e0 3f 6*a0 3f 6*a0 3f
+30*bf 6*0 3f 3c 3c 35*30 bf 3c
 3c b8 3b bc 3b ba 3b be
 3b bb 3b b9 3b bd 3b bc
 be bd 3a b8 bc ba be bb
@@ -2780,452 +2790,452 @@ bf bf 3b bf 3b 5*bf 3b bf
 3b bf bf 3b 3b bf bf 3b
 3b bf 3c 3c bf bf 3c 3c
 6*a0 3f 6*80 3f 6*e0 3f 6*e0 3f
-6*e0 3f 6*a0 3f 6*80 3f 30*bf 6*0
-3f 3c 3c 36*0 bf bf bf 3f
+6*e0 3f 6*a0 3f 6*a0 3f 30*bf 6*0
+3f 3c 3c 36*30 bf bf bf 3f
 bf 3f bf 3f bf 3f bf 3f
 bf 3f bf 3f b8 ba b9 3e
 5*bf 3f 3f 34 5*3f 47*bf 3c 3c
 3c 7*bf 3c 3c 3c 34 b8 bc
 ba be bb b9 bd bc be bd
-3f 3c 3c 0 3c 0 3f 3c 3f 3c 3c
-0 3f 3c 3f 3c 3c 3f 3f
-3c 3f 39 0 0 39 39 0
+3f 3c 3c 30 3c 30 3f 3c 3f 3c 3c
+30 3f 3c 3f 3c 3c 3f 3f
+3c 3f 39 30 30 39 39 30
 39 6*bf 33 6*bf 33 6*bf 33 6*bf
 33 6*bf 33 6*bf 33 6*bf 33 30*3c
-6*bf 33 bf bf 36*0 bf bf bf
+6*bf 33 bf bf 36*30 bf bf bf
 3f bf 3f bf 3f bf 3f bf
 3f bf 3f bf 3f b8 ba b9
 3e 5*bf 3f 3f 34 5*3f 47*bf 3c
 3c 3c 7*bf 3c 3c 3c 34 b8
 bc ba be bb b9 bd bc be
-bd 3f 3c 3c 0 3c 0 3f 3c 3c 0
+bd 3f 3c 3c 30 3c 30 3f 3c 3c 30
 3f 3c 3f 3c 3f 3c 3c 3f
-3c 3f 3f 39 0 0 39 0
+3c 3f 3f 39 30 30 39 30
 39 39 6*bf 33 6*bf 33 6*bf 33
 6*bf 33 6*bf 33 6*bf 33 6*bf 33
-30*3c 6*bf 33 bf bf 36*0 bf bf
+30*3c 6*bf 33 bf bf 36*30 bf bf
 bf 3f bf 3f bf 3f bf 3f
 bf 3f bf 3f bf 3f b8 ba
 b9 3e 5*bf 3f 3f 34 5*3f 47*bf
 3c 3c 3c 7*bf 3c 3c 3c 34
 b8 bc ba be bb b9 bd bc
-be bd 3f 3c 3c 0 3f 3c
-3c 0 3f 3c 3c 0 3f 3c
+be bd 3f 3c 3c 30 3f 3c
+3c 30 3f 3c 3c 30 3f 3c
 3f 3c 3f 3c 3f 3c 3f 39
-0 39 0 39 0 39 6*bf 33
+30 39 30 39 30 39 6*bf 33
 6*bf 33 6*bf 33 6*bf 33 6*bf 33
 6*bf 33 6*bf 33 30*3c 6*bf 33 bf
-bf 36*0 bf bf bf 3f bf 3f
+bf 36*30 bf bf bf 3f bf 3f
 bf 3f bf 3f bf 3f bf 3f
 bf 3f b8 ba b9 3e 5*bf 3f
 3f 34 5*3f 47*bf 3c 3c 3c 7*bf
 3c 3c 3c 34 b8 bc ba be
 bb b9 bd bc be bd 3f 3c
-3c 0 3f 3c 3c 0 3c 0 3f 3c 3f
+3c 30 3f 3c 3c 30 3c 30 3f 3c 3f
 3c 3f 3c 3f 3c 3c 3f 3f
-39 0 39 0 0 39 39 6*bf
+39 30 39 30 30 39 39 6*bf
 33 6*bf 33 6*bf 33 6*bf 33 6*bf
 33 6*bf 33 6*bf 33 30*3c 6*bf 33
-bf bf 36*0 bf bf bf 3f bf
+bf bf 36*30 bf bf bf 3f bf
 3f bf 3f bf 3f bf 3f bf
 3f bf 3f b8 ba b9 3e 5*bf
 3f 3f 34 5*3f 47*bf 3c 3c 3c
 7*bf 3c 3c 3c 34 b8 bc ba
 be bb b9 bd bc be bd 3c
-0 3f 3c 3c 0 3f 3c 3f
-3c 3c 0 3f 3c 3c 3f 3c
-3f 3f 3c 3f 0 39 0 39
-39 0 39 6*bf 33 6*bf 33 6*bf
+30 3f 3c 3c 30 3f 3c 3f
+3c 3c 30 3f 3c 3c 3f 3c
+3f 3f 3c 3f 30 39 30 39
+39 30 39 6*bf 33 6*bf 33 6*bf
 33 6*bf 33 6*bf 33 6*bf 33 6*bf
-33 30*3c 6*bf 33 bf bf 36*0 bf
+33 30*3c 6*bf 33 bf bf 36*30 bf
 bf bf 3f bf 3f bf 3f bf
 3f bf 3f bf 3f bf 3f b8
 ba b9 3e 5*bf 3f 3f 34 5*3f
 47*bf 3c 3c 3c 7*bf 3c 3c 3c
 34 b8 bc ba be bb b9 bd
-bc be bd 3c 0 3f 3c 3c
-0 3f 3c 3c 0 3f 3c 3f
+bc be bd 3c 30 3f 3c 3c
+30 3f 3c 3c 30 3f 3c 3f
 3c 3c 3f 3c 3f 3c 3f 3f
-0 39 0 39 0 39 39 6*bf
+30 39 30 39 30 39 39 6*bf
 33 6*bf 33 6*bf 33 6*bf 33 6*bf
 33 6*bf 33 6*bf 33 30*3c 6*bf 33
-bf bf 36*0 bf bf bf 3f bf
+bf bf 36*30 bf bf bf 3f bf
 3f bf 3f bf 3f bf 3f bf
 3f bf 3f b8 ba b9 3e 5*bf
 3f 3f 34 5*3f 47*bf 3c 3c 3c
 7*bf 3c 3c 3c 34 b8 bc ba
 be bb b9 bd bc be bd 3c
-0 3f 3c 3f 3c 3c 0 3f
-3c 3c 0 3f 3c 3c 3f 3f
-3c 3f 3c 3f 0 39 39 0
-39 0 39 6*bf 33 6*bf 33 6*bf
+30 3f 3c 3f 3c 3c 30 3f
+3c 3c 30 3f 3c 3c 3f 3f
+3c 3f 3c 3f 30 39 39 30
+39 30 39 6*bf 33 6*bf 33 6*bf
 33 6*bf 33 6*bf 33 6*bf 33 6*bf
-33 30*3c 6*bf 33 bf bf 36*0 bf
+33 30*3c 6*bf 33 bf bf 36*30 bf
 bf bf 3f bf 3f bf 3f bf
 3f bf 3f bf 3f bf 3f b8
 ba b9 3e 5*bf 3f 3f 34 5*3f
 47*bf 3c 3c 3c 7*bf 3c 3c 3c
 34 b8 bc ba be bb b9 bd
-bc be bd 3c 0 3f 3c 3f
-3c 3c 0 3c 0 3f 3c 3f 3c 3c 3f
-3f 3c 3c 3f 3f 0 39 39
-0 0 39 39 6*bf 33 6*bf 33
+bc be bd 3c 30 3f 3c 3f
+3c 3c 30 3c 30 3f 3c 3f 3c 3c 3f
+3f 3c 3c 3f 3f 30 39 39
+30 30 39 39 6*bf 33 6*bf 33
 6*bf 33 6*bf 33 6*bf 33 6*bf 33
-6*bf 33 30*3c 6*bf 33 bf bf 38*0
+6*bf 33 30*3c 6*bf 33 bf bf 38*30
 3c 30 3c 30 3c 30 3c 30
 3c 30 3c 30 3c 30 4*bf 5*3c
-30 30 3c 5*30 5*3c 42*0 bf bf
+30 30 3c 5*30 5*3c 42*30 bf bf
 bf 7*3c 11*bf b8 ba b9 31 bf
-bf 0 bf 0 31 bf 31 bf bf 0 31
+bf 30 bf 30 31 bf 31 bf bf 30 31
 bf 30 bf bf 30 30 bf 30
-3d 0 0 3d 3d 0 3d 6*3c
+3d 30 30 3d 3d 30 3d 6*3c
 a0 6*3c 80 6*3c e0 6*3c e0 6*3c
-e0 6*3c 80 6*3c a0 30*bf 6*3c 0
-40*0 3c 30 3c 30 3c 30 3c
+e0 6*3c 80 6*3c 80 30*bf 6*3c 0
+40*30 3c 30 3c 30 3c 30 3c
 30 3c 30 3c 30 3c 30 4*bf
-5*3c 30 30 3c 5*30 5*3c 42*0 bf
+5*3c 30 30 3c 5*30 5*3c 42*30 bf
 bf bf 7*3c 11*bf b8 ba b9 31
-bf bf 0 bf 0 31 bf bf 0 31 bf
+bf bf 30 bf 30 31 bf bf 30 31 bf
 31 bf 30 bf bf 30 bf 30
-30 3d 0 0 3d 0 3d 3d
+30 3d 30 30 3d 30 3d 3d
 6*3c a0 6*3c 80 6*3c e0 6*3c e0
-6*3c e0 6*3c 80 6*3c a0 30*bf 6*3c
-41*0 3c 30 3c 30 3c 30
+6*3c e0 6*3c 80 6*3c 80 30*bf 6*3c
+0 40*30 3c 30 3c 30 3c 30
 3c 30 3c 30 3c 30 3c 30
-4*bf 5*3c 30 30 3c 5*30 5*3c 42*0
+4*bf 5*3c 30 30 3c 5*30 5*3c 42*30
 bf bf bf 7*3c 11*bf b8 ba b9
-31 bf bf 0 31 bf bf 0
-31 bf bf 0 31 bf 30 bf
-30 bf 30 bf 30 3d 0 3d
-0 3d 0 3d 6*3c a0 6*3c 80
+31 bf bf 30 31 bf bf 30
+31 bf bf 30 31 bf 30 bf
+30 bf 30 bf 30 3d 30 3d
+30 3d 30 3d 6*3c a0 6*3c 80
 6*3c e0 6*3c e0 6*3c e0 6*3c a0
-6*3c 80 30*bf 6*3c 41*0 3c 30
+6*3c a0 30*bf 6*3c 0 40*30 3c 30
 3c 30 3c 30 3c 30 3c 30
 3c 30 3c 30 4*bf 5*3c 30 30
-3c 5*30 5*3c 42*0 bf bf bf 7*3c
-11*bf b8 ba b9 31 bf bf 0
-31 bf bf 0 bf 0 31 bf 31 bf 30
-bf 30 bf bf 30 30 3d 0
-3d 0 0 3d 3d 6*3c a0 6*3c
+3c 5*30 5*3c 42*30 bf bf bf 7*3c
+11*bf b8 ba b9 31 bf bf 30
+31 bf bf 30 bf 30 31 bf 31 bf 30
+bf 30 bf bf 30 30 3d 30
+3d 30 30 3d 3d 6*3c a0 6*3c
 80 6*3c e0 6*3c e0 6*3c e0 6*3c
-a0 6*3c 80 30*bf 6*3c 41*0 3c
+a0 6*3c a0 30*bf 6*3c 0 40*30 3c
 30 3c 30 3c 30 3c 30 3c
 30 3c 30 3c 30 4*bf 5*3c 30
-30 3c 5*30 5*3c 42*0 bf bf bf
-7*3c 11*bf b8 ba b9 bf 0 31
-bf bf 0 31 bf 31 bf bf
-0 31 bf bf 30 bf 30 30
-bf 30 0 3d 0 3d 3d 0
+30 3c 5*30 5*3c 42*30 bf bf bf
+7*3c 11*bf b8 ba b9 bf 30 31
+bf bf 30 31 bf 31 bf bf
+30 31 bf bf 30 bf 30 30
+bf 30 30 3d 30 3d 3d 30
 3d 6*3c a0 6*3c 80 6*3c e0 6*3c
-e0 6*3c e0 6*3c 80 6*3c a0 30*bf
-6*3c 41*0 3c 30 3c 30 3c
+e0 6*3c e0 6*3c 80 6*3c 80 30*bf
+6*3c 0 40*30 3c 30 3c 30 3c
 30 3c 30 3c 30 3c 30 3c
 30 4*bf 5*3c 30 30 3c 5*30 5*3c
-42*0 bf bf bf 7*3c 11*bf b8 ba
-b9 bf 0 31 bf bf 0 31
-bf bf 0 31 bf 31 bf bf
-30 bf 30 bf 30 30 0 3d
-0 3d 0 3d 3d 6*3c a0 6*3c
+42*30 bf bf bf 7*3c 11*bf b8 ba
+b9 bf 30 31 bf bf 30 31
+bf bf 30 31 bf 31 bf bf
+30 bf 30 bf 30 30 30 3d
+30 3d 30 3d 3d 6*3c a0 6*3c
 80 6*3c e0 6*3c e0 6*3c e0 6*3c
-80 6*3c a0 30*bf 6*3c 41*0 3c
+80 6*3c 80 30*bf 6*3c 0 40*30 3c
 30 3c 30 3c 30 3c 30 3c
 30 3c 30 3c 30 4*bf 5*3c 30
-30 3c 5*30 5*3c 42*0 bf bf bf
-7*3c 11*bf b8 ba b9 bf 0 31
-bf 31 bf bf 0 31 bf bf
-0 31 bf bf 30 30 bf 30
-bf 30 0 3d 3d 0 3d 0
+30 3c 5*30 5*3c 42*30 bf bf bf
+7*3c 11*bf b8 ba b9 bf 30 31
+bf 31 bf bf 30 31 bf bf
+30 31 bf bf 30 30 bf 30
+bf 30 30 3d 3d 30 3d 30
 3d 6*3c a0 6*3c 80 6*3c e0 6*3c
-e0 6*3c e0 6*3c a0 6*3c 80 30*bf
-6*3c 41*0 3c 30 3c 30 3c
+e0 6*3c e0 6*3c a0 6*3c a0 30*bf
+6*3c 0 40*30 3c 30 3c 30 3c
 30 3c 30 3c 30 3c 30 3c
 30 4*bf 5*3c 30 30 3c 5*30 5*3c
-42*0 bf bf bf 7*3c 11*bf b8 ba
-b9 bf 0 31 bf 31 bf bf 0 bf 0
+42*30 bf bf bf 7*3c 11*bf b8 ba
+b9 bf 30 31 bf 31 bf bf 30 bf 30
 31 bf 31 bf bf 30 30 bf
-bf 30 30 0 3d 3d 0 0
+bf 30 30 30 3d 3d 30 30
 3d 3d 6*3c a0 6*3c 80 6*3c e0
-6*3c e0 6*3c e0 6*3c a0 6*3c 80
-30*bf 6*3c 41*0 bf 3c bf 3c
+6*3c e0 6*3c e0 6*3c a0 6*3c a0
+30*bf 6*3c 0 40*30 bf 3c bf 3c
 bf 3c bf 3c bf 3c bf 3c
 bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
-45*0 7*bf 11*3c bf bf bf 3d 5*0
-3d 0 3d 0 0 0 3d 0
-3c 0 0 3c 3c 0 3c bf
-0 0 bf bf 0 50*bf 30*0 7*bf
-40*0 bf 3c bf 3c bf 3c bf
+45*30 7*bf 11*3c bf bf bf 3d 5*30
+3d 30 3d 30 30 30 3d 30
+3c 30 30 3c 3c 30 3c bf
+30 30 bf bf 30 50*bf 30*30 7*bf
+40*30 bf 3c bf 3c bf 3c bf
 3c bf 3c bf 3c bf 5*3c 5*bf
-3c 3c 38 5*3c 5*bf 45*0 7*bf 11*3c
-bf bf bf 3d 5*0 3d 0 0
-0 3d 0 3d 0 3c 0 0
-3c 0 3c 3c bf 0 0 bf
-0 51*bf 30*0 7*bf 40*0 bf 3c bf
+3c 3c 38 5*3c 5*bf 45*30 7*bf 11*3c
+bf bf bf 3d 5*30 3d 30 30
+30 3d 30 3d 30 3c 30 30
+3c 30 3c 3c bf 30 30 bf
+30 51*bf 30*30 7*bf 40*30 bf 3c bf
 3c bf 3c bf 3c bf 3c bf
 3c bf 5*3c 5*bf 3c 3c 38 5*3c
-5*bf 45*0 7*bf 11*3c bf bf bf 3d
-0 0 0 3d 0 0 0 3d
-0 0 0 3d 0 3c 0 3c
-0 3c 0 3c bf 0 bf 0
-bf 0 50*bf 30*0 7*bf 40*0 bf 3c
+5*bf 45*30 7*bf 11*3c bf bf bf 3d
+30 30 30 3d 30 30 30 3d
+30 30 30 3d 30 3c 30 3c
+30 3c 30 3c bf 30 bf 30
+bf 30 50*bf 30*30 7*bf 40*30 bf 3c
 bf 3c bf 3c bf 3c bf 3c
 bf 3c bf 5*3c 5*bf 3c 3c 38
-5*3c 5*bf 45*0 7*bf 11*3c bf bf bf
-3d 0 0 0 3d 5*0 3d 0
-3d 0 3c 0 3c 0 0 3c
-3c bf 0 bf 0 0 51*bf 30*0
-7*bf 40*0 bf 3c bf 3c bf 3c
+5*3c 5*bf 45*30 7*bf 11*3c bf bf bf
+3d 30 30 30 3d 5*30 3d 30
+3d 30 3c 30 3c 30 30 3c
+3c bf 30 bf 30 30 51*bf 30*30
+7*bf 40*30 bf 3c bf 3c bf 3c
 bf 3c bf 3c bf 3c bf 5*3c
-5*bf 3c 3c 38 5*3c 5*bf 45*0 7*bf
-11*3c bf bf bf 0 0 3d 0
-0 0 3d 0 3d 0 0 0
-3d 0 0 3c 0 3c 3c 0
-3c 0 bf 0 bf bf 0 50*bf
-30*0 7*bf 40*0 bf 3c bf 3c bf
+5*bf 3c 3c 38 5*3c 5*bf 45*30 7*bf
+11*3c bf bf bf 30 30 3d 30
+30 30 3d 30 3d 30 30 30
+3d 30 30 3c 30 3c 3c 30
+3c 30 bf 30 bf bf 30 50*bf
+30*30 7*bf 40*30 bf 3c bf 3c bf
 3c bf 3c bf 3c bf 3c bf
-5*3c 5*bf 3c 3c 38 5*3c 5*bf 45*0
-7*bf 11*3c bf bf bf 0 0 3d
-0 0 0 3d 0 0 0 3d
-0 3d 0 0 3c 0 3c 0
-3c 3c 0 bf 0 bf 0 51*bf
-30*0 7*bf 40*0 bf 3c bf 3c bf
+5*3c 5*bf 3c 3c 38 5*3c 5*bf 45*30
+7*bf 11*3c bf bf bf 30 30 3d
+30 30 30 3d 30 30 30 3d
+30 3d 30 30 3c 30 3c 30
+3c 3c 30 bf 30 bf 30 51*bf
+30*30 7*bf 40*30 bf 3c bf 3c bf
 3c bf 3c bf 3c bf 3c bf
-5*3c 5*bf 3c 3c 38 5*3c 5*bf 45*0
-7*bf 11*3c bf bf bf 0 0 3d
-0 3d 0 0 0 3d 0 0
-0 3d 0 0 3c 3c 0 3c
-0 3c 0 bf bf 0 bf 0
-50*bf 30*0 7*bf 40*0 bf 3c bf 3c
+5*3c 5*bf 3c 3c 38 5*3c 5*bf 45*30
+7*bf 11*3c bf bf bf 30 30 3d
+30 3d 30 30 30 3d 30 30
+30 3d 30 30 3c 3c 30 3c
+30 3c 30 bf bf 30 bf 30
+50*bf 30*30 7*bf 40*30 bf 3c bf 3c
 bf 3c bf 3c bf 3c bf 3c
 bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
-45*0 7*bf 11*3c bf bf bf 0 0
-3d 0 3d 5*0 3d 0 3d 0
-0 3c 3c 0 0 3c 3c 0
-bf bf 0 0 51*bf 30*0 7*bf 41*0
-b8 0 bc 0 ba 0 be 0
-bb 0 b9 0 bd 4*bf 5*0 34
-3c 39 34 3c 34 34 3c 57*0
-11*bf 3c 3c 3c bf 5*0 bf 0
-bf 0 0 0 bf 0 3c 0
-0 3c 3c 0 3c 3c 0 0
-3c 3c 0 3c 6*0 3c 6*0 3c
-6*0 3c 6*0 3c 6*0 3c 6*0 3c
-6*0 3c 36*0 3c 41*0 b8 0 bc
-0 ba 0 be 0 bb 0 b9
-0 bd 4*bf 5*0 34 3c 39 34
-3c 34 34 3c 57*0 11*bf 3c 3c
-3c bf 5*0 bf 0 0 0 bf
-0 bf 0 3c 0 0 3c 0
-3c 3c 3c 0 0 3c 0 3c
-3c 6*0 3c 6*0 3c 6*0 3c 6*0
-3c 6*0 3c 6*0 3c 6*0 3c 36*0
-3c 41*0 b8 0 bc 0 ba 0
-be 0 bb 0 b9 0 bd 4*bf
-5*0 34 3c 39 34 3c 34 34
-3c 57*0 11*bf 3c 3c 3c bf 0
-0 0 bf 0 0 0 bf 0
-0 0 bf 0 3c 0 3c 0
-3c 0 3c 3c 0 3c 0 3c
-0 3c 6*0 3c 6*0 3c 6*0 3c
-6*0 3c 6*0 3c 6*0 3c 6*0 3c
-36*0 3c 41*0 b8 0 bc 0 ba
-0 be 0 bb 0 b9 0 bd
-4*bf 5*0 34 3c 39 34 3c 34
-34 3c 57*0 11*bf 3c 3c 3c bf
-0 0 0 bf 5*0 bf 0 bf
-0 3c 0 3c 0 0 3c 3c
-3c 0 3c 0 0 3c 3c 6*0
-3c 6*0 3c 6*0 3c 6*0 3c 6*0
-3c 6*0 3c 6*0 3c 36*0 3c 41*0
-b8 0 bc 0 ba 0 be 0
-bb 0 b9 0 bd 4*bf 5*0 34
-3c 39 34 3c 34 34 3c 57*0
-11*bf 3c 3c 3c 0 0 bf 0
-0 0 bf 0 bf 0 0 0
-bf 0 0 3c 0 3c 3c 0
-3c 0 3c 0 3c 3c 0 3c
-6*0 3c 6*0 3c 6*0 3c 6*0 3c
-6*0 3c 6*0 3c 6*0 3c 36*0 3c
-41*0 b8 0 bc 0 ba 0 be
-0 bb 0 b9 0 bd 4*bf 5*0
+45*30 7*bf 11*3c bf bf bf 30 30
+3d 30 3d 5*30 3d 30 3d 30
+30 3c 3c 30 30 3c 3c 30
+bf bf 30 30 51*bf 30*30 7*bf 41*30
+b8 30 bc 30 ba 30 be 30
+bb 30 b9 30 bd 4*bf 5*30 34
+3c 39 34 3c 34 34 3c 57*30
+11*bf 3c 3c 3c bf 5*30 bf 30
+bf 30 30 30 bf 30 3c 30
+30 3c 3c 30 3c 3c 30 30
+3c 3c 30 3c 6*30 3c 6*30 3c
+6*30 3c 6*30 3c 6*30 3c 6*30 3c
+6*30 3c 36*30 3c 41*30 b8 30 bc
+30 ba 30 be 30 bb 30 b9
+30 bd 4*bf 5*30 34 3c 39 34
+3c 34 34 3c 57*30 11*bf 3c 3c
+3c bf 5*30 bf 30 30 30 bf
+30 bf 30 3c 30 30 3c 30
+3c 3c 3c 30 30 3c 30 3c
+3c 6*30 3c 6*30 3c 6*30 3c 6*30
+3c 6*30 3c 6*30 3c 6*30 3c 36*30
+3c 41*30 b8 30 bc 30 ba 30
+be 30 bb 30 b9 30 bd 4*bf
+5*30 34 3c 39 34 3c 34 34
+3c 57*30 11*bf 3c 3c 3c bf 30
+30 30 bf 30 30 30 bf 30
+30 30 bf 30 3c 30 3c 30
+3c 30 3c 3c 30 3c 30 3c
+30 3c 6*30 3c 6*30 3c 6*30 3c
+6*30 3c 6*30 3c 6*30 3c 6*30 3c
+36*30 3c 41*30 b8 30 bc 30 ba
+30 be 30 bb 30 b9 30 bd
+4*bf 5*30 34 3c 39 34 3c 34
+34 3c 57*30 11*bf 3c 3c 3c bf
+30 30 30 bf 5*30 bf 30 bf
+30 3c 30 3c 30 30 3c 3c
+3c 30 3c 30 30 3c 3c 6*30
+3c 6*30 3c 6*30 3c 6*30 3c 6*30
+3c 6*30 3c 6*30 3c 36*30 3c 41*30
+b8 30 bc 30 ba 30 be 30
+bb 30 b9 30 bd 4*bf 5*30 34
+3c 39 34 3c 34 34 3c 57*30
+11*bf 3c 3c 3c 30 30 bf 30
+30 30 bf 30 bf 30 30 30
+bf 30 30 3c 30 3c 3c 30
+3c 30 3c 30 3c 3c 30 3c
+6*30 3c 6*30 3c 6*30 3c 6*30 3c
+6*30 3c 6*30 3c 6*30 3c 36*30 3c
+41*30 b8 30 bc 30 ba 30 be
+30 bb 30 b9 30 bd 4*bf 5*30
 34 3c 39 34 3c 34 34 3c
-57*0 11*bf 3c 3c 3c 0 0 bf
-0 0 0 bf 0 0 0 bf
-0 bf 0 0 3c 0 3c 0
-3c 3c 0 3c 0 3c 0 3c
-3c 6*0 3c 6*0 3c 6*0 3c 6*0
-3c 6*0 3c 6*0 3c 6*0 3c 36*0
-3c 41*0 b8 0 bc 0 ba 0
-be 0 bb 0 b9 0 bd 4*bf
-5*0 34 3c 39 34 3c 34 34
-3c 57*0 11*bf 3c 3c 3c 0 0
-bf 0 bf 0 0 0 bf 0
-0 0 bf 0 0 3c 3c 0
-3c 0 3c 0 3c 3c 0 3c
-0 3c 6*0 3c 6*0 3c 6*0 3c
-6*0 3c 6*0 3c 6*0 3c 6*0 3c
-36*0 3c 41*0 b8 0 bc 0 ba
-0 be 0 bb 0 b9 0 bd
-4*bf 5*0 34 3c 39 34 3c 34
-34 3c 57*0 11*bf 3c 3c 3c 0
-0 bf 0 bf 5*0 bf 0 bf
-0 0 3c 3c 0 0 3c 3c
-0 3c 3c 0 0 3c 3c 6*0
-3c 6*0 3c 6*0 3c 6*0 3c 6*0
-3c 6*0 3c 6*0 3c 36*0 3c 41*0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 0 bf 9*0 bf bf
-3d 5*bf 68*0 bf bf bf 3c 5*0
-3c 0 3c 0 0 0 3c 0
-34 0 0 34 34 0 34 bf
-0 0 bf bf 0 bf 6*0 bf
-6*0 bf 6*0 bf 6*0 bf 6*0 bf
-6*0 bf 6*0 bf 36*0 bf 41*0 bf
-0 bf 0 bf 0 bf 0 bf
-0 bf 0 bf 9*0 bf bf 3d
-5*bf 68*0 bf bf bf 3c 5*0 3c
-0 0 0 3c 0 3c 0 34
-0 0 34 0 34 34 bf 0
-0 bf 0 bf bf 6*0 bf 6*0
-bf 6*0 bf 6*0 bf 6*0 bf 6*0
-bf 6*0 bf 36*0 bf 41*0 bf 0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 9*0 bf bf 3d 5*bf
-68*0 bf bf bf 3c 0 0 0
-3c 0 0 0 3c 0 0 0
-3c 0 34 0 34 0 34 0
-34 bf 0 bf 0 bf 0 bf
-6*0 bf 6*0 bf 6*0 bf 6*0 bf
-6*0 bf 6*0 bf 6*0 bf 36*0 bf
-41*0 bf 0 bf 0 bf 0 bf
-0 bf 0 bf 0 bf 9*0 bf
-bf 3d 5*bf 68*0 bf bf bf 3c
-0 0 0 3c 5*0 3c 0 3c
-0 34 0 34 0 0 34 34
-bf 0 bf 0 0 bf bf 6*0
-bf 6*0 bf 6*0 bf 6*0 bf 6*0
-bf 6*0 bf 6*0 bf 36*0 bf 41*0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 0 bf 9*0 bf bf
-3d 5*bf 68*0 bf bf bf 0 0
-3c 0 0 0 3c 0 3c 0
-0 0 3c 0 0 34 0 34
-34 0 34 0 bf 0 bf bf
-0 bf 6*0 bf 6*0 bf 6*0 bf
-6*0 bf 6*0 bf 6*0 bf 6*0 bf
-36*0 bf 41*0 bf 0 bf 0 bf
-0 bf 0 bf 0 bf 0 bf
-9*0 bf bf 3d 5*bf 68*0 bf bf
-bf 0 0 3c 0 0 0 3c
-0 0 0 3c 0 3c 0 0
-34 0 34 0 34 34 0 bf
-0 bf 0 bf bf 6*0 bf 6*0
-bf 6*0 bf 6*0 bf 6*0 bf 6*0
-bf 6*0 bf 36*0 bf 41*0 bf 0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 9*0 bf bf 3d 5*bf
-68*0 bf bf bf 0 0 3c 0
-3c 0 0 0 3c 0 0 0
-3c 0 0 34 34 0 34 0
-34 0 bf bf 0 bf 0 bf
-6*0 bf 6*0 bf 6*0 bf 6*0 bf
-6*0 bf 6*0 bf 6*0 bf 36*0 bf
-41*0 bf 0 bf 0 bf 0 bf
-0 bf 0 bf 0 bf 9*0 bf
-bf 3d 5*bf 68*0 bf bf bf 0
-0 3c 0 3c 5*0 3c 0 3c
-0 0 34 34 0 0 34 34
-0 bf bf 0 0 bf bf 6*0
-bf 6*0 bf 6*0 bf 6*0 bf 6*0
-bf 6*0 bf 6*0 bf 36*0 bf 41*0
-3c 0 3c 0 3c 0 3c 0
-3c 0 3c 0 3c 9*0 3c 3c
-30 5*3c 71*0 bf 5*0 bf 0 bf
-0 0 0 bf 0 31 0 0
-31 31 0 31 134*0 3c 0 3c
-0 3c 0 3c 0 3c 0 3c
-0 3c 9*0 3c 3c 30 5*3c 71*0
-bf 5*0 bf 0 0 0 bf 0
-bf 0 31 0 0 31 0 31
-31 134*0 3c 0 3c 0 3c 0
-3c 0 3c 0 3c 0 3c 9*0
-3c 3c 30 5*3c 71*0 bf 0 0
-0 bf 0 0 0 bf 0 0
-0 bf 0 31 0 31 0 31
-0 31 134*0 3c 0 3c 0 3c
-0 3c 0 3c 0 3c 0 3c
-9*0 3c 3c 30 5*3c 71*0 bf 0
-0 0 bf 5*0 bf 0 bf 0
-31 0 31 0 0 31 31 134*0
-3c 0 3c 0 3c 0 3c 0
-3c 0 3c 0 3c 9*0 3c 3c
-30 5*3c 73*0 bf 0 0 0 bf
-0 bf 0 0 0 bf 0 0
-31 0 31 31 0 31 134*0 3c
-0 3c 0 3c 0 3c 0 3c
-0 3c 0 3c 9*0 3c 3c 30
-5*3c 73*0 bf 0 0 0 bf 0
-0 0 bf 0 bf 0 0 31
-0 31 0 31 31 134*0 3c 0
-3c 0 3c 0 3c 0 3c 0
-3c 0 3c 9*0 3c 3c 30 5*3c
-73*0 bf 0 bf 0 0 0 bf
-0 0 0 bf 0 0 31 31
-0 31 0 31 134*0 3c 0 3c
-0 3c 0 3c 0 3c 0 3c
-0 3c 9*0 3c 3c 30 5*3c 73*0
-bf 0 bf 5*0 bf 0 bf 0
-0 31 31 0 0 31 31 134*0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 0 bf 9*0 bf bf
-3c 5*bf 85*0 3d 0 0 3d 3d
-0 3d 134*0 bf 0 bf 0 bf
-0 bf 0 bf 0 bf 0 bf
-9*0 bf bf 3c 5*bf 85*0 3d 0
-0 3d 0 3d 3d 134*0 bf 0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 9*0 bf bf 3c 5*bf
-85*0 3d 0 3d 0 3d 0 3d
-134*0 bf 0 bf 0 bf 0 bf
-0 bf 0 bf 0 bf 9*0 bf
-bf 3c 5*bf 85*0 3d 0 3d 0
-0 3d 3d 134*0 bf 0 bf 0
-bf 0 bf 0 bf 0 bf 0
-bf 9*0 bf bf 3c 5*bf 86*0 3d
-0 3d 3d 0 3d 134*0 bf 0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 9*0 bf bf 3c 5*bf
-86*0 3d 0 3d 0 3d 3d 134*0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 0 bf 9*0 bf bf
-3c 5*bf 86*0 3d 3d 0 3d 0
-3d 134*0 bf 0 bf 0 bf 0
-bf 0 bf 0 bf 0 bf 9*0
-bf bf 3c 5*bf 86*0 3d 3d 0
-0 3d 3d 158*0 bf 90*0 bf 0
-0 bf bf 0 bf 158*0 bf 90*0
-bf 0 0 bf 0 bf bf 158*0
-bf 90*0 bf 0 bf 0 bf 0
-bf 158*0 bf 90*0 bf 0 bf 0
-0 bf bf 158*0 bf 91*0 bf 0
-bf bf 0 bf 158*0 bf 91*0 bf
-0 bf 0 bf bf 158*0 bf 91*0
-bf bf 0 bf 0 bf 158*0 bf
-91*0 bf bf 0 0 bf bf 249*0
-3c 0 0 3c 3c 0 3c 249*0
-3c 0 0 3c 0 3c 3c 249*0
-3c 0 3c 0 3c 0 3c 249*0
-3c 0 3c 0 0 3c 3c 250*0
-3c 0 3c 3c 0 3c 250*0 3c
-0 3c 0 3c 3c 250*0 3c 3c
-0 3c 0 3c 250*0 3c 3c 0
-0 3c 3c 249*0 bf 0 0 bf
-bf 0 bf 249*0 bf 0 0 bf
-0 bf bf 249*0 bf 0 bf 0
-bf 0 bf 249*0 bf 0 bf 0
-0 bf bf 250*0 bf 0 bf bf
-0 bf 250*0 bf 0 bf 0 bf
-bf 250*0 bf bf 0 bf 0 bf
-250*0 bf bf 0 0 bf bf 6274*0
+57*30 11*bf 3c 3c 3c 30 30 bf
+30 30 30 bf 30 30 30 bf
+30 bf 30 30 3c 30 3c 30
+3c 3c 30 3c 30 3c 30 3c
+3c 6*30 3c 6*30 3c 6*30 3c 6*30
+3c 6*30 3c 6*30 3c 6*30 3c 36*30
+3c 41*30 b8 30 bc 30 ba 30
+be 30 bb 30 b9 30 bd 4*bf
+5*30 34 3c 39 34 3c 34 34
+3c 57*30 11*bf 3c 3c 3c 30 30
+bf 30 bf 30 30 30 bf 30
+30 30 bf 30 30 3c 3c 30
+3c 30 3c 30 3c 3c 30 3c
+30 3c 6*30 3c 6*30 3c 6*30 3c
+6*30 3c 6*30 3c 6*30 3c 6*30 3c
+36*30 3c 41*30 b8 30 bc 30 ba
+30 be 30 bb 30 b9 30 bd
+4*bf 5*30 34 3c 39 34 3c 34
+34 3c 57*30 11*bf 3c 3c 3c 30
+30 bf 30 bf 5*30 bf 30 bf
+30 30 3c 3c 30 30 3c 3c
+30 3c 3c 30 30 3c 3c 6*30
+3c 6*30 3c 6*30 3c 6*30 3c 6*30
+3c 6*30 3c 6*30 3c 36*30 3c 41*30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 30 bf 9*30 bf bf
+3d 5*bf 68*30 bf bf bf 3c 5*30
+3c 30 3c 30 30 30 3c 30
+34 30 30 34 34 30 34 bf
+30 30 bf bf 30 bf 6*30 bf
+6*30 bf 6*30 bf 6*30 bf 6*30 bf
+6*30 bf 6*30 bf 36*30 bf 41*30 bf
+30 bf 30 bf 30 bf 30 bf
+30 bf 30 bf 9*30 bf bf 3d
+5*bf 68*30 bf bf bf 3c 5*30 3c
+30 30 30 3c 30 3c 30 34
+30 30 34 30 34 34 bf 30
+30 bf 30 bf bf 6*30 bf 6*30
+bf 6*30 bf 6*30 bf 6*30 bf 6*30
+bf 6*30 bf 36*30 bf 41*30 bf 30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 9*30 bf bf 3d 5*bf
+68*30 bf bf bf 3c 30 30 30
+3c 30 30 30 3c 30 30 30
+3c 30 34 30 34 30 34 30
+34 bf 30 bf 30 bf 30 bf
+6*30 bf 6*30 bf 6*30 bf 6*30 bf
+6*30 bf 6*30 bf 6*30 bf 36*30 bf
+41*30 bf 30 bf 30 bf 30 bf
+30 bf 30 bf 30 bf 9*30 bf
+bf 3d 5*bf 68*30 bf bf bf 3c
+30 30 30 3c 5*30 3c 30 3c
+30 34 30 34 30 30 34 34
+bf 30 bf 30 30 bf bf 6*30
+bf 6*30 bf 6*30 bf 6*30 bf 6*30
+bf 6*30 bf 6*30 bf 36*30 bf 41*30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 30 bf 9*30 bf bf
+3d 5*bf 68*30 bf bf bf 30 30
+3c 30 30 30 3c 30 3c 30
+30 30 3c 30 30 34 30 34
+34 30 34 30 bf 30 bf bf
+30 bf 6*30 bf 6*30 bf 6*30 bf
+6*30 bf 6*30 bf 6*30 bf 6*30 bf
+36*30 bf 41*30 bf 30 bf 30 bf
+30 bf 30 bf 30 bf 30 bf
+9*30 bf bf 3d 5*bf 68*30 bf bf
+bf 30 30 3c 30 30 30 3c
+30 30 30 3c 30 3c 30 30
+34 30 34 30 34 34 30 bf
+30 bf 30 bf bf 6*30 bf 6*30
+bf 6*30 bf 6*30 bf 6*30 bf 6*30
+bf 6*30 bf 36*30 bf 41*30 bf 30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 9*30 bf bf 3d 5*bf
+68*30 bf bf bf 30 30 3c 30
+3c 30 30 30 3c 30 30 30
+3c 30 30 34 34 30 34 30
+34 30 bf bf 30 bf 30 bf
+6*30 bf 6*30 bf 6*30 bf 6*30 bf
+6*30 bf 6*30 bf 6*30 bf 36*30 bf
+41*30 bf 30 bf 30 bf 30 bf
+30 bf 30 bf 30 bf 9*30 bf
+bf 3d 5*bf 68*30 bf bf bf 30
+30 3c 30 3c 5*30 3c 30 3c
+30 30 34 34 30 30 34 34
+30 bf bf 30 30 bf bf 6*30
+bf 6*30 bf 6*30 bf 6*30 bf 6*30
+bf 6*30 bf 6*30 bf 36*30 bf 41*30
+3c 30 3c 30 3c 30 3c 30
+3c 30 3c 30 3c 9*30 3c 3c
+30 5*3c 71*30 bf 5*30 bf 30 bf
+30 30 30 bf 30 31 30 30
+31 31 30 31 134*30 3c 30 3c
+30 3c 30 3c 30 3c 30 3c
+30 3c 9*30 3c 3c 30 5*3c 71*30
+bf 5*30 bf 30 30 30 bf 30
+bf 30 31 30 30 31 30 31
+31 134*30 3c 30 3c 30 3c 30
+3c 30 3c 30 3c 30 3c 9*30
+3c 3c 30 5*3c 71*30 bf 30 30
+30 bf 30 30 30 bf 30 30
+30 bf 30 31 30 31 30 31
+30 31 134*30 3c 30 3c 30 3c
+30 3c 30 3c 30 3c 30 3c
+9*30 3c 3c 30 5*3c 71*30 bf 30
+30 30 bf 5*30 bf 30 bf 30
+31 30 31 30 30 31 31 134*30
+3c 30 3c 30 3c 30 3c 30
+3c 30 3c 30 3c 9*30 3c 3c
+30 5*3c 73*30 bf 30 30 30 bf
+30 bf 30 30 30 bf 30 30
+31 30 31 31 30 31 134*30 3c
+30 3c 30 3c 30 3c 30 3c
+30 3c 30 3c 9*30 3c 3c 30
+5*3c 73*30 bf 30 30 30 bf 30
+30 30 bf 30 bf 30 30 31
+30 31 30 31 31 134*30 3c 30
+3c 30 3c 30 3c 30 3c 30
+3c 30 3c 9*30 3c 3c 30 5*3c
+73*30 bf 30 bf 30 30 30 bf
+30 30 30 bf 30 30 31 31
+30 31 30 31 134*30 3c 30 3c
+30 3c 30 3c 30 3c 30 3c
+30 3c 9*30 3c 3c 30 5*3c 73*30
+bf 30 bf 5*30 bf 30 bf 30
+30 31 31 30 30 31 31 134*30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 30 bf 9*30 bf bf
+3c 5*bf 85*30 3d 30 30 3d 3d
+30 3d 134*30 bf 30 bf 30 bf
+30 bf 30 bf 30 bf 30 bf
+9*30 bf bf 3c 5*bf 85*30 3d 30
+30 3d 30 3d 3d 134*30 bf 30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 9*30 bf bf 3c 5*bf
+85*30 3d 30 3d 30 3d 30 3d
+134*30 bf 30 bf 30 bf 30 bf
+30 bf 30 bf 30 bf 9*30 bf
+bf 3c 5*bf 85*30 3d 30 3d 30
+30 3d 3d 134*30 bf 30 bf 30
+bf 30 bf 30 bf 30 bf 30
+bf 9*30 bf bf 3c 5*bf 86*30 3d
+30 3d 3d 30 3d 134*30 bf 30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 9*30 bf bf 3c 5*bf
+86*30 3d 30 3d 30 3d 3d 134*30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 30 bf 9*30 bf bf
+3c 5*bf 86*30 3d 3d 30 3d 30
+3d 134*30 bf 30 bf 30 bf 30
+bf 30 bf 30 bf 30 bf 9*30
+bf bf 3c 5*bf 86*30 3d 3d 30
+30 3d 3d 158*30 bf 90*30 bf 30
+30 bf bf 30 bf 158*30 bf 90*30
+bf 30 30 bf 30 bf bf 158*30
+bf 90*30 bf 30 bf 30 bf 30
+bf 158*30 bf 90*30 bf 30 bf 30
+30 bf bf 158*30 bf 91*30 bf 30
+bf bf 30 bf 158*30 bf 91*30 bf
+30 bf 30 bf bf 158*30 bf 91*30
+bf bf 30 bf 30 bf 158*30 bf
+91*30 bf bf 30 30 bf bf 249*30
+3c 30 30 3c 3c 30 3c 249*30
+3c 30 30 3c 30 3c 3c 249*30
+3c 30 3c 30 3c 30 3c 249*30
+3c 30 3c 30 30 3c 3c 250*30
+3c 30 3c 3c 30 3c 250*30 3c
+30 3c 30 3c 3c 250*30 3c 3c
+30 3c 30 3c 250*30 3c 3c 30
+30 3c 3c 249*30 bf 30 30 bf
+bf 30 bf 249*30 bf 30 30 bf
+30 bf bf 249*30 bf 30 bf 30
+bf 30 bf 249*30 bf 30 bf 30
+30 bf bf 250*30 bf 30 bf bf
+30 bf 250*30 bf 30 bf 30 bf
+bf 250*30 bf bf 30 bf 30 bf
+250*30 bf bf 30 30 bf bf 6274*30
 21*30 5*38 8*30 5*38 b4 b2 b6 b3
 b1 b5 b8 ba be bb b9 bd
 b0 b4 b6 b3 b1 b5 b8 bc
@@ -3244,7 +3254,7 @@ b5 22*30 39 5*30 39 30 39 30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 37 3f 37 3f 37
-3f 30 b0 b0 30 34*0 21*30 5*38
+3f 30 b0 b0 56*30 5*38
 8*30 5*38 b4 b2 b6 b3 b1 b5
 b8 ba be bb b9 bd b0 b4
 b6 b3 b1 b5 b8 bc ba bb
@@ -3263,7 +3273,7 @@ ba be bb b9 3a b5 b5 22*30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 37 3f 37 3f 37 3f 30
-b0 b0 30 34*0 21*30 5*38 8*30 5*38
+b0 b0 56*30 5*38 8*30 5*38
 b4 b2 b6 b3 b1 b5 b8 ba
 be bb b9 bd b0 b4 b6 b3
 b1 b5 b8 bc ba bb b9 bd
@@ -3282,7 +3292,7 @@ bb b9 3a b5 b5 22*30 39 30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 37 3f 37 3f 37
-3f 30 b0 b0 30 34*0 21*30 5*38
+3f 30 b0 b0 56*30 5*38
 8*30 5*38 b4 b2 b6 b3 b1 b5
 b8 ba be bb b9 bd b0 b4
 b6 b3 b1 b5 b8 bc ba bb
@@ -3301,7 +3311,7 @@ ba be bb b9 3a b5 b5 22*30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 37 3f 37 3f 37 3f 30
-b0 b0 30 34*0 21*30 5*38 8*30 5*38
+b0 b0 56*30 5*38 8*30 5*38
 b4 b2 b6 b3 b1 b5 b8 ba
 be bb b9 bd b0 b4 b6 b3
 b1 b5 b8 bc ba bb b9 bd
@@ -3320,7 +3330,7 @@ bb b9 3a b5 b5 24*30 39 30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 37 3f 37 3f 37 3f 30
-b0 b0 30 34*0 21*30 5*38 8*30 5*38
+b0 b0 56*30 5*38 8*30 5*38
 b4 b2 b6 b3 b1 b5 b8 ba
 be bb b9 bd b0 b4 b6 b3
 b1 b5 b8 bc ba bb b9 bd
@@ -3339,7 +3349,7 @@ bb b9 3a b5 b5 24*30 39 30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 37 3f 37 3f 37 3f 30
-b0 b0 30 34*0 21*30 5*38 8*30 5*38
+b0 b0 56*30 5*38 8*30 5*38
 b4 b2 b6 b3 b1 b5 b8 ba
 be bb b9 bd b0 b4 b6 b3
 b1 b5 b8 bc ba bb b9 bd
@@ -3358,7 +3368,7 @@ bb b9 3a b5 b5 24*30 39 30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 37 3f 37 3f 37 3f 30
-b0 b0 30 34*0 21*30 5*38 8*30 5*38
+b0 b0 56*30 5*38 8*30 5*38
 b4 b2 b6 b3 b1 b5 b8 ba
 be bb b9 bd b0 b4 b6 b3
 b1 b5 b8 bc ba bb b9 bd
@@ -3376,7 +3386,7 @@ bb b9 3a b5 b5 24*30 39 30
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 33 3b 33
 3b 33 3b 33 3b 37 3f 37
-3f 37 3f 30 b0 b0 30 34*0
+3f 37 3f 30 b0 b0 35*30
 3c 30 30 18*3c 5*34 8*3c 5*34 42*30
 36 b9 b9 11*3c 10*30 3c 35 30 3c 30 3c 3c
 35 3c 35 30 3c 3c 35 3c 30 30 3c 3c 30 3c
@@ -3384,9 +3394,9 @@ bb b9 3a b5 b5 24*30 39 30
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 6*33 3c 6*33 3c 80 84 82
 86 81 85 a0 a4 a2 a6 a1
-a5 80 84 82 86 81 85 a0
-a4 a2 a6 a1 a5 e0 e4 e2
-e6 e1 e5 6*33 3c 30 30 35*0
+a5 80 84 82 86 81 85 80
+84 82 86 81 85 e0 e4 e2
+e6 e1 e5 6*33 3c 37*30
 3c 30 30 18*3c 5*34 8*3c 5*34 42*30
 36 b9 b9 11*3c 10*30 3c 35 30 3c 30 3c 3c
 35 30 3c 3c 35 3c 35 3c 30 30 3c 30 3c 3c
@@ -3394,9 +3404,9 @@ e6 e1 e5 6*33 3c 30 30 35*0
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 6*33 3c 6*33 3c 80 84 82
 86 81 85 a0 a4 a2 a6 a1
-a5 80 84 82 86 81 85 a0
-a4 a2 a6 a1 a5 e0 e4 e2
-e6 e1 e5 6*33 3c 30 30 35*0
+a5 80 84 82 86 81 85 80
+84 82 86 81 85 e0 e4 e2
+e6 e1 e5 6*33 3c 37*30
 3c 30 30 18*3c 5*34 8*3c 5*34 42*30
 36 b9 b9 11*3c 10*30 3c 35 30
 3c 3c 35 30 3c 3c 35 30
@@ -3405,9 +3415,9 @@ e6 e1 e5 6*33 3c 30 30 35*0
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 80 84 82 86 81 85 a0
 a4 a2 a6 a1 a5 a0 a4 a2
-a6 a1 a5 80 84 82 86 81
-85 e0 e4 e2 e6 e1 e5 6*33
-3c 30 30 35*0 3c 30 30 18*3c
+a6 a1 a5 a0 a4 a2 a6 a1
+a5 e0 e4 e2 e6 e1 e5 6*33
+3c 37*30 3c 30 30 18*3c
 5*34 8*3c 5*34 42*30 36 b9 b9 11*3c
 10*30 3c 35 30 3c 3c 35 30 3c 30 3c 3c
 35 3c 35 3c 30 3c 30 30 3c 3c 30 3c 30 3c
@@ -3415,9 +3425,9 @@ a6 a1 a5 80 84 82 86 81
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 80 84 82 86 81 85 a0
 a4 a2 a6 a1 a5 a0 a4 a2
-a6 a1 a5 80 84 82 86 81
-85 e0 e4 e2 e6 e1 e5 6*33
-3c 30 30 35*0 3c 30 30 18*3c
+a6 a1 a5 a0 a4 a2 a6 a1
+a5 e0 e4 e2 e6 e1 e5 6*33
+3c 37*30 3c 30 30 18*3c
 5*34 8*3c 5*34 42*30 36 b9 b9 11*3c
 10*30 30 3c 3c 35 30 3c 3c
 35 3c 35 30 3c 3c 35 30 3c 30 3c 3c 30 3c 3c
@@ -3425,9 +3435,9 @@ a6 a1 a5 80 84 82 86 81
 6*33 3c 6*33 3c 6*33 3c 6*33 3c
 6*33 3c 6*33 3c 80 84 82 86
 81 85 a0 a4 a2 a6 a1 a5
-80 84 82 86 81 85 a0 a4
-a2 a6 a1 a5 e0 e4 e2 e6
-e1 e5 6*33 3c 30 30 35*0 3c
+80 84 82 86 81 85 80 84
+82 86 81 85 e0 e4 e2 e6
+e1 e5 6*33 3c 37*30 3c
 30 30 18*3c 5*34 8*3c 5*34 42*30 36
 b9 b9 11*3c 10*30 30 3c 3c 35
 30 3c 3c 35 30 3c 3c 35
@@ -3436,9 +3446,9 @@ b9 b9 11*3c 10*30 30 3c 3c 35
 3c 6*33 3c 6*33 3c 6*33 3c 80
 84 82 86 81 85 a0 a4 a2
 a6 a1 a5 80 84 82 86 81
-85 a0 a4 a2 a6 a1 a5 e0
+85 80 84 82 86 81 85 e0
 e4 e2 e6 e1 e5 6*33 3c 30
-30 35*0 3c 30 30 18*3c 5*34 8*3c
+36*30 3c 30 30 18*3c 5*34 8*3c
 5*34 42*30 36 b9 b9 11*3c 10*30 30
 3c 3c 35 3c 35 30 3c 3c
 35 30 3c 3c 35 30 3c 3c 30 3c 30 3c 3c 30 30
@@ -3446,9 +3456,9 @@ e4 e2 e6 e1 e5 6*33 3c 30
 6*33 3c 6*33 3c 6*33 3c 6*33 3c
 6*33 3c 80 84 82 86 81 85
 a0 a4 a2 a6 a1 a5 a0 a4
-a2 a6 a1 a5 80 84 82 86
-81 85 e0 e4 e2 e6 e1 e5
-6*33 3c 30 30 35*0 3c 30 30
+a2 a6 a1 a5 a0 a4 a2 a6
+a1 a5 e0 e4 e2 e6 e1 e5
+6*33 3c 37*30 3c 30 30
 18*3c 5*34 8*3c 5*34 42*30 36 b9 b9
 11*3c 10*30 30 3c 3c 35 3c 35
 30 3c 30 3c 3c 35 3c 35 30 3c 3c 30 30 3c 3c 3c 30 30 3c
@@ -3456,9 +3466,9 @@ a2 a6 a1 a5 80 84 82 86
 3c 6*33 3c 6*33 3c 6*33 3c 6*33
 3c 80 84 82 86 81 85 a0
 a4 a2 a6 a1 a5 a0 a4 a2
-a6 a1 a5 80 84 82 86 81
-85 e0 e4 e2 e6 e1 e5 6*33
-3c 30 30 35*0 bf 3c 3c b8
+a6 a1 a5 a0 a4 a2 a6 a1
+a5 e0 e4 e2 e6 e1 e5 6*33
+3c 37*30 bf 3c 3c b8
 3b bc 3b ba 3b be 3b bb
 3b b9 3b bd 3b bc be bd
 3a b8 bc ba be bb 3b 3b
@@ -3469,8 +3479,8 @@ a6 a1 a5 80 84 82 86 81
 30 3b 30 30 3b 3b 30 3b
 3c bf bf 3c 3c bf 3c 6*a0
 3f 6*80 3f 6*e0 3f 6*e0 3f 6*e0
-3f 6*80 3f 6*a0 3f 30*30 6*0 3f
-3c 3c 35*0 bf 3c 3c b8 3b
+3f 6*80 3f 6*80 3f 30*30 6*0 3f
+3c 3c 35*30 bf 3c 3c b8 3b
 bc 3b ba 3b be 3b bb 3b
 b9 3b bd 3b bc be bd 3a
 b8 bc ba be bb 3b 3b 3c
@@ -3481,8 +3491,8 @@ b8 bc ba be bb 3b 3b 3c
 3b 30 30 3b 30 3b 3b 3c
 bf bf 3c bf 3c 3c 6*a0 3f
 6*80 3f 6*e0 3f 6*e0 3f 6*e0 3f
-6*80 3f 6*a0 3f 30*30 6*0 3f 3c
-3c 35*0 bf 3c 3c b8 3b bc
+6*80 3f 6*80 3f 30*30 6*0 3f 3c
+3c 35*30 bf 3c 3c b8 3b bc
 3b ba 3b be 3b bb 3b b9
 3b bd 3b bc be bd 3a b8
 bc ba be bb 3b 3b 3c 5*3b
@@ -3493,8 +3503,8 @@ bc ba be bb 3b 3b 3c 5*3b
 3b 30 3b 30 3b 30 3b 30
 3b 3c bf 3c bf 3c bf 3c
 6*a0 3f 6*80 3f 6*e0 3f 6*e0 3f
-6*e0 3f 6*a0 3f 6*80 3f 30*30 6*0
-3f 3c 3c 35*0 bf 3c 3c b8
+6*e0 3f 6*a0 3f 6*a0 3f 30*30 6*0
+3f 3c 3c 35*30 bf 3c 3c b8
 3b bc 3b ba 3b be 3b bb
 3b b9 3b bd 3b bc be bd
 3a b8 bc ba be bb 3b 3b
@@ -3505,8 +3515,8 @@ bc ba be bb 3b 3b 3c 5*3b
 30 3b 30 3b 30 30 3b 3b
 3c bf 3c bf bf 3c 3c 6*a0
 3f 6*80 3f 6*e0 3f 6*e0 3f 6*e0
-3f 6*a0 3f 6*80 3f 30*30 6*0 3f
-3c 3c 35*0 bf 3c 3c b8 3b
+3f 6*a0 3f 6*a0 3f 30*30 6*0 3f
+3c 3c 35*30 bf 3c 3c b8 3b
 bc 3b ba 3b be 3b bb 3b
 b9 3b bd 3b bc be bd 3a
 b8 bc ba be bb 3b 3b 3c
@@ -3517,8 +3527,8 @@ b8 bc ba be bb 3b 3b 3c
 bf 3b 30 30 3b 30 3b 3b
 30 3b bf 3c bf 3c 3c bf
 3c 6*a0 3f 6*80 3f 6*e0 3f 6*e0
-3f 6*e0 3f 6*80 3f 6*a0 3f 30*30
-6*0 3f 3c 3c 35*0 bf 3c 3c
+3f 6*e0 3f 6*80 3f 6*80 3f 30*30
+6*0 3f 3c 3c 35*30 bf 3c 3c
 b8 3b bc 3b ba 3b be 3b
 bb 3b b9 3b bd 3b bc be
 bd 3a b8 bc ba be bb 3b
@@ -3529,8 +3539,8 @@ bf 3b 30 30 bf 3b 30 30
 bf 3b 30 3b 30 30 3b 30
 3b 30 3b 3b bf 3c bf 3c
 bf 3c 3c 6*a0 3f 6*80 3f 6*e0
-3f 6*e0 3f 6*e0 3f 6*80 3f 6*a0
-3f 30*30 6*0 3f 3c 3c 35*0 bf
+3f 6*e0 3f 6*e0 3f 6*80 3f 6*80
+3f 30*30 6*0 3f 3c 3c 35*30 bf
 3c 3c b8 3b bc 3b ba 3b
 be 3b bb 3b b9 3b bd 3b
 bc be bd 3a b8 bc ba be
@@ -3542,8 +3552,8 @@ bf 3b 30 30 bf 3b 30 30
 3b 3b 30 3b 30 3b bf 3c
 3c bf 3c bf 3c 6*a0 3f 6*80
 3f 6*e0 3f 6*e0 3f 6*e0 3f 6*a0
-3f 6*80 3f 30*30 6*0 3f 3c 3c
-35*0 bf 3c 3c b8 3b bc 3b
+3f 6*a0 3f 30*30 6*0 3f 3c 3c
+35*30 bf 3c 3c b8 3b bc 3b
 ba 3b be 3b bb 3b b9 3b
 bd 3b bc be bd 3a b8 bc
 ba be bb 3b 3b 3c 5*3b 34
@@ -3554,467 +3564,468 @@ ba be bb 3b 3b 3c 5*3b 34
 3b 30 30 3b 3b bf 3c 3c
 bf bf 3c 3c 6*a0 3f 6*80 3f
 6*e0 3f 6*e0 3f 6*e0 3f 6*a0 3f
-6*80 3f 30*30 6*0 3f 3c 3c 36*0
+6*a0 3f 30*30 6*0 3f 3c 3c 36*30
 bf bf 30 3f 30 3f 30 3f
 30 3f 30 3f 30 3f 30 3f
 b8 ba b9 3e 5*30 3f 3f 34
 5*3f 5*30 42*bf 3c 3c 3c 7*30 3c
 3c 3c 34 b8 bc ba be bb
-b9 bd bc be bd 3f 3c 3c 0 3c 0
-3f 3c 3f 3c 3c 0 3f 3c
+b9 bd bc be bd 3f 3c 3c 30 3c 30
+3f 3c 3f 3c 3c 30 3f 3c
 3f 3c 3c 3f 3f 3c 3f 39
-0 0 39 39 0 39 6*30 33
+30 30 39 39 30 39 6*30 33
 6*30 33 6*30 33 6*30 33 6*30 33
 6*30 33 6*30 33 30*3c 6*30 33 bf
-bf 36*0 bf bf 30 3f 30 3f
+bf 36*30 bf bf 30 3f 30 3f
 30 3f 30 3f 30 3f 30 3f
 30 3f b8 ba b9 3e 5*30 3f
 3f 34 5*3f 5*30 42*bf 3c 3c 3c
 7*30 3c 3c 3c 34 b8 bc ba
 be bb b9 bd bc be bd 3f
-3c 3c 0 3c 0 3f 3c 3c 0 3f 3c
+3c 3c 30 3c 30 3f 3c 3c 30 3f 3c
 3f 3c 3f 3c 3c 3f 3c 3f
-3f 39 0 0 39 0 39 39
+3f 39 30 30 39 30 39 39
 6*30 33 6*30 33 6*30 33 6*30 33
 6*30 33 6*30 33 6*30 33 30*3c 6*30
-33 bf bf 36*0 bf bf 30 3f
+33 bf bf 36*30 bf bf 30 3f
 30 3f 30 3f 30 3f 30 3f
 30 3f 30 3f b8 ba b9 3e
 5*30 3f 3f 34 5*3f 5*30 42*bf 3c
 3c 3c 7*30 3c 3c 3c 34 b8
 bc ba be bb b9 bd bc be
-bd 3f 3c 3c 0 3f 3c 3c
-0 3f 3c 3c 0 3f 3c 3f
-3c 3f 3c 3f 3c 3f 39 0
-39 0 39 0 39 6*30 33 6*30
+bd 3f 3c 3c 30 3f 3c 3c
+30 3f 3c 3c 30 3f 3c 3f
+3c 3f 3c 3f 3c 3f 39 30
+39 30 39 30 39 6*30 33 6*30
 33 6*30 33 6*30 33 6*30 33 6*30
 33 6*30 33 30*3c 6*30 33 bf bf
-36*0 bf bf 30 3f 30 3f 30
+36*30 bf bf 30 3f 30 3f 30
 3f 30 3f 30 3f 30 3f 30
 3f b8 ba b9 3e 5*30 3f 3f
 34 5*3f 5*30 42*bf 3c 3c 3c 7*30
 3c 3c 3c 34 b8 bc ba be
 bb b9 bd bc be bd 3f 3c
-3c 0 3f 3c 3c 0 3c 0 3f 3c 3f
+3c 30 3f 3c 3c 30 3c 30 3f 3c 3f
 3c 3f 3c 3f 3c 3c 3f 3f
-39 0 39 0 0 39 39 6*30
+39 30 39 30 30 39 39 6*30
 33 6*30 33 6*30 33 6*30 33 6*30
 33 6*30 33 6*30 33 30*3c 6*30 33
-bf bf 36*0 bf bf 30 3f 30
+bf bf 36*30 bf bf 30 3f 30
 3f 30 3f 30 3f 30 3f 30
 3f 30 3f b8 ba b9 3e 5*30
 3f 3f 34 5*3f 5*30 42*bf 3c 3c
 3c 7*30 3c 3c 3c 34 b8 bc
 ba be bb b9 bd bc be bd
-3c 0 3f 3c 3c 0 3f 3c
-3f 3c 3c 0 3f 3c 3c 3f
-3c 3f 3f 3c 3f 0 39 0
-39 39 0 39 6*30 33 6*30 33
+3c 30 3f 3c 3c 30 3f 3c
+3f 3c 3c 30 3f 3c 3c 3f
+3c 3f 3f 3c 3f 30 39 30
+39 39 30 39 6*30 33 6*30 33
 6*30 33 6*30 33 6*30 33 6*30 33
-6*30 33 30*3c 6*30 33 bf bf 36*0
+6*30 33 30*3c 6*30 33 bf bf 36*30
 bf bf 30 3f 30 3f 30 3f
 30 3f 30 3f 30 3f 30 3f
 b8 ba b9 3e 5*30 3f 3f 34
 5*3f 5*30 42*bf 3c 3c 3c 7*30 3c
 3c 3c 34 b8 bc ba be bb
-b9 bd bc be bd 3c 0 3f
-3c 3c 0 3f 3c 3c 0 3f
+b9 bd bc be bd 3c 30 3f
+3c 3c 30 3f 3c 3c 30 3f
 3c 3f 3c 3c 3f 3c 3f 3c
-3f 3f 0 39 0 39 0 39
+3f 3f 30 39 30 39 30 39
 39 6*30 33 6*30 33 6*30 33 6*30
 33 6*30 33 6*30 33 6*30 33 30*3c
-6*30 33 bf bf 36*0 bf bf 30
+6*30 33 bf bf 36*30 bf bf 30
 3f 30 3f 30 3f 30 3f 30
 3f 30 3f 30 3f b8 ba b9
 3e 5*30 3f 3f 34 5*3f 5*30 42*bf
 3c 3c 3c 7*30 3c 3c 3c 34
 b8 bc ba be bb b9 bd bc
-be bd 3c 0 3f 3c 3f 3c
-3c 0 3f 3c 3c 0 3f 3c
-3c 3f 3f 3c 3f 3c 3f 0
-39 39 0 39 0 39 6*30 33
+be bd 3c 30 3f 3c 3f 3c
+3c 30 3f 3c 3c 30 3f 3c
+3c 3f 3f 3c 3f 3c 3f 30
+39 39 30 39 30 39 6*30 33
 6*30 33 6*30 33 6*30 33 6*30 33
 6*30 33 6*30 33 30*3c 6*30 33 bf
-bf 36*0 bf bf 30 3f 30 3f
+bf 36*30 bf bf 30 3f 30 3f
 30 3f 30 3f 30 3f 30 3f
 30 3f b8 ba b9 3e 5*30 3f
 3f 34 5*3f 5*30 42*bf 3c 3c 3c
 7*30 3c 3c 3c 34 b8 bc ba
 be bb b9 bd bc be bd 3c
-0 3f 3c 3f 3c 3c 0 3c 0 3f 3c
+30 3f 3c 3f 3c 3c 30 3c 30 3f 3c
 3f 3c 3c 3f 3f 3c 3c 3f
-3f 0 39 39 0 0 39 39
+3f 30 39 39 30 30 39 39
 6*30 33 6*30 33 6*30 33 6*30 33
 6*30 33 6*30 33 6*30 33 30*3c 6*30
-33 bf bf 38*0 3c 30 3c 30
+33 bf bf 38*30 3c 30 3c 30
 3c 30 3c 30 3c 30 3c 30
 3c 5*30 5*3c 30 30 3c 5*30 5*3c
-42*0 bf bf bf 7*3c 11*30 b8 ba
-b9 31 bf bf 0 bf 0 31 bf 31 bf
-bf 0 31 bf 30 bf bf 30
-30 bf 30 3d 0 0 3d 3d
-0 3d 6*3c a0 6*3c 80 6*3c e0
-6*3c e0 6*3c e0 6*3c 80 6*3c a0
-30*bf 6*3c 41*0 3c 30 3c 30
+42*30 bf bf bf 7*3c 11*30 b8 ba
+b9 31 bf bf 30 bf 30 31 bf 31 bf
+bf 30 31 bf 30 bf bf 30
+30 bf 30 3d 30 30 3d 3d
+30 3d 6*3c a0 6*3c 80 6*3c e0
+6*3c e0 6*3c e0 6*3c 80 6*3c 80
+30*bf 6*3c 0 40*30 3c 30 3c 30
 3c 30 3c 30 3c 30 3c 30
 3c 5*30 5*3c 30 30 3c 5*30 5*3c
-42*0 bf bf bf 7*3c 11*30 b8 ba
-b9 31 bf bf 0 bf 0 31 bf bf 0
+42*30 bf bf bf 7*3c 11*30 b8 ba
+b9 31 bf bf 30 bf 30 31 bf bf 30
 31 bf 31 bf 30 bf bf 30
-bf 30 30 3d 0 0 3d 0
+bf 30 30 3d 30 30 3d 30
 3d 3d 6*3c a0 6*3c 80 6*3c e0
-6*3c e0 6*3c e0 6*3c 80 6*3c a0
-30*bf 6*3c 41*0 3c 30 3c 30
+6*3c e0 6*3c e0 6*3c 80 6*3c 80
+30*bf 6*3c 0 40*30 3c 30 3c 30
 3c 30 3c 30 3c 30 3c 30
 3c 5*30 5*3c 30 30 3c 5*30 5*3c
-42*0 bf bf bf 7*3c 11*30 b8 ba
-b9 31 bf bf 0 31 bf bf
-0 31 bf bf 0 31 bf 30
-bf 30 bf 30 bf 30 3d 0
-3d 0 3d 0 3d 6*3c a0 6*3c
+42*30 bf bf bf 7*3c 11*30 b8 ba
+b9 31 bf bf 30 31 bf bf
+30 31 bf bf 30 31 bf 30
+bf 30 bf 30 bf 30 3d 30
+3d 30 3d 30 3d 6*3c a0 6*3c
 80 6*3c e0 6*3c e0 6*3c e0 6*3c
-a0 6*3c 80 30*bf 6*3c 41*0 3c
+a0 6*3c a0 30*bf 6*3c 0 40*30 3c
 30 3c 30 3c 30 3c 30 3c
 30 3c 30 3c 5*30 5*3c 30 30
-3c 5*30 5*3c 42*0 bf bf bf 7*3c
-11*30 b8 ba b9 31 bf bf 0
-31 bf bf 0 bf 0 31 bf 31 bf 30
-bf 30 bf bf 30 30 3d 0
-3d 0 0 3d 3d 6*3c a0 6*3c
+3c 5*30 5*3c 42*30 bf bf bf 7*3c
+11*30 b8 ba b9 31 bf bf 30
+31 bf bf 30 bf 30 31 bf 31 bf 30
+bf 30 bf bf 30 30 3d 30
+3d 30 30 3d 3d 6*3c a0 6*3c
 80 6*3c e0 6*3c e0 6*3c e0 6*3c
-a0 6*3c 80 30*bf 6*3c 41*0 3c
+a0 6*3c a0 30*bf 6*3c 0 40*30 3c
 30 3c 30 3c 30 3c 30 3c
 30 3c 30 3c 5*30 5*3c 30 30
-3c 5*30 5*3c 42*0 bf bf bf 7*3c
-11*30 b8 ba b9 bf 0 31 bf
-bf 0 31 bf 31 bf bf 0
+3c 5*30 5*3c 42*30 bf bf bf 7*3c
+11*30 b8 ba b9 bf 30 31 bf
+bf 30 31 bf 31 bf bf 30
 31 bf bf 30 bf 30 30 bf
-30 0 3d 0 3d 3d 0 3d
+30 30 3d 30 3d 3d 30 3d
 6*3c a0 6*3c 80 6*3c e0 6*3c e0
-6*3c e0 6*3c 80 6*3c a0 30*bf 6*3c
-41*0 3c 30 3c 30 3c 30
+6*3c e0 6*3c 80 6*3c 80 30*bf 6*3c
+0 40*30 3c 30 3c 30 3c 30
 3c 30 3c 30 3c 30 3c 5*30
-5*3c 30 30 3c 5*30 5*3c 42*0 bf
+5*3c 30 30 3c 5*30 5*3c 42*30 bf
 bf bf 7*3c 11*30 b8 ba b9 bf
-0 31 bf bf 0 31 bf bf
-0 31 bf 31 bf bf 30 bf
-30 bf 30 30 0 3d 0 3d
-0 3d 3d 6*3c a0 6*3c 80 6*3c
+30 31 bf bf 30 31 bf bf
+30 31 bf 31 bf bf 30 bf
+30 bf 30 30 30 3d 30 3d
+30 3d 3d 6*3c a0 6*3c 80 6*3c
 e0 6*3c e0 6*3c e0 6*3c 80 6*3c
-a0 30*bf 6*3c 41*0 3c 30 3c
+80 30*bf 6*3c 0 40*30 3c 30 3c
 30 3c 30 3c 30 3c 30 3c
 30 3c 5*30 5*3c 30 30 3c 5*30
-5*3c 42*0 bf bf bf 7*3c 11*30 b8
-ba b9 bf 0 31 bf 31 bf
-bf 0 31 bf bf 0 31 bf
-bf 30 30 bf 30 bf 30 0
-3d 3d 0 3d 0 3d 6*3c a0
+5*3c 42*30 bf bf bf 7*3c 11*30 b8
+ba b9 bf 30 31 bf 31 bf
+bf 30 31 bf bf 30 31 bf
+bf 30 30 bf 30 bf 30 30
+3d 3d 30 3d 30 3d 6*3c a0
 6*3c 80 6*3c e0 6*3c e0 6*3c e0
-6*3c a0 6*3c 80 30*bf 6*3c 41*0
+6*3c a0 6*3c a0 30*bf 6*3c 0 40*30
 3c 30 3c 30 3c 30 3c 30
 3c 30 3c 30 3c 5*30 5*3c 30
-30 3c 5*30 5*3c 42*0 bf bf bf
-7*3c 11*30 b8 ba b9 bf 0 31
-bf 31 bf bf 0 bf 0 31 bf 31 bf
-bf 30 30 bf bf 30 30 0
-3d 3d 0 0 3d 3d 6*3c a0
+30 3c 5*30 5*3c 42*30 bf bf bf
+7*3c 11*30 b8 ba b9 bf 30 31
+bf 31 bf bf 30 bf 30 31 bf 31 bf
+bf 30 30 bf bf 30 30 30
+3d 3d 30 30 3d 3d 6*3c a0
 6*3c 80 6*3c e0 6*3c e0 6*3c e0
-6*3c a0 6*3c 80 30*bf 6*3c 41*0
+6*3c a0 6*3c a0 30*bf 6*3c 0 40*30
 bf 3c bf 3c bf 3c bf 3c
 bf 3c bf 3c bf 5*3c 5*bf 3c
-3c 38 5*3c 5*bf 45*0 7*bf 11*3c 30
-30 30 3d 5*0 3d 0 3d 0
-0 0 3d 0 3c 0 0 3c
-3c 0 3c 30 0 0 30 30
-0 30 6*bf 30 6*bf 30 6*bf 30
-6*bf 30 6*bf 30 6*bf 30 6*bf 30
-30*0 6*bf 30 40*0 bf 3c bf 3c
-bf 3c bf 3c bf 3c bf 3c
-bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
-45*0 7*bf 11*3c 30 30 30 3d 5*0
-3d 0 0 0 3d 0 3d 0
-3c 0 0 3c 0 3c 3c 30
-0 0 30 0 30 30 6*bf 30
-6*bf 30 6*bf 30 6*bf 30 6*bf 30
-6*bf 30 6*bf 30 30*0 6*bf 30 40*0
-bf 3c bf 3c bf 3c bf 3c
-bf 3c bf 3c bf 5*3c 5*bf 3c
-3c 38 5*3c 5*bf 45*0 7*bf 11*3c 30
-30 30 3d 0 0 0 3d 0
-0 0 3d 0 0 0 3d 0
-3c 0 3c 0 3c 0 3c 30
-0 30 0 30 0 30 6*bf 30
-6*bf 30 6*bf 30 6*bf 30 6*bf 30
-6*bf 30 6*bf 30 30*0 6*bf 30 40*0
-bf 3c bf 3c bf 3c bf 3c
-bf 3c bf 3c bf 5*3c 5*bf 3c
-3c 38 5*3c 5*bf 45*0 7*bf 11*3c 30
-30 30 3d 0 0 0 3d 5*0
-3d 0 3d 0 3c 0 3c 0
-0 3c 3c 30 0 30 0 0
+3c 38 5*3c 5*bf 45*30 7*bf 11*3c 30
+30 30 3d 5*30 3d 30 3d 30
+30 30 3d 30 3c 30 30 3c
+3c 30 3c 5*30
 30 30 6*bf 30 6*bf 30 6*bf 30
 6*bf 30 6*bf 30 6*bf 30 6*bf 30
-30*0 6*bf 30 40*0 bf 3c bf 3c
+30*30 6*bf 41*30 bf 3c bf 3c
 bf 3c bf 3c bf 3c bf 3c
 bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
-45*0 7*bf 11*3c 30 30 30 0 0
-3d 0 0 0 3d 0 3d 0
-0 0 3d 0 0 3c 0 3c
-3c 0 3c 0 30 0 30 30
-0 30 6*bf 30 6*bf 30 6*bf 30
+45*30 7*bf 11*3c 30 30 30 3d 5*30
+3d 30 30 30 3d 30 3d 30
+3c 30 30 3c 30 3c 3c 30
+6*30 6*bf 30
 6*bf 30 6*bf 30 6*bf 30 6*bf 30
-30*0 6*bf 30 40*0 bf 3c bf 3c
+6*bf 30 6*bf 31*30 6*bf 41*30
 bf 3c bf 3c bf 3c bf 3c
-bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
-45*0 7*bf 11*3c 30 30 30 0 0
-3d 0 0 0 3d 0 0 0
-3d 0 3d 0 0 3c 0 3c
-0 3c 3c 0 30 0 30 0
+bf 3c bf 3c bf 5*3c 5*bf 3c
+3c 38 5*3c 5*bf 45*30 7*bf 11*3c 30
+30 30 3d 30 30 30 3d 30
+30 30 3d 30 30 30 3d 30
+3c 30 3c 30 3c 30 3c 30
+6*30 6*bf 30
+6*bf 30 6*bf 30 6*bf 30 6*bf 30
+6*bf 30 6*bf 31*30 6*bf 41*30
+bf 3c bf 3c bf 3c bf 3c
+bf 3c bf 3c bf 5*3c 5*bf 3c
+3c 38 5*3c 5*bf 45*30 7*bf 11*3c 30
+30 30 3d 30 30 30 3d 5*30
+3d 30 3d 30 3c 30 3c 30
+30 3c 3c 5*30
 30 30 6*bf 30 6*bf 30 6*bf 30
 6*bf 30 6*bf 30 6*bf 30 6*bf 30
-30*0 6*bf 30 40*0 bf 3c bf 3c
+30*30 6*bf 41*30 bf 3c bf 3c
 bf 3c bf 3c bf 3c bf 3c
 bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
-45*0 7*bf 11*3c 30 30 30 0 0
-3d 0 3d 0 0 0 3d 0
-0 0 3d 0 0 3c 3c 0
-3c 0 3c 0 30 30 0 30
-0 30 6*bf 30 6*bf 30 6*bf 30
+45*30 7*bf 11*3c 5*30
+3d 30 30 30 3d 30 3d 30
+30 30 3d 30 30 3c 30 3c
+3c 30 3c 5*30
+30 30 6*bf 30 6*bf 30 6*bf 30
 6*bf 30 6*bf 30 6*bf 30 6*bf 30
-30*0 6*bf 30 40*0 bf 3c bf 3c
+30*30 6*bf 41*30 bf 3c bf 3c
 bf 3c bf 3c bf 3c bf 3c
 bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
-45*0 7*bf 11*3c 30 30 30 0 0
-3d 0 3d 5*0 3d 0 3d 0
-0 3c 3c 0 0 3c 3c 0
-30 30 0 0 30 30 6*bf 30
+45*30 7*bf 11*3c 5*30
+3d 30 30 30 3d 30 30 30
+3d 30 3d 30 30 3c 30 3c
+30 3c 3c 5*30
+30 30 6*bf 30 6*bf 30 6*bf 30
 6*bf 30 6*bf 30 6*bf 30 6*bf 30
-6*bf 30 6*bf 30 30*0 6*bf 30 41*0
-b8 0 bc 0 ba 0 be 0
-bb 0 b9 0 bd 4*bf 5*0 34
-3c 39 34 3c 34 34 3c 57*0
-11*bf 3c 3c 3c 30 5*0 30 0
-30 0 0 0 30 0 3c 0
-0 3c 3c 0 3c 3c 0 0
-3c 3c 0 3c 6*0 3c 6*0 3c
-6*0 3c 6*0 3c 6*0 3c 6*0 3c
-6*0 3c 36*0 3c 41*0 b8 0 bc
-0 ba 0 be 0 bb 0 b9
-0 bd 4*bf 5*0 34 3c 39 34
-3c 34 34 3c 57*0 11*bf 3c 3c
-3c 30 5*0 30 0 0 0 30
-0 30 0 3c 0 0 3c 0
-3c 3c 3c 0 0 3c 0 3c
-3c 6*0 3c 6*0 3c 6*0 3c 6*0
-3c 6*0 3c 6*0 3c 6*0 3c 36*0
-3c 41*0 b8 0 bc 0 ba 0
-be 0 bb 0 b9 0 bd 4*bf
-5*0 34 3c 39 34 3c 34 34
-3c 57*0 11*bf 3c 3c 3c 30 0
-0 0 30 0 0 0 30 0
-0 0 30 0 3c 0 3c 0
-3c 0 3c 3c 0 3c 0 3c
-0 3c 6*0 3c 6*0 3c 6*0 3c
-6*0 3c 6*0 3c 6*0 3c 6*0 3c
-36*0 3c 41*0 b8 0 bc 0 ba
-0 be 0 bb 0 b9 0 bd
-4*bf 5*0 34 3c 39 34 3c 34
-34 3c 57*0 11*bf 3c 3c 3c 30
-0 0 0 30 5*0 30 0 30
-0 3c 0 3c 0 0 3c 3c
-3c 0 3c 0 0 3c 3c 6*0
-3c 6*0 3c 6*0 3c 6*0 3c 6*0
-3c 6*0 3c 6*0 3c 36*0 3c 41*0
-b8 0 bc 0 ba 0 be 0
-bb 0 b9 0 bd 4*bf 5*0 34
-3c 39 34 3c 34 34 3c 57*0
-11*bf 3c 3c 3c 0 0 30 0
-0 0 30 0 30 0 0 0
-30 0 0 3c 0 3c 3c 0
-3c 0 3c 0 3c 3c 0 3c
-6*0 3c 6*0 3c 6*0 3c 6*0 3c
-6*0 3c 6*0 3c 6*0 3c 36*0 3c
-41*0 b8 0 bc 0 ba 0 be
-0 bb 0 b9 0 bd 4*bf 5*0
+30*30 6*bf 41*30 bf 3c bf 3c
+bf 3c bf 3c bf 3c bf 3c
+bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
+45*30 7*bf 11*3c 5*30
+3d 30 3d 30 30 30 3d 30
+30 30 3d 30 30 3c 3c 30
+3c 30 3c 5*30
+30 30 6*bf 30 6*bf 30 6*bf 30
+6*bf 30 6*bf 30 6*bf 30 6*bf 30
+30*30 6*bf 41*30 bf 3c bf 3c
+bf 3c bf 3c bf 3c bf 3c
+bf 5*3c 5*bf 3c 3c 38 5*3c 5*bf
+45*30 7*bf 11*3c 5*30
+3d 30 3d 5*30 3d 30 3d 30
+30 3c 3c 30 30 3c 3c 30
+6*30 6*bf 30
+6*bf 30 6*bf 30 6*bf 30 6*bf 30
+6*bf 30 6*bf 31*30 6*bf 42*30
+b8 30 bc 30 ba 30 be 30
+bb 30 b9 30 bd 4*bf 5*30 34
+3c 39 34 3c 34 34 3c 57*30
+11*bf 3c 3c 3c 8*30
+6*30 3c 30
+30 3c 3c 30 3c 3c 30 30
+3c 3c 30 3c 6*30 3c 6*30 3c
+6*30 3c 6*30 3c 6*30 3c 6*30 3c
+6*30 3c 36*30 3c 41*30 b8 30 bc
+30 ba 30 be 30 bb 30 b9
+30 bd 4*bf 5*30 34 3c 39 34
+3c 34 34 3c 57*30 11*bf 3c 3c
+3c 11*30
+30 30 30 3c 30 30 3c 30
+3c 3c 3c 30 30 3c 30 3c
+3c 6*30 3c 6*30 3c 6*30 3c 6*30
+3c 6*30 3c 6*30 3c 6*30 3c 36*30
+3c 41*30 b8 30 bc 30 ba 30
+be 30 bb 30 b9 30 bd 4*bf
+5*30 34 3c 39 34 3c 34 34
+3c 57*30 11*bf 3c 3c 3c 30 30
+8*30
+4*30 3c 30 3c 30
+3c 30 3c 3c 30 3c 30 3c
+30 3c 6*30 3c 6*30 3c 6*30 3c
+6*30 3c 6*30 3c 6*30 3c 6*30 3c
+36*30 3c 41*30 b8 30 bc 30 ba
+30 be 30 bb 30 b9 30 bd
+4*bf 5*30 34 3c 39 34 3c 34
+34 3c 57*30 11*bf 3c 3c 3c 30
+12*30
+30 3c 30 3c 30 30 3c 3c
+3c 30 3c 30 30 3c 3c 6*30
+3c 6*30 3c 6*30 3c 6*30 3c 6*30
+3c 6*30 3c 6*30 3c 36*30 3c 41*30
+b8 30 bc 30 ba 30 be 30
+bb 30 b9 30 bd 4*bf 5*30 34
+3c 39 34 3c 34 34 3c 57*30
+11*bf 3c 3c 3c 4*30
+8*30
+30 30 30 3c 30 3c 3c 30
+3c 30 3c 30 3c 3c 30 3c
+6*30 3c 6*30 3c 6*30 3c 6*30 3c
+6*30 3c 6*30 3c 6*30 3c 36*30 3c
+41*30 b8 30 bc 30 ba 30 be
+30 bb 30 b9 30 bd 4*bf 5*30
 34 3c 39 34 3c 34 34 3c
-57*0 11*bf 3c 3c 3c 0 0 30
-0 0 0 30 0 0 0 30
-0 30 0 0 3c 0 3c 0
-3c 3c 0 3c 0 3c 0 3c
-3c 6*0 3c 6*0 3c 6*0 3c 6*0
-3c 6*0 3c 6*0 3c 6*0 3c 36*0
-3c 41*0 b8 0 bc 0 ba 0
-be 0 bb 0 b9 0 bd 4*bf
-5*0 34 3c 39 34 3c 34 34
-3c 57*0 11*bf 3c 3c 3c 0 0
-30 0 30 0 0 0 30 0
-0 0 30 0 0 3c 3c 0
-3c 0 3c 0 3c 3c 0 3c
-0 3c 6*0 3c 6*0 3c 6*0 3c
-6*0 3c 6*0 3c 6*0 3c 6*0 3c
-36*0 3c 41*0 b8 0 bc 0 ba
-0 be 0 bb 0 b9 0 bd
-4*bf 5*0 34 3c 39 34 3c 34
-34 3c 57*0 11*bf 3c 3c 3c 0
-0 30 0 30 5*0 30 0 30
-0 0 3c 3c 0 0 3c 3c
-0 3c 3c 0 0 3c 3c 6*0
-3c 6*0 3c 6*0 3c 6*0 3c 6*0
-3c 6*0 3c 6*0 3c 36*0 3c 41*0
-30 0 30 0 30 0 30 0
-30 0 30 0 30 9*0 30 30
-3d 5*30 68*0 bf bf bf 3c 5*0
-3c 0 3c 0 0 0 3c 0
-34 0 0 34 34 0 34 bf
-0 0 bf bf 0 bf 6*0 bf
-6*0 bf 6*0 bf 6*0 bf 6*0 bf
-6*0 bf 6*0 bf 36*0 bf 41*0 30
-0 30 0 30 0 30 0 30
-0 30 0 30 9*0 30 30 3d
-5*30 68*0 bf bf bf 3c 5*0 3c
-0 0 0 3c 0 3c 0 34
-0 0 34 0 34 34 bf 0
-0 bf 0 bf bf 6*0 bf 6*0
-bf 6*0 bf 6*0 bf 6*0 bf 6*0
-bf 6*0 bf 36*0 bf 41*0 30 0
-30 0 30 0 30 0 30 0
-30 0 30 9*0 30 30 3d 5*30
-68*0 bf bf bf 3c 0 0 0
-3c 0 0 0 3c 0 0 0
-3c 0 34 0 34 0 34 0
-34 bf 0 bf 0 bf 0 bf
-6*0 bf 6*0 bf 6*0 bf 6*0 bf
-6*0 bf 6*0 bf 6*0 bf 36*0 bf
-41*0 30 0 30 0 30 0 30
-0 30 0 30 0 30 9*0 30
-30 3d 5*30 68*0 bf bf bf 3c
-0 0 0 3c 5*0 3c 0 3c
-0 34 0 34 0 0 34 34
-bf 0 bf 0 0 bf bf 6*0
-bf 6*0 bf 6*0 bf 6*0 bf 6*0
-bf 6*0 bf 6*0 bf 36*0 bf 41*0
-30 0 30 0 30 0 30 0
-30 0 30 0 30 9*0 30 30
-3d 5*30 68*0 bf bf bf 0 0
-3c 0 0 0 3c 0 3c 0
-0 0 3c 0 0 34 0 34
-34 0 34 0 bf 0 bf bf
-0 bf 6*0 bf 6*0 bf 6*0 bf
-6*0 bf 6*0 bf 6*0 bf 6*0 bf
-36*0 bf 41*0 30 0 30 0 30
-0 30 0 30 0 30 0 30
-9*0 30 30 3d 5*30 68*0 bf bf
-bf 0 0 3c 0 0 0 3c
-0 0 0 3c 0 3c 0 0
-34 0 34 0 34 34 0 bf
-0 bf 0 bf bf 6*0 bf 6*0
-bf 6*0 bf 6*0 bf 6*0 bf 6*0
-bf 6*0 bf 36*0 bf 41*0 30 0
-30 0 30 0 30 0 30 0
-30 0 30 9*0 30 30 3d 5*30
-68*0 bf bf bf 0 0 3c 0
-3c 0 0 0 3c 0 0 0
-3c 0 0 34 34 0 34 0
-34 0 bf bf 0 bf 0 bf
-6*0 bf 6*0 bf 6*0 bf 6*0 bf
-6*0 bf 6*0 bf 6*0 bf 36*0 bf
-41*0 30 0 30 0 30 0 30
-0 30 0 30 0 30 9*0 30
-30 3d 5*30 68*0 bf bf bf 0
-0 3c 0 3c 5*0 3c 0 3c
-0 0 34 34 0 0 34 34
-0 bf bf 0 0 bf bf 6*0
-bf 6*0 bf 6*0 bf 6*0 bf 6*0
-bf 6*0 bf 6*0 bf 36*0 bf 41*0
-3c 0 3c 0 3c 0 3c 0
-3c 0 3c 0 3c 9*0 3c 3c
-30 5*3c 71*0 bf 5*0 bf 0 bf
-0 0 0 bf 0 31 0 0
-31 31 0 31 134*0 3c 0 3c
-0 3c 0 3c 0 3c 0 3c
-0 3c 9*0 3c 3c 30 5*3c 71*0
-bf 5*0 bf 0 0 0 bf 0
-bf 0 31 0 0 31 0 31
-31 134*0 3c 0 3c 0 3c 0
-3c 0 3c 0 3c 0 3c 9*0
-3c 3c 30 5*3c 71*0 bf 0 0
-0 bf 0 0 0 bf 0 0
-0 bf 0 31 0 31 0 31
-0 31 134*0 3c 0 3c 0 3c
-0 3c 0 3c 0 3c 0 3c
-9*0 3c 3c 30 5*3c 71*0 bf 0
-0 0 bf 5*0 bf 0 bf 0
-31 0 31 0 0 31 31 134*0
-3c 0 3c 0 3c 0 3c 0
-3c 0 3c 0 3c 9*0 3c 3c
-30 5*3c 73*0 bf 0 0 0 bf
-0 bf 0 0 0 bf 0 0
-31 0 31 31 0 31 134*0 3c
-0 3c 0 3c 0 3c 0 3c
-0 3c 0 3c 9*0 3c 3c 30
-5*3c 73*0 bf 0 0 0 bf 0
-0 0 bf 0 bf 0 0 31
-0 31 0 31 31 134*0 3c 0
-3c 0 3c 0 3c 0 3c 0
-3c 0 3c 9*0 3c 3c 30 5*3c
-73*0 bf 0 bf 0 0 0 bf
-0 0 0 bf 0 0 31 31
-0 31 0 31 134*0 3c 0 3c
-0 3c 0 3c 0 3c 0 3c
-0 3c 9*0 3c 3c 30 5*3c 73*0
-bf 0 bf 5*0 bf 0 bf 0
-0 31 31 0 0 31 31 134*0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 0 bf 9*0 bf bf
-3c 5*bf 85*0 3d 0 0 3d 3d
-0 3d 134*0 bf 0 bf 0 bf
-0 bf 0 bf 0 bf 0 bf
-9*0 bf bf 3c 5*bf 85*0 3d 0
-0 3d 0 3d 3d 134*0 bf 0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 9*0 bf bf 3c 5*bf
-85*0 3d 0 3d 0 3d 0 3d
-134*0 bf 0 bf 0 bf 0 bf
-0 bf 0 bf 0 bf 9*0 bf
-bf 3c 5*bf 85*0 3d 0 3d 0
-0 3d 3d 134*0 bf 0 bf 0
-bf 0 bf 0 bf 0 bf 0
-bf 9*0 bf bf 3c 5*bf 86*0 3d
-0 3d 3d 0 3d 134*0 bf 0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 9*0 bf bf 3c 5*bf
-86*0 3d 0 3d 0 3d 3d 134*0
-bf 0 bf 0 bf 0 bf 0
-bf 0 bf 0 bf 9*0 bf bf
-3c 5*bf 86*0 3d 3d 0 3d 0
-3d 134*0 bf 0 bf 0 bf 0
-bf 0 bf 0 bf 0 bf 9*0
-bf bf 3c 5*bf 86*0 3d 3d 0
-0 3d 3d 158*0 bf 90*0 30 0
-0 30 30 0 30 158*0 bf 90*0
-30 0 0 30 0 30 30 158*0
-bf 90*0 30 0 30 0 30 0
-30 158*0 bf 90*0 30 0 30 0
-0 30 30 158*0 bf 91*0 30 0
-30 30 0 30 158*0 bf 91*0 30
-0 30 0 30 30 158*0 bf 91*0
-30 30 0 30 0 30 158*0 bf
-91*0 30 30 0 0 30 30 249*0
-3c 0 0 3c 3c 0 3c 249*0
-3c 0 0 3c 0 3c 3c 249*0
-3c 0 3c 0 3c 0 3c 249*0
-3c 0 3c 0 0 3c 3c 250*0
-3c 0 3c 3c 0 3c 250*0 3c
-0 3c 0 3c 3c 250*0 3c 3c
-0 3c 0 3c 250*0 3c 3c 0
-0 3c 3c 249*0 bf 0 0 bf
-bf 0 bf 249*0 bf 0 0 bf
-0 bf bf 249*0 bf 0 bf 0
-bf 0 bf 249*0 bf 0 bf 0
-0 bf bf 250*0 bf 0 bf bf
-0 bf 250*0 bf 0 bf 0 bf
-bf 250*0 bf bf 0 bf 0 bf
-250*0 bf bf 0 0 bf bf
+57*30 11*bf 3c 3c 3c 30 30 30
+8*30
+4*30 3c 30 3c 30
+3c 3c 30 3c 30 3c 30 3c
+3c 6*30 3c 6*30 3c 6*30 3c 6*30
+3c 6*30 3c 6*30 3c 6*30 3c 36*30
+3c 41*30 b8 30 bc 30 ba 30
+be 30 bb 30 b9 30 bd 4*bf
+5*30 34 3c 39 34 3c 34 34
+3c 57*30 11*bf 3c 3c 3c 30 30
+8*30
+5*30 3c 3c 30
+3c 30 3c 30 3c 3c 30 3c
+30 3c 6*30 3c 6*30 3c 6*30 3c
+6*30 3c 6*30 3c 6*30 3c 6*30 3c
+36*30 3c 41*30 b8 30 bc 30 ba
+30 be 30 bb 30 b9 30 bd
+4*bf 5*30 34 3c 39 34 3c 34
+34 3c 57*30 11*bf 3c 3c 3c 30
+12*30
+30 30 3c 3c 30 30 3c 3c
+30 3c 3c 30 30 3c 3c 6*30
+3c 6*30 3c 6*30 3c 6*30 3c 6*30
+3c 6*30 3c 6*30 3c 36*30 3c 41*30
+8*30
+16*30
+3d 73*30 bf bf bf 3c 5*30
+3c 30 3c 30 30 30 3c 30
+34 30 30 34 34 30 34 bf
+30 30 bf bf 30 bf 6*30 bf
+6*30 bf 6*30 bf 6*30 bf 6*30 bf
+6*30 bf 6*30 bf 36*30 bf 42*30
+8*30
+15*30 3d
+73*30 bf bf bf 3c 5*30 3c
+30 30 30 3c 30 3c 30 34
+30 30 34 30 34 34 bf 30
+30 bf 30 bf bf 6*30 bf 6*30
+bf 6*30 bf 6*30 bf 6*30 bf 6*30
+bf 6*30 bf 36*30 bf 43*30
+8*30
+14*30 3d 5*30
+68*30 bf bf bf 3c 30 30 30
+3c 30 30 30 3c 30 30 30
+3c 30 34 30 34 30 34 30
+34 bf 30 bf 30 bf 30 bf
+6*30 bf 6*30 bf 6*30 bf 6*30 bf
+6*30 bf 6*30 bf 6*30 bf 36*30 bf
+48*30
+16*30
+30 3d 73*30 bf bf bf 3c
+30 30 30 3c 5*30 3c 30 3c
+30 34 30 34 30 30 34 34
+bf 30 bf 30 30 bf bf 6*30
+bf 6*30 bf 6*30 bf 6*30 bf 6*30
+bf 6*30 bf 6*30 bf 36*30 bf 41*30
+8*30
+16*30
+3d 73*30 bf bf bf 30 30
+3c 30 30 30 3c 30 3c 30
+30 30 3c 30 30 34 30 34
+34 30 34 30 bf 30 bf bf
+30 bf 6*30 bf 6*30 bf 6*30 bf
+6*30 bf 6*30 bf 6*30 bf 6*30 bf
+36*30 bf 46*30
+8*30
+11*30 3d 73*30 bf bf
+bf 30 30 3c 30 30 30 3c
+30 30 30 3c 30 3c 30 30
+34 30 34 30 34 34 30 bf
+30 bf 30 bf bf 6*30 bf 6*30
+bf 6*30 bf 6*30 bf 6*30 bf 6*30
+bf 6*30 bf 36*30 bf 43*30
+8*30
+14*30 3d 5*30
+68*30 bf bf bf 30 30 3c 30
+3c 30 30 30 3c 30 30 30
+3c 30 30 34 34 30 34 30
+34 30 bf bf 30 bf 30 bf
+6*30 bf 6*30 bf 6*30 bf 6*30 bf
+6*30 bf 6*30 bf 6*30 bf 36*30 bf
+48*30
+16*30
+30 3d 73*30 bf bf bf 30
+30 3c 30 3c 5*30 3c 30 3c
+30 30 34 34 30 30 34 34
+30 bf bf 30 30 bf bf 6*30
+bf 6*30 bf 6*30 bf 6*30 bf 6*30
+bf 6*30 bf 6*30 bf 36*30 bf 41*30
+3c 30 3c 30 3c 30 3c 30
+3c 30 3c 30 3c 9*30 3c 3c
+30 5*3c 71*30 bf 5*30 bf 30 bf
+30 30 30 bf 30 31 30 30
+31 31 30 31 134*30 3c 30 3c
+30 3c 30 3c 30 3c 30 3c
+30 3c 9*30 3c 3c 30 5*3c 71*30
+bf 5*30 bf 30 30 30 bf 30
+bf 30 31 30 30 31 30 31
+31 134*30 3c 30 3c 30 3c 30
+3c 30 3c 30 3c 30 3c 9*30
+3c 3c 30 5*3c 71*30 bf 30 30
+30 bf 30 30 30 bf 30 30
+30 bf 30 31 30 31 30 31
+30 31 134*30 3c 30 3c 30 3c
+30 3c 30 3c 30 3c 30 3c
+9*30 3c 3c 30 5*3c 71*30 bf 30
+30 30 bf 5*30 bf 30 bf 30
+31 30 31 30 30 31 31 134*30
+3c 30 3c 30 3c 30 3c 30
+3c 30 3c 30 3c 9*30 3c 3c
+30 5*3c 73*30 bf 30 30 30 bf
+30 bf 30 30 30 bf 30 30
+31 30 31 31 30 31 134*30 3c
+30 3c 30 3c 30 3c 30 3c
+30 3c 30 3c 9*30 3c 3c 30
+5*3c 73*30 bf 30 30 30 bf 30
+30 30 bf 30 bf 30 30 31
+30 31 30 31 31 134*30 3c 30
+3c 30 3c 30 3c 30 3c 30
+3c 30 3c 9*30 3c 3c 30 5*3c
+73*30 bf 30 bf 30 30 30 bf
+30 30 30 bf 30 30 31 31
+30 31 30 31 134*30 3c 30 3c
+30 3c 30 3c 30 3c 30 3c
+30 3c 9*30 3c 3c 30 5*3c 73*30
+bf 30 bf 5*30 bf 30 bf 30
+30 31 31 30 30 31 31 134*30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 30 bf 9*30 bf bf
+3c 5*bf 85*30 3d 30 30 3d 3d
+30 3d 134*30 bf 30 bf 30 bf
+30 bf 30 bf 30 bf 30 bf
+9*30 bf bf 3c 5*bf 85*30 3d 30
+30 3d 30 3d 3d 134*30 bf 30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 9*30 bf bf 3c 5*bf
+85*30 3d 30 3d 30 3d 30 3d
+134*30 bf 30 bf 30 bf 30 bf
+30 bf 30 bf 30 bf 9*30 bf
+bf 3c 5*bf 85*30 3d 30 3d 30
+30 3d 3d 134*30 bf 30 bf 30
+bf 30 bf 30 bf 30 bf 30
+bf 9*30 bf bf 3c 5*bf 86*30 3d
+30 3d 3d 30 3d 134*30 bf 30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 9*30 bf bf 3c 5*bf
+86*30 3d 30 3d 30 3d 3d 134*30
+bf 30 bf 30 bf 30 bf 30
+bf 30 bf 30 bf 9*30 bf bf
+3c 5*bf 86*30 3d 3d 30 3d 30
+3d 134*30 bf 30 bf 30 bf 30
+bf 30 bf 30 bf 30 bf 9*30
+bf bf 3c 5*bf 86*30 3d 3d 30
+30 3d 3d 158*30 bf 92*30
+163*30 bf 90*30
+165*30
+bf 96*30
+159*30 bf 94*30
+161*30 bf 93*30
+162*30 bf 92*30
+163*30 bf 91*30
+164*30 bf
+346*30
+3c 30 30 3c 3c 30 3c 249*30
+3c 30 30 3c 30 3c 3c 249*30
+3c 30 3c 30 3c 30 3c 249*30
+3c 30 3c 30 30 3c 3c 250*30
+3c 30 3c 3c 30 3c 250*30 3c
+30 3c 30 3c 3c 250*30 3c 3c
+30 3c 30 3c 250*30 3c 3c 30
+30 3c 3c 249*30 bf 30 30 bf
+bf 30 bf 249*30 bf 30 30 bf
+30 bf bf 249*30 bf 30 bf 30
+bf 30 bf 249*30 bf 30 bf 30
+30 bf bf 250*30 bf 30 bf bf
+30 bf 250*30 bf 30 bf 30 bf
+bf 250*30 bf bf 30 bf 30 bf
+250*30 bf bf 30 30 bf bf
+6274*30
 </a>
     </comp>
     <comp lib="4" loc="(520,600)" name="ROM">
@@ -4037,7 +4048,7 @@ c3 c3 c1 c1 c5 c5 c3 c3
 c1 c1 c5 c5 c3 c3 c1 c1
 c5 c5 c3 c3 c1 c1 c5 c5
 c3 c3 c1 c1 c5 c5 c3 c3
-c2 c1 c1 80 34*0 47 c0 c0
+c2 c1 c1 35*80 47 c0 c0
 18*c2 5*c3 c2 c2 c4 5*c2 5*c3 12*c1
 12*c5 6*c7 13*c3 c4 c2 11*c4 10*c0 c2
 c3 e0 47 e0 47 c2 c3 e0 47 c2 c3
@@ -4054,7 +4065,7 @@ c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c2 c1 c1
-80 34*0 47 c0 c0 18*c2 5*c3 c2
+35*80 47 c0 c0 18*c2 5*c3 c2
 c2 c4 5*c2 5*c3 12*c1 12*c5 6*c7 13*c3
 c4 c2 11*c4 10*c0 c2 c3 e0 47
 c2 c3 e0 47 c2 c3 e0 47
@@ -4071,7 +4082,7 @@ c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c2 c1 c1
-80 34*0 47 c0 c0 18*c2 5*c3 c2
+35*80 47 c0 c0 18*c2 5*c3 c2
 c2 c4 5*c2 5*c3 12*c1 12*c5 6*c7 13*c3
 c4 c2 11*c4 10*c0 c2 c3 e0 47
 c2 c3 e0 47 e0 47 c2 c3 c2 c3 c2
@@ -4087,7 +4098,7 @@ c5 c5 c3 c3 c1 c1 c5 c5
 c3 c3 c1 c1 c5 c5 c3 c3
 c1 c1 c5 c5 c3 c3 c1 c1
 c5 c5 c3 c3 c1 c1 c5 c5
-c3 c3 c2 c1 c1 80 34*0 47
+c3 c3 c2 c1 c1 35*80 47
 c0 c0 18*c2 5*c3 c2 c2 c4 5*c2
 5*c3 12*c1 12*c5 6*c7 13*c3 c4 c2 11*c4
 10*c0 e0 47 c2 c3 e0 47 c2
@@ -4104,7 +4115,7 @@ c5 c5 c3 c3 c1 c1 c5 c5
 c3 c3 c1 c1 c5 c5 c3 c3
 c1 c1 c5 c5 c3 c3 c1 c1
 c5 c5 c3 c3 c1 c1 c5 c5
-c3 c3 c2 c1 c1 80 34*0 47
+c3 c3 c2 c1 c1 35*80 47
 c0 c0 18*c2 5*c3 c2 c2 c4 5*c2
 5*c3 12*c1 12*c5 6*c7 13*c3 c4 c2 11*c4
 10*c0 e0 47 c2 c3 e0 47 c2
@@ -4121,7 +4132,7 @@ c5 c5 c3 c3 c1 c1 c5 c5
 c3 c3 c1 c1 c5 c5 c3 c3
 c1 c1 c5 c5 c3 c3 c1 c1
 c5 c5 c3 c3 c1 c1 c5 c5
-c3 c3 c2 c1 c1 80 34*0 47
+c3 c3 c2 c1 c1 35*80 47
 c0 c0 18*c2 5*c3 c2 c2 c4 5*c2
 5*c3 12*c1 12*c5 6*c7 13*c3 c4 c2 11*c4
 10*c0 e0 47 c2 c3 c2 c3 e0
@@ -4138,7 +4149,7 @@ c5 c5 c3 c3 c1 c1 c5 c5
 c3 c3 c1 c1 c5 c5 c3 c3
 c1 c1 c5 c5 c3 c3 c1 c1
 c5 c5 c3 c3 c1 c1 c5 c5
-c3 c3 c2 c1 c1 80 34*0 47
+c3 c3 c2 c1 c1 35*80 47
 c0 c0 18*c2 5*c3 c2 c2 c4 5*c2
 5*c3 12*c1 12*c5 6*c7 13*c3 c4 c2 11*c4
 10*c0 e0 47 c2 c3 c2 c3 e0 47 e0 47
@@ -4155,21 +4166,21 @@ c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c2
-c1 c1 80 34*0 c2 47 47 18*c2
+c1 c1 35*80 c2 47 47 18*c2
 5*c3 c2 c2 c4 5*c2 5*c3 42*47 c3
 c4 c2 21*c4 c2 c3 e0 c2 e0 c2 c2 c3 c2
 c3 e0 c2 c2 c3 c2 e0 e0 c2 c2 e0 c2 c4 c2
 c2 c4 c4 c2 c4 6*c1 c2 6*c1
 c2 6*c1 c2 6*c1 c2 6*c1 c2 6*c1
 c2 6*c1 c2 6*c0 6*d8 6*c0 6*d8 6*c0
-6*c1 c2 47 47 35*0 c2 47 47
+6*c1 c2 47 47 35*80 c2 47 47
 18*c2 5*c3 c2 c2 c4 5*c2 5*c3 42*47
 c3 c4 c2 21*c4 c2 c3 e0 c2 e0 c2 c2 c3
 e0 c2 c2 c3 c2 c3 c2 e0 e0 c2 e0 c2 c2 c4
 c2 c2 c4 c2 c4 c4 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c0 6*d8 6*c0 6*d8
-6*c0 6*c1 c2 47 47 35*0 c2 47
+6*c0 6*c1 c2 47 47 35*80 c2 47
 47 18*c2 5*c3 c2 c2 c4 5*c2 5*c3
 42*47 c3 c4 c2 21*c4 c2 c3 e0
 c2 c2 c3 e0 c2 c2 c3 e0
@@ -4177,21 +4188,21 @@ c2 c2 c3 c2 e0 c2 e0 c2 e0 c2 c4 c2 c4 c2
 c4 c2 c4 6*c1 c2 6*c1 c2 6*c1
 c2 6*c1 c2 6*c1 c2 6*c1 c2 6*c1
 c2 6*c0 6*d8 6*c0 6*d8 6*c0 6*c1 c2
-47 47 35*0 c2 47 47 18*c2 5*c3
+47 47 35*80 c2 47 47 18*c2 5*c3
 c2 c2 c4 5*c2 5*c3 42*47 c3 c4
 c2 21*c4 c2 c3 e0 c2 c2 c3
 e0 c2 e0 c2 c2 c3 c2 c3 c2 e0 c2 e0 e0 c2 c2 c4 c2 c4
 c2 c2 c4 c4 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c0 6*d8 6*c0 6*d8 6*c0 6*c1
-c2 47 47 35*0 c2 47 47 18*c2
+c2 47 47 35*80 c2 47 47 18*c2
 5*c3 c2 c2 c4 5*c2 5*c3 42*47 c3
 c4 c2 21*c4 e0 c2 c2 c3 e0
 c2 c2 c3 c2 c3 e0 c2 c2
 c3 e0 c2 e0 c2 c2 e0 c2 c2 c4 c2 c4 c4 c2 c4
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c0 6*d8
-6*c0 6*d8 6*c0 6*c1 c2 47 47 35*0
+6*c0 6*d8 6*c0 6*c1 c2 47 47 35*80
 c2 47 47 18*c2 5*c3 c2 c2 c4
 5*c2 5*c3 42*47 c3 c4 c2 21*c4 e0
 c2 c2 c3 e0 c2 c2 c3 e0
@@ -4199,21 +4210,21 @@ c2 c2 c3 c2 c3 e0 c2 e0 c2 e0 c2 c2 c2 c4 c2
 c4 c2 c4 c4 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c0 6*d8 6*c0 6*d8 6*c0 6*c1
-c2 47 47 35*0 c2 47 47 18*c2
+c2 47 47 35*80 c2 47 47 18*c2
 5*c3 c2 c2 c4 5*c2 5*c3 42*47 c3
 c4 c2 21*c4 e0 c2 c2 c3 c2
 c3 e0 c2 c2 c3 e0 c2 c2
 c3 e0 c2 c2 e0 c2 e0 c2 c2 c4 c4 c2 c4 c2 c4
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c0 6*d8
-6*c0 6*d8 6*c0 6*c1 c2 47 47 35*0
+6*c0 6*d8 6*c0 6*c1 c2 47 47 35*80
 c2 47 47 18*c2 5*c3 c2 c2 c4
 5*c2 5*c3 42*47 c3 c4 c2 21*c4 e0
 c2 c2 c3 c2 c3 e0 c2 e0 c2 c2 c3 c2
 c3 e0 c2 c2 e0 e0 c2 c2 c2 c4 c4 c2 c2 c4 c4
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c0 6*d8
-6*c0 6*d8 6*c0 6*c1 c2 47 47 35*0
+6*c0 6*d8 6*c0 6*c1 c2 47 47 35*80
 60 c2 c2 18*e0 5*c0 e0 e0 c2
 5*e0 c1 c1 c5 c5 c7 42*c2 47
 47 47 c1 c1 c5 c5 c7 c3
@@ -4223,7 +4234,7 @@ c3 c1 c5 c3 c2 10*c4 e0 47
 c4 60 60 c4 c4 60 c4 6*d0
 e0 6*c8 e0 6*c0 e0 6*c8 e0 6*d0
 e0 6*d0 e0 6*c8 e0 30*47 6*c8 e0
-c2 c2 35*0 60 c2 c2 18*e0 5*c0
+c2 c2 35*80 60 c2 c2 18*e0 5*c0
 e0 e0 c2 5*e0 c1 c1 c5 c5
 c7 42*c2 47 47 47 c1 c1 c5
 c5 c7 c3 c3 c1 c5 c3 c2
@@ -4232,7 +4243,7 @@ e0 47 e0 47 e0 47 47 e0
 47 e0 e0 c4 60 60 c4 60
 c4 c4 6*d0 e0 6*c8 e0 6*c0 e0
 6*c8 e0 6*d0 e0 6*d0 e0 6*c8 e0
-30*47 6*c8 e0 c2 c2 35*0 60 c2
+30*47 6*c8 e0 c2 c2 35*80 60 c2
 c2 18*e0 5*c0 e0 e0 c2 5*e0 c1
 c1 c5 c5 c7 42*c2 47 47 47
 c1 c1 c5 c5 c7 c3 c3 c1
@@ -4242,7 +4253,7 @@ e0 47 e0 47 e0 47 e0 47
 e0 c4 60 c4 60 c4 60 c4
 6*d0 e0 6*c8 e0 6*c0 e0 6*c8 e0
 6*d0 e0 6*d0 e0 6*c8 e0 30*47 6*c8
-e0 c2 c2 35*0 60 c2 c2 18*e0
+e0 c2 c2 35*80 60 c2 c2 18*e0
 5*c0 e0 e0 c2 5*e0 c1 c1 c5
 c5 c7 42*c2 47 47 47 c1 c1
 c5 c5 c7 c3 c3 c1 c5 c3
@@ -4251,7 +4262,7 @@ c2 10*c4 e0 47 47 60 e0 47
 47 47 e0 e0 c4 60 c4 60
 60 c4 c4 6*d0 e0 6*c8 e0 6*c0
 e0 6*c8 e0 6*d0 e0 6*d0 e0 6*c8
-e0 30*47 6*c8 e0 c2 c2 35*0 60
+e0 30*47 6*c8 e0 c2 c2 35*80 60
 c2 c2 18*e0 5*c0 e0 e0 c2 5*e0
 c1 c1 c5 c5 c7 42*c2 47 47
 47 c1 c1 c5 c5 c7 c3 c3
@@ -4261,7 +4272,7 @@ c1 c5 c3 c2 10*c4 47 60 e0
 47 e0 60 c4 60 c4 c4 60
 c4 6*d0 e0 6*c8 e0 6*c0 e0 6*c8
 e0 6*d0 e0 6*d0 e0 6*c8 e0 30*47
-6*c8 e0 c2 c2 35*0 60 c2 c2
+6*c8 e0 c2 c2 35*80 60 c2 c2
 18*e0 5*c0 e0 e0 c2 5*e0 c1 c1
 c5 c5 c7 42*c2 47 47 47 c1
 c1 c5 c5 c7 c3 c3 c1 c5
@@ -4271,7 +4282,7 @@ c3 c2 10*c4 47 60 e0 47 47
 60 c4 60 c4 60 c4 c4 6*d0
 e0 6*c8 e0 6*c0 e0 6*c8 e0 6*d0
 e0 6*d0 e0 6*c8 e0 30*47 6*c8 e0
-c2 c2 35*0 60 c2 c2 18*e0 5*c0
+c2 c2 35*80 60 c2 c2 18*e0 5*c0
 e0 e0 c2 5*e0 c1 c1 c5 c5
 c7 42*c2 47 47 47 c1 c1 c5
 c5 c7 c3 c3 c1 c5 c3 c2
@@ -4281,7 +4292,7 @@ e0 e0 47 e0 47 e0 60 c4
 c4 60 c4 60 c4 6*d0 e0 6*c8
 e0 6*c0 e0 6*c8 e0 6*d0 e0 6*d0
 e0 6*c8 e0 30*47 6*c8 e0 c2 c2
-35*0 60 c2 c2 18*e0 5*c0 e0 e0
+35*80 60 c2 c2 18*e0 5*c0 e0 e0
 c2 5*e0 c1 c1 c5 c5 c7 42*c2
 47 47 47 c1 c1 c5 c5 c7
 c3 c3 c1 c5 c3 c2 10*c4 47
@@ -4290,453 +4301,453 @@ e0 47 47 e0 e0 47 47 e0
 e0 60 c4 c4 60 60 c4 c4
 6*d0 e0 6*c8 e0 6*c0 e0 6*c8 e0
 6*d0 e0 6*d0 e0 6*c8 e0 30*47 6*c8
-e0 c2 c2 36*0 60 60 47 e0
+e0 c2 c2 36*80 60 60 47 e0
 47 e0 47 e0 47 e0 47 e0
 47 e0 47 5*e0 5*47 e0 e0 c2
 5*e0 5*47 42*60 c2 c2 c2 7*47 c1
-c5 c3 c2 10*c0 e0 c2 c2 0 c2 0 e0
-c2 e0 c2 c2 0 e0 c2 e0
-c2 c2 e0 e0 c2 e0 c0 0
-0 c0 c0 0 c0 6*47 c1 6*47
+c5 c3 c2 10*c0 e0 c2 c2 80 c2 80 e0
+c2 e0 c2 c2 80 e0 c2 e0
+c2 c2 e0 e0 c2 e0 c0 80
+80 c0 c0 80 c0 6*47 c1 6*47
 c1 6*47 c1 6*47 c1 6*47 c1 6*47
 c1 6*47 c1 30*c2 6*47 c1 60 60
-36*0 60 60 47 e0 47 e0 47
+36*80 60 60 47 e0 47 e0 47
 e0 47 e0 47 e0 47 e0 47
 5*e0 5*47 e0 e0 c2 5*e0 5*47 42*60
 c2 c2 c2 7*47 c1 c5 c3 c2
-10*c0 e0 c2 c2 0 c2 0 e0 c2 c2 0
+10*c0 e0 c2 c2 80 c2 80 e0 c2 c2 80
 e0 c2 e0 c2 e0 c2 c2 e0
-c2 e0 e0 c0 0 0 c0 0
+c2 e0 e0 c0 80 80 c0 80
 c0 c0 6*47 c1 6*47 c1 6*47 c1
 6*47 c1 6*47 c1 6*47 c1 6*47 c1
-30*c2 6*47 c1 60 60 36*0 60 60
+30*c2 6*47 c1 60 60 36*80 60 60
 47 e0 47 e0 47 e0 47 e0
 47 e0 47 e0 47 5*e0 5*47 e0
 e0 c2 5*e0 5*47 42*60 c2 c2 c2
 7*47 c1 c5 c3 c2 10*c0 e0 c2
-c2 0 e0 c2 c2 0 e0 c2
-c2 0 e0 c2 e0 c2 e0 c2
-e0 c2 e0 c0 0 c0 0 c0
-0 c0 6*47 c1 6*47 c1 6*47 c1
+c2 80 e0 c2 c2 80 e0 c2
+c2 80 e0 c2 e0 c2 e0 c2
+e0 c2 e0 c0 80 c0 80 c0
+80 c0 6*47 c1 6*47 c1 6*47 c1
 6*47 c1 6*47 c1 6*47 c1 6*47 c1
-30*c2 6*47 c1 60 60 36*0 60 60
+30*c2 6*47 c1 60 60 36*80 60 60
 47 e0 47 e0 47 e0 47 e0
 47 e0 47 e0 47 5*e0 5*47 e0
 e0 c2 5*e0 5*47 42*60 c2 c2 c2
 7*47 c1 c5 c3 c2 10*c0 e0 c2
-c2 0 e0 c2 c2 0 c2 0 e0 c2 e0
+c2 80 e0 c2 c2 80 c2 80 e0 c2 e0
 c2 e0 c2 e0 c2 c2 e0 e0
-c0 0 c0 0 0 c0 c0 6*47
+c0 80 c0 80 80 c0 c0 6*47
 c1 6*47 c1 6*47 c1 6*47 c1 6*47
 c1 6*47 c1 6*47 c1 30*c2 6*47 c1
-60 60 36*0 60 60 47 e0 47
+60 60 36*80 60 60 47 e0 47
 e0 47 e0 47 e0 47 e0 47
 e0 47 5*e0 5*47 e0 e0 c2 5*e0
 5*47 42*60 c2 c2 c2 7*47 c1 c5
-c3 c2 10*c0 c2 0 e0 c2 c2
-0 e0 c2 e0 c2 c2 0 e0
+c3 c2 10*c0 c2 80 e0 c2 c2
+80 e0 c2 e0 c2 c2 80 e0
 c2 c2 e0 c2 e0 e0 c2 e0
-0 c0 0 c0 c0 0 c0 6*47
+80 c0 80 c0 c0 80 c0 6*47
 c1 6*47 c1 6*47 c1 6*47 c1 6*47
 c1 6*47 c1 6*47 c1 30*c2 6*47 c1
-60 60 36*0 60 60 47 e0 47
+60 60 36*80 60 60 47 e0 47
 e0 47 e0 47 e0 47 e0 47
 e0 47 5*e0 5*47 e0 e0 c2 5*e0
 5*47 42*60 c2 c2 c2 7*47 c1 c5
-c3 c2 10*c0 c2 0 e0 c2 c2
-0 e0 c2 c2 0 e0 c2 e0
+c3 c2 10*c0 c2 80 e0 c2 c2
+80 e0 c2 c2 80 e0 c2 e0
 c2 c2 e0 c2 e0 c2 e0 e0
-0 c0 0 c0 0 c0 c0 6*47
+80 c0 80 c0 80 c0 c0 6*47
 c1 6*47 c1 6*47 c1 6*47 c1 6*47
 c1 6*47 c1 6*47 c1 30*c2 6*47 c1
-60 60 36*0 60 60 47 e0 47
+60 60 36*80 60 60 47 e0 47
 e0 47 e0 47 e0 47 e0 47
 e0 47 5*e0 5*47 e0 e0 c2 5*e0
 5*47 42*60 c2 c2 c2 7*47 c1 c5
-c3 c2 10*c0 c2 0 e0 c2 e0
-c2 c2 0 e0 c2 c2 0 e0
+c3 c2 10*c0 c2 80 e0 c2 e0
+c2 c2 80 e0 c2 c2 80 e0
 c2 c2 e0 e0 c2 e0 c2 e0
-0 c0 c0 0 c0 0 c0 6*47
+80 c0 c0 80 c0 80 c0 6*47
 c1 6*47 c1 6*47 c1 6*47 c1 6*47
 c1 6*47 c1 6*47 c1 30*c2 6*47 c1
-60 60 36*0 60 60 47 e0 47
+60 60 36*80 60 60 47 e0 47
 e0 47 e0 47 e0 47 e0 47
 e0 47 5*e0 5*47 e0 e0 c2 5*e0
 5*47 42*60 c2 c2 c2 7*47 c1 c5
-c3 c2 10*c0 c2 0 e0 c2 e0
-c2 c2 0 c2 0 e0 c2 e0 c2 c2 e0
-e0 c2 c2 e0 e0 0 c0 c0
-0 0 c0 c0 6*47 c1 6*47 c1
+c3 c2 10*c0 c2 80 e0 c2 e0
+c2 c2 80 c2 80 e0 c2 e0 c2 c2 e0
+e0 c2 c2 e0 e0 80 c0 c0
+80 80 c0 c0 6*47 c1 6*47 c1
 6*47 c1 6*47 c1 6*47 c1 6*47 c1
-6*47 c1 30*c2 6*47 c1 60 60 38*0
+6*47 c1 30*c2 6*47 c1 60 60 38*80
 c2 c6 c2 c6 c2 c6 c2 c6
 c2 c6 c2 c6 c2 c6 4*47 5*c2
-c6 c6 c0 5*c6 5*c2 42*0 60 60
+c6 c6 c0 5*c6 5*c2 42*80 60 60
 60 7*c2 11*47 c0 c0 c0 c6 60
-60 0 60 0 c6 60 c6 60 60 0 c6
+60 80 60 80 c6 60 c6 60 60 80 c6
 60 c4 60 60 c4 c4 60 c4
-c0 0 0 c0 c0 0 c0 6*c2
+c0 80 80 c0 c0 80 c0 6*c2
 d0 6*c2 c8 6*c2 c0 6*c2 c8 6*c2
 d0 6*c2 d0 6*c2 c8 30*60 6*c2 c8
-40*0 c2 c6 c2 c6 c2 c6 c2
+40*80 c2 c6 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 c2 c6 4*47
-5*c2 c6 c6 c0 5*c6 5*c2 42*0 60
+5*c2 c6 c6 c0 5*c6 5*c2 42*80 60
 60 60 7*c2 11*47 c0 c0 c0 c6
-60 60 0 60 0 c6 60 60 0 c6 60
+60 60 80 60 80 c6 60 60 80 c6 60
 c6 60 c4 60 60 c4 60 c4
-c4 c0 0 0 c0 0 c0 c0
+c4 c0 80 80 c0 80 c0 c0
 6*c2 d0 6*c2 c8 6*c2 c0 6*c2 c8
 6*c2 d0 6*c2 d0 6*c2 c8 30*60 6*c2
-c8 40*0 c2 c6 c2 c6 c2 c6
+c8 40*80 c2 c6 c2 c6 c2 c6
 c2 c6 c2 c6 c2 c6 c2 c6
-4*47 5*c2 c6 c6 c0 5*c6 5*c2 42*0
+4*47 5*c2 c6 c6 c0 5*c6 5*c2 42*80
 60 60 60 7*c2 11*47 c0 c0 c0
-c6 60 60 0 c6 60 60 0
-c6 60 60 0 c6 60 c4 60
-c4 60 c4 60 c4 c0 0 c0
-0 c0 0 c0 6*c2 d0 6*c2 c8
+c6 60 60 80 c6 60 60 80
+c6 60 60 80 c6 60 c4 60
+c4 60 c4 60 c4 c0 80 c0
+80 c0 80 c0 6*c2 d0 6*c2 c8
 6*c2 c0 6*c2 c8 6*c2 d0 6*c2 d0
-6*c2 c8 30*60 6*c2 c8 40*0 c2 c6
+6*c2 c8 30*60 6*c2 c8 40*80 c2 c6
 c2 c6 c2 c6 c2 c6 c2 c6
 c2 c6 c2 c6 4*47 5*c2 c6 c6
-c0 5*c6 5*c2 42*0 60 60 60 7*c2
-11*47 c0 c0 c0 c6 60 60 0
-c6 60 60 0 60 0 c6 60 c6 60 c4
-60 c4 60 60 c4 c4 c0 0
-c0 0 0 c0 c0 6*c2 d0 6*c2
+c0 5*c6 5*c2 42*80 60 60 60 7*c2
+11*47 c0 c0 c0 c6 60 60 80
+c6 60 60 80 60 80 c6 60 c6 60 c4
+60 c4 60 60 c4 c4 c0 80
+c0 80 80 c0 c0 6*c2 d0 6*c2
 c8 6*c2 c0 6*c2 c8 6*c2 d0 6*c2
-d0 6*c2 c8 30*60 6*c2 c8 40*0 c2
+d0 6*c2 c8 30*60 6*c2 c8 40*80 c2
 c6 c2 c6 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 4*47 5*c2 c6
-c6 c0 5*c6 5*c2 42*0 60 60 60
-7*c2 11*47 c0 c0 c0 60 0 c6
-60 60 0 c6 60 c6 60 60
-0 c6 60 60 c4 60 c4 c4
-60 c4 0 c0 0 c0 c0 0
+c6 c0 5*c6 5*c2 42*80 60 60 60
+7*c2 11*47 c0 c0 c0 60 80 c6
+60 60 80 c6 60 c6 60 60
+80 c6 60 60 c4 60 c4 c4
+60 c4 80 c0 80 c0 c0 80
 c0 6*c2 d0 6*c2 c8 6*c2 c0 6*c2
 c8 6*c2 d0 6*c2 d0 6*c2 c8 30*60
-6*c2 c8 40*0 c2 c6 c2 c6 c2
+6*c2 c8 40*80 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 c2 c6 c2
 c6 4*47 5*c2 c6 c6 c0 5*c6 5*c2
-42*0 60 60 60 7*c2 11*47 c0 c0
-c0 60 0 c6 60 60 0 c6
-60 60 0 c6 60 c6 60 60
-c4 60 c4 60 c4 c4 0 c0
-0 c0 0 c0 c0 6*c2 d0 6*c2
+42*80 60 60 60 7*c2 11*47 c0 c0
+c0 60 80 c6 60 60 80 c6
+60 60 80 c6 60 c6 60 60
+c4 60 c4 60 c4 c4 80 c0
+80 c0 80 c0 c0 6*c2 d0 6*c2
 c8 6*c2 c0 6*c2 c8 6*c2 d0 6*c2
-d0 6*c2 c8 30*60 6*c2 c8 40*0 c2
+d0 6*c2 c8 30*60 6*c2 c8 40*80 c2
 c6 c2 c6 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 4*47 5*c2 c6
-c6 c0 5*c6 5*c2 42*0 60 60 60
-7*c2 11*47 c0 c0 c0 60 0 c6
-60 c6 60 60 0 c6 60 60
-0 c6 60 60 c4 c4 60 c4
-60 c4 0 c0 c0 0 c0 0
+c6 c0 5*c6 5*c2 42*80 60 60 60
+7*c2 11*47 c0 c0 c0 60 80 c6
+60 c6 60 60 80 c6 60 60
+80 c6 60 60 c4 c4 60 c4
+60 c4 80 c0 c0 80 c0 80
 c0 6*c2 d0 6*c2 c8 6*c2 c0 6*c2
 c8 6*c2 d0 6*c2 d0 6*c2 c8 30*60
-6*c2 c8 40*0 c2 c6 c2 c6 c2
+6*c2 c8 40*80 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 c2 c6 c2
 c6 4*47 5*c2 c6 c6 c0 5*c6 5*c2
-42*0 60 60 60 7*c2 11*47 c0 c0
-c0 60 0 c6 60 c6 60 60 0 60 0
+42*80 60 60 60 7*c2 11*47 c0 c0
+c0 60 80 c6 60 c6 60 60 80 60 80
 c6 60 c6 60 60 c4 c4 60
-60 c4 c4 0 c0 c0 0 0
+60 c4 c4 80 c0 c0 80 80
 c0 c0 6*c2 d0 6*c2 c8 6*c2 c0
 6*c2 c8 6*c2 d0 6*c2 d0 6*c2 c8
-30*60 6*c2 c8 40*0 60 c6 60 c6
+30*60 6*c2 c8 40*80 60 c6 60 c6
 60 c6 60 c6 60 c6 60 c6
 60 c6 4*c2 5*60 c6 c6 c7 5*c6
-5*60 45*0 7*60 11*c2 47 47 47 c6
-5*0 c6 0 c6 0 0 0 c6
-0 c4 0 0 c4 c4 0 c4
-47 0 0 47 47 0 47 6*60
+5*60 45*80 7*60 11*c2 47 47 47 c6
+5*80 c6 80 c6 80 80 80 c6
+80 c4 80 80 c4 c4 80 c4
+47 80 80 47 47 80 47 6*60
 47 6*60 47 6*60 47 6*60 47 6*60
-47 6*60 47 6*60 47 30*0 6*60 47
-40*0 60 c6 60 c6 60 c6 60
+47 6*60 47 6*60 47 30*80 6*60 47
+40*80 60 c6 60 c6 60 c6 60
 c6 60 c6 60 c6 60 c6 4*c2
-5*60 c6 c6 c7 5*c6 5*60 45*0 7*60
-11*c2 47 47 47 c6 5*0 c6 0
-0 0 c6 0 c6 0 c4 0
-0 c4 0 c4 c4 47 0 0
-47 0 47 47 6*60 47 6*60 47
+5*60 c6 c6 c7 5*c6 5*60 45*80 7*60
+11*c2 47 47 47 c6 5*80 c6 80
+80 80 c6 80 c6 80 c4 80
+80 c4 80 c4 c4 47 80 80
+47 80 47 47 6*60 47 6*60 47
 6*60 47 6*60 47 6*60 47 6*60 47
-6*60 47 30*0 6*60 47 40*0 60 c6
+6*60 47 30*80 6*60 47 40*80 60 c6
 60 c6 60 c6 60 c6 60 c6
 60 c6 60 c6 4*c2 5*60 c6 c6
-c7 5*c6 5*60 45*0 7*60 11*c2 47 47
-47 c6 0 0 0 c6 0 0
-0 c6 0 0 0 c6 0 c4
-0 c4 0 c4 0 c4 47 0
-47 0 47 0 47 6*60 47 6*60
+c7 5*c6 5*60 45*80 7*60 11*c2 47 47
+47 c6 80 80 80 c6 80 80
+80 c6 80 80 80 c6 80 c4
+80 c4 80 c4 80 c4 47 80
+47 80 47 80 47 6*60 47 6*60
 47 6*60 47 6*60 47 6*60 47 6*60
-47 6*60 47 30*0 6*60 47 40*0 60
+47 6*60 47 30*80 6*60 47 40*80 60
 c6 60 c6 60 c6 60 c6 60
 c6 60 c6 60 c6 4*c2 5*60 c6
-c6 c7 5*c6 5*60 45*0 7*60 11*c2 47
-47 47 c6 0 0 0 c6 5*0
-c6 0 c6 0 c4 0 c4 0
-0 c4 c4 47 0 47 0 0
+c6 c7 5*c6 5*60 45*80 7*60 11*c2 47
+47 47 c6 80 80 80 c6 5*80
+c6 80 c6 80 c4 80 c4 80
+80 c4 c4 47 80 47 80 80
 47 47 6*60 47 6*60 47 6*60 47
 6*60 47 6*60 47 6*60 47 6*60 47
-30*0 6*60 47 40*0 60 c6 60 c6
+30*80 6*60 47 40*80 60 c6 60 c6
 60 c6 60 c6 60 c6 60 c6
 60 c6 4*c2 5*60 c6 c6 c7 5*c6
-5*60 45*0 7*60 11*c2 47 47 47 0
-0 c6 0 0 0 c6 0 c6
-0 0 0 c6 0 0 c4 0
-c4 c4 0 c4 0 47 0 47
-47 0 47 6*60 47 6*60 47 6*60
+5*60 45*80 7*60 11*c2 47 47 47 80
+80 c6 80 80 80 c6 80 c6
+80 80 80 c6 80 80 c4 80
+c4 c4 80 c4 80 47 80 47
+47 80 47 6*60 47 6*60 47 6*60
 47 6*60 47 6*60 47 6*60 47 6*60
-47 30*0 6*60 47 40*0 60 c6 60
+47 30*80 6*60 47 40*80 60 c6 60
 c6 60 c6 60 c6 60 c6 60
 c6 60 c6 4*c2 5*60 c6 c6 c7
-5*c6 5*60 45*0 7*60 11*c2 47 47 47
-0 0 c6 0 0 0 c6 0
-0 0 c6 0 c6 0 0 c4
-0 c4 0 c4 c4 0 47 0
-47 0 47 47 6*60 47 6*60 47
+5*c6 5*60 45*80 7*60 11*c2 47 47 47
+80 80 c6 80 80 80 c6 80
+80 80 c6 80 c6 80 80 c4
+80 c4 80 c4 c4 80 47 80
+47 80 47 47 6*60 47 6*60 47
 6*60 47 6*60 47 6*60 47 6*60 47
-6*60 47 30*0 6*60 47 40*0 60 c6
+6*60 47 30*80 6*60 47 40*80 60 c6
 60 c6 60 c6 60 c6 60 c6
 60 c6 60 c6 4*c2 5*60 c6 c6
-c7 5*c6 5*60 45*0 7*60 11*c2 47 47
-47 0 0 c6 0 c6 0 0
-0 c6 0 0 0 c6 0 0
-c4 c4 0 c4 0 c4 0 47
-47 0 47 0 47 6*60 47 6*60
+c7 5*c6 5*60 45*80 7*60 11*c2 47 47
+47 80 80 c6 80 c6 80 80
+80 c6 80 80 80 c6 80 80
+c4 c4 80 c4 80 c4 80 47
+47 80 47 80 47 6*60 47 6*60
 47 6*60 47 6*60 47 6*60 47 6*60
-47 6*60 47 30*0 6*60 47 40*0 60
+47 6*60 47 30*80 6*60 47 40*80 60
 c6 60 c6 60 c6 60 c6 60
 c6 60 c6 60 c6 4*c2 5*60 c6
-c6 c7 5*c6 5*60 45*0 7*60 11*c2 47
-47 47 0 0 c6 0 c6 5*0
-c6 0 c6 0 0 c4 c4 0
-0 c4 c4 0 47 47 0 0
+c6 c7 5*c6 5*60 45*80 7*60 11*c2 47
+47 47 80 80 c6 80 c6 5*80
+c6 80 c6 80 80 c4 c4 80
+80 c4 c4 80 47 47 80 80
 47 47 6*60 47 6*60 47 6*60 47
 6*60 47 6*60 47 6*60 47 6*60 47
-30*0 6*60 47 41*0 c0 0 c0 0
-c0 0 c0 0 c0 0 c0 0
-c0 4*60 5*0 c1 c1 c0 c5 c5
-c7 c3 c3 57*0 11*60 c2 c2 c2
-47 5*0 47 0 47 0 0 0
-47 0 c2 0 0 c2 c2 0
-c2 c2 0 0 c2 c2 0 c2
-6*0 c2 6*0 c2 6*0 c2 6*0 c2
-6*0 c2 6*0 c2 6*0 c2 36*0 c2
-41*0 c0 0 c0 0 c0 0 c0
-0 c0 0 c0 0 c0 4*60 5*0
+30*80 6*60 47 41*80 c0 80 c0 80
+c0 80 c0 80 c0 80 c0 80
+c0 4*60 5*80 c1 c1 c0 c5 c5
+c7 c3 c3 57*80 11*60 c2 c2 c2
+47 5*80 47 80 47 80 80 80
+47 80 c2 80 80 c2 c2 80
+c2 c2 80 80 c2 c2 80 c2
+6*80 c2 6*80 c2 6*80 c2 6*80 c2
+6*80 c2 6*80 c2 6*80 c2 36*80 c2
+41*80 c0 80 c0 80 c0 80 c0
+80 c0 80 c0 80 c0 4*60 5*80
 c1 c1 c0 c5 c5 c7 c3 c3
-57*0 11*60 c2 c2 c2 47 5*0 47
-0 0 0 47 0 47 0 c2
-0 0 c2 0 c2 c2 c2 0
-0 c2 0 c2 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 36*0 c2 41*0 c0 0
-c0 0 c0 0 c0 0 c0 0
-c0 0 c0 4*60 5*0 c1 c1 c0
-c5 c5 c7 c3 c3 57*0 11*60 c2
-c2 c2 47 0 0 0 47 0
-0 0 47 0 0 0 47 0
-c2 0 c2 0 c2 0 c2 c2
-0 c2 0 c2 0 c2 6*0 c2
-6*0 c2 6*0 c2 6*0 c2 6*0 c2
-6*0 c2 6*0 c2 36*0 c2 41*0 c0
-0 c0 0 c0 0 c0 0 c0
-0 c0 0 c0 4*60 5*0 c1 c1
-c0 c5 c5 c7 c3 c3 57*0 11*60
-c2 c2 c2 47 0 0 0 47
-5*0 47 0 47 0 c2 0 c2
-0 0 c2 c2 c2 0 c2 0
-0 c2 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 36*0 c2 41*0 c0 0 c0 0
-c0 0 c0 0 c0 0 c0 0
-c0 4*60 5*0 c1 c1 c0 c5 c5
-c7 c3 c3 57*0 11*60 c2 c2 c2
-0 0 47 0 0 0 47 0
-47 0 0 0 47 0 0 c2
-0 c2 c2 0 c2 0 c2 0
-c2 c2 0 c2 6*0 c2 6*0 c2
-6*0 c2 6*0 c2 6*0 c2 6*0 c2
-6*0 c2 36*0 c2 41*0 c0 0 c0
-0 c0 0 c0 0 c0 0 c0
-0 c0 4*60 5*0 c1 c1 c0 c5
-c5 c7 c3 c3 57*0 11*60 c2 c2
-c2 0 0 47 0 0 0 47
-0 0 0 47 0 47 0 0
-c2 0 c2 0 c2 c2 0 c2
-0 c2 0 c2 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 36*0 c2 41*0 c0 0
-c0 0 c0 0 c0 0 c0 0
-c0 0 c0 4*60 5*0 c1 c1 c0
-c5 c5 c7 c3 c3 57*0 11*60 c2
-c2 c2 0 0 47 0 47 0
-0 0 47 0 0 0 47 0
-0 c2 c2 0 c2 0 c2 0
-c2 c2 0 c2 0 c2 6*0 c2
-6*0 c2 6*0 c2 6*0 c2 6*0 c2
-6*0 c2 6*0 c2 36*0 c2 41*0 c0
-0 c0 0 c0 0 c0 0 c0
-0 c0 0 c0 4*60 5*0 c1 c1
-c0 c5 c5 c7 c3 c3 57*0 11*60
-c2 c2 c2 0 0 47 0 47
-5*0 47 0 47 0 0 c2 c2
-0 0 c2 c2 0 c2 c2 0
-0 c2 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 36*0 c2 41*0 47 0 47 0
-47 0 47 0 47 0 47 0
-47 9*0 47 47 c0 5*47 68*0 60
-60 60 c2 5*0 c2 0 c2 0
-0 0 c2 0 c2 0 0 c2
-c2 0 c2 60 0 0 60 60
-0 60 6*0 60 6*0 60 6*0 60
-6*0 60 6*0 60 6*0 60 6*0 60
-36*0 60 41*0 47 0 47 0 47
-0 47 0 47 0 47 0 47
-9*0 47 47 c0 5*47 68*0 60 60
-60 c2 5*0 c2 0 0 0 c2
-0 c2 0 c2 0 0 c2 0
-c2 c2 60 0 0 60 0 60
-60 6*0 60 6*0 60 6*0 60 6*0
-60 6*0 60 6*0 60 6*0 60 36*0
-60 41*0 47 0 47 0 47 0
-47 0 47 0 47 0 47 9*0
-47 47 c0 5*47 68*0 60 60 60
-c2 0 0 0 c2 0 0 0
-c2 0 0 0 c2 0 c2 0
-c2 0 c2 0 c2 60 0 60
-0 60 0 60 6*0 60 6*0 60
-6*0 60 6*0 60 6*0 60 6*0 60
-6*0 60 36*0 60 41*0 47 0 47
-0 47 0 47 0 47 0 47
-0 47 9*0 47 47 c0 5*47 68*0
-60 60 60 c2 0 0 0 c2
-5*0 c2 0 c2 0 c2 0 c2
-0 0 c2 c2 60 0 60 0
-0 60 60 6*0 60 6*0 60 6*0
-60 6*0 60 6*0 60 6*0 60 6*0
-60 36*0 60 41*0 47 0 47 0
-47 0 47 0 47 0 47 0
-47 9*0 47 47 c0 5*47 68*0 60
-60 60 0 0 c2 0 0 0
-c2 0 c2 0 0 0 c2 0
-0 c2 0 c2 c2 0 c2 0
-60 0 60 60 0 60 6*0 60
-6*0 60 6*0 60 6*0 60 6*0 60
-6*0 60 6*0 60 36*0 60 41*0 47
-0 47 0 47 0 47 0 47
-0 47 0 47 9*0 47 47 c0
-5*47 68*0 60 60 60 0 0 c2
-0 0 0 c2 0 0 0 c2
-0 c2 0 0 c2 0 c2 0
-c2 c2 0 60 0 60 0 60
-60 6*0 60 6*0 60 6*0 60 6*0
-60 6*0 60 6*0 60 6*0 60 36*0
-60 41*0 47 0 47 0 47 0
-47 0 47 0 47 0 47 9*0
-47 47 c0 5*47 68*0 60 60 60
-0 0 c2 0 c2 0 0 0
-c2 0 0 0 c2 0 0 c2
-c2 0 c2 0 c2 0 60 60
-0 60 0 60 6*0 60 6*0 60
-6*0 60 6*0 60 6*0 60 6*0 60
-6*0 60 36*0 60 41*0 47 0 47
-0 47 0 47 0 47 0 47
-0 47 9*0 47 47 c0 5*47 68*0
-60 60 60 0 0 c2 0 c2
-5*0 c2 0 c2 0 0 c2 c2
-0 0 c2 c2 0 60 60 0
-0 60 60 6*0 60 6*0 60 6*0
-60 6*0 60 6*0 60 6*0 60 6*0
-60 36*0 60 41*0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 9*0 8*c2 71*0 60 5*0 60 0
-60 0 0 0 60 0 c6 0
-0 c6 c6 0 c6 134*0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 9*0 8*c2 71*0 60 5*0
-60 0 0 0 60 0 60 0
-c6 0 0 c6 0 c6 c6 134*0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 0 c2 9*0 8*c2 71*0
-60 0 0 0 60 0 0 0
-60 0 0 0 60 0 c6 0
-c6 0 c6 0 c6 134*0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 9*0 8*c2 71*0 60 0
-0 0 60 5*0 60 0 60 0
-c6 0 c6 0 0 c6 c6 134*0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 0 c2 9*0 8*c2 73*0
-60 0 0 0 60 0 60 0
-0 0 60 0 0 c6 0 c6
-c6 0 c6 134*0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 9*0 8*c2 73*0 60 0 0 0
-60 0 0 0 60 0 60 0
-0 c6 0 c6 0 c6 c6 134*0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 0 c2 9*0 8*c2 73*0
-60 0 60 0 0 0 60 0
-0 0 60 0 0 c6 c6 0
-c6 0 c6 134*0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 9*0 8*c2 73*0 60 0 60 5*0
-60 0 60 0 0 c6 c6 0
-0 c6 c6 134*0 60 0 60 0
-60 0 60 0 60 0 60 0
-60 9*0 60 60 c2 5*60 85*0 c6
-0 0 c6 c6 0 c6 134*0 60
-0 60 0 60 0 60 0 60
-0 60 0 60 9*0 60 60 c2
-5*60 85*0 c6 0 0 c6 0 c6
-c6 134*0 60 0 60 0 60 0
-60 0 60 0 60 0 60 9*0
-60 60 c2 5*60 85*0 c6 0 c6
-0 c6 0 c6 134*0 60 0 60
-0 60 0 60 0 60 0 60
-0 60 9*0 60 60 c2 5*60 85*0
-c6 0 c6 0 0 c6 c6 134*0
-60 0 60 0 60 0 60 0
-60 0 60 0 60 9*0 60 60
-c2 5*60 86*0 c6 0 c6 c6 0
-c6 134*0 60 0 60 0 60 0
-60 0 60 0 60 0 60 9*0
-60 60 c2 5*60 86*0 c6 0 c6
-0 c6 c6 134*0 60 0 60 0
-60 0 60 0 60 0 60 0
-60 9*0 60 60 c2 5*60 86*0 c6
-c6 0 c6 0 c6 134*0 60 0
-60 0 60 0 60 0 60 0
-60 0 60 9*0 60 60 c2 5*60
-86*0 c6 c6 0 0 c6 c6 158*0
-60 90*0 47 0 0 47 47 0
-47 158*0 60 90*0 47 0 0 47
-0 47 47 158*0 60 90*0 47 0
-47 0 47 0 47 158*0 60 90*0
-47 0 47 0 0 47 47 158*0
-60 91*0 47 0 47 47 0 47
-158*0 60 91*0 47 0 47 0 47
-47 158*0 60 91*0 47 47 0 47
-0 47 158*0 60 91*0 47 47 0
-0 47 47 249*0 c2 0 0 c2
-c2 0 c2 249*0 c2 0 0 c2
-0 c2 c2 249*0 c2 0 c2 0
-c2 0 c2 249*0 c2 0 c2 0
-0 c2 c2 250*0 c2 0 c2 c2
-0 c2 250*0 c2 0 c2 0 c2
-c2 250*0 c2 c2 0 c2 0 c2
-250*0 c2 c2 0 0 c2 c2 249*0
-60 0 0 60 60 0 60 249*0
-60 0 0 60 0 60 60 249*0
-60 0 60 0 60 0 60 249*0
-60 0 60 0 0 60 60 250*0
-60 0 60 60 0 60 250*0 60
-0 60 0 60 60 250*0 60 60
-0 60 0 60 250*0 60 60 0
-0 60 60 6274*0 c2 c0 c0 18*c2
+57*80 11*60 c2 c2 c2 47 5*80 47
+80 80 80 47 80 47 80 c2
+80 80 c2 80 c2 c2 c2 80
+80 c2 80 c2 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 36*80 c2 41*80 c0 80
+c0 80 c0 80 c0 80 c0 80
+c0 80 c0 4*60 5*80 c1 c1 c0
+c5 c5 c7 c3 c3 57*80 11*60 c2
+c2 c2 47 80 80 80 47 80
+80 80 47 80 80 80 47 80
+c2 80 c2 80 c2 80 c2 c2
+80 c2 80 c2 80 c2 6*80 c2
+6*80 c2 6*80 c2 6*80 c2 6*80 c2
+6*80 c2 6*80 c2 36*80 c2 41*80 c0
+80 c0 80 c0 80 c0 80 c0
+80 c0 80 c0 4*60 5*80 c1 c1
+c0 c5 c5 c7 c3 c3 57*80 11*60
+c2 c2 c2 47 80 80 80 47
+5*80 47 80 47 80 c2 80 c2
+80 80 c2 c2 c2 80 c2 80
+80 c2 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 36*80 c2 41*80 c0 80 c0 80
+c0 80 c0 80 c0 80 c0 80
+c0 4*60 5*80 c1 c1 c0 c5 c5
+c7 c3 c3 57*80 11*60 c2 c2 c2
+80 80 47 80 80 80 47 80
+47 80 80 80 47 80 80 c2
+80 c2 c2 80 c2 80 c2 80
+c2 c2 80 c2 6*80 c2 6*80 c2
+6*80 c2 6*80 c2 6*80 c2 6*80 c2
+6*80 c2 36*80 c2 41*80 c0 80 c0
+80 c0 80 c0 80 c0 80 c0
+80 c0 4*60 5*80 c1 c1 c0 c5
+c5 c7 c3 c3 57*80 11*60 c2 c2
+c2 80 80 47 80 80 80 47
+80 80 80 47 80 47 80 80
+c2 80 c2 80 c2 c2 80 c2
+80 c2 80 c2 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 36*80 c2 41*80 c0 80
+c0 80 c0 80 c0 80 c0 80
+c0 80 c0 4*60 5*80 c1 c1 c0
+c5 c5 c7 c3 c3 57*80 11*60 c2
+c2 c2 80 80 47 80 47 80
+80 80 47 80 80 80 47 80
+80 c2 c2 80 c2 80 c2 80
+c2 c2 80 c2 80 c2 6*80 c2
+6*80 c2 6*80 c2 6*80 c2 6*80 c2
+6*80 c2 6*80 c2 36*80 c2 41*80 c0
+80 c0 80 c0 80 c0 80 c0
+80 c0 80 c0 4*60 5*80 c1 c1
+c0 c5 c5 c7 c3 c3 57*80 11*60
+c2 c2 c2 80 80 47 80 47
+5*80 47 80 47 80 80 c2 c2
+80 80 c2 c2 80 c2 c2 80
+80 c2 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 36*80 c2 41*80 47 80 47 80
+47 80 47 80 47 80 47 80
+47 9*80 47 47 c0 5*47 68*80 60
+60 60 c2 5*80 c2 80 c2 80
+80 80 c2 80 c2 80 80 c2
+c2 80 c2 60 80 80 60 60
+80 60 6*80 60 6*80 60 6*80 60
+6*80 60 6*80 60 6*80 60 6*80 60
+36*80 60 41*80 47 80 47 80 47
+80 47 80 47 80 47 80 47
+9*80 47 47 c0 5*47 68*80 60 60
+60 c2 5*80 c2 80 80 80 c2
+80 c2 80 c2 80 80 c2 80
+c2 c2 60 80 80 60 80 60
+60 6*80 60 6*80 60 6*80 60 6*80
+60 6*80 60 6*80 60 6*80 60 36*80
+60 41*80 47 80 47 80 47 80
+47 80 47 80 47 80 47 9*80
+47 47 c0 5*47 68*80 60 60 60
+c2 80 80 80 c2 80 80 80
+c2 80 80 80 c2 80 c2 80
+c2 80 c2 80 c2 60 80 60
+80 60 80 60 6*80 60 6*80 60
+6*80 60 6*80 60 6*80 60 6*80 60
+6*80 60 36*80 60 41*80 47 80 47
+80 47 80 47 80 47 80 47
+80 47 9*80 47 47 c0 5*47 68*80
+60 60 60 c2 80 80 80 c2
+5*80 c2 80 c2 80 c2 80 c2
+80 80 c2 c2 60 80 60 80
+80 60 60 6*80 60 6*80 60 6*80
+60 6*80 60 6*80 60 6*80 60 6*80
+60 36*80 60 41*80 47 80 47 80
+47 80 47 80 47 80 47 80
+47 9*80 47 47 c0 5*47 68*80 60
+60 60 80 80 c2 80 80 80
+c2 80 c2 80 80 80 c2 80
+80 c2 80 c2 c2 80 c2 80
+60 80 60 60 80 60 6*80 60
+6*80 60 6*80 60 6*80 60 6*80 60
+6*80 60 6*80 60 36*80 60 41*80 47
+80 47 80 47 80 47 80 47
+80 47 80 47 9*80 47 47 c0
+5*47 68*80 60 60 60 80 80 c2
+80 80 80 c2 80 80 80 c2
+80 c2 80 80 c2 80 c2 80
+c2 c2 80 60 80 60 80 60
+60 6*80 60 6*80 60 6*80 60 6*80
+60 6*80 60 6*80 60 6*80 60 36*80
+60 41*80 47 80 47 80 47 80
+47 80 47 80 47 80 47 9*80
+47 47 c0 5*47 68*80 60 60 60
+80 80 c2 80 c2 80 80 80
+c2 80 80 80 c2 80 80 c2
+c2 80 c2 80 c2 80 60 60
+80 60 80 60 6*80 60 6*80 60
+6*80 60 6*80 60 6*80 60 6*80 60
+6*80 60 36*80 60 41*80 47 80 47
+80 47 80 47 80 47 80 47
+80 47 9*80 47 47 c0 5*47 68*80
+60 60 60 80 80 c2 80 c2
+5*80 c2 80 c2 80 80 c2 c2
+80 80 c2 c2 80 60 60 80
+80 60 60 6*80 60 6*80 60 6*80
+60 6*80 60 6*80 60 6*80 60 6*80
+60 36*80 60 41*80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 9*80 8*c2 71*80 60 5*80 60 80
+60 80 80 80 60 80 c6 80
+80 c6 c6 80 c6 134*80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 9*80 8*c2 71*80 60 5*80
+60 80 80 80 60 80 60 80
+c6 80 80 c6 80 c6 c6 134*80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 80 c2 9*80 8*c2 71*80
+60 80 80 80 60 80 80 80
+60 80 80 80 60 80 c6 80
+c6 80 c6 80 c6 134*80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 9*80 8*c2 71*80 60 80
+80 80 60 5*80 60 80 60 80
+c6 80 c6 80 80 c6 c6 134*80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 80 c2 9*80 8*c2 73*80
+60 80 80 80 60 80 60 80
+80 80 60 80 80 c6 80 c6
+c6 80 c6 134*80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 9*80 8*c2 73*80 60 80 80 80
+60 80 80 80 60 80 60 80
+80 c6 80 c6 80 c6 c6 134*80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 80 c2 9*80 8*c2 73*80
+60 80 60 80 80 80 60 80
+80 80 60 80 80 c6 c6 80
+c6 80 c6 134*80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 9*80 8*c2 73*80 60 80 60 5*80
+60 80 60 80 80 c6 c6 80
+80 c6 c6 134*80 60 80 60 80
+60 80 60 80 60 80 60 80
+60 9*80 60 60 c2 5*60 85*80 c6
+80 80 c6 c6 80 c6 134*80 60
+80 60 80 60 80 60 80 60
+80 60 80 60 9*80 60 60 c2
+5*60 85*80 c6 80 80 c6 80 c6
+c6 134*80 60 80 60 80 60 80
+60 80 60 80 60 80 60 9*80
+60 60 c2 5*60 85*80 c6 80 c6
+80 c6 80 c6 134*80 60 80 60
+80 60 80 60 80 60 80 60
+80 60 9*80 60 60 c2 5*60 85*80
+c6 80 c6 80 80 c6 c6 134*80
+60 80 60 80 60 80 60 80
+60 80 60 80 60 9*80 60 60
+c2 5*60 86*80 c6 80 c6 c6 80
+c6 134*80 60 80 60 80 60 80
+60 80 60 80 60 80 60 9*80
+60 60 c2 5*60 86*80 c6 80 c6
+80 c6 c6 134*80 60 80 60 80
+60 80 60 80 60 80 60 80
+60 9*80 60 60 c2 5*60 86*80 c6
+c6 80 c6 80 c6 134*80 60 80
+60 80 60 80 60 80 60 80
+60 80 60 9*80 60 60 c2 5*60
+86*80 c6 c6 80 80 c6 c6 158*80
+60 90*80 47 80 80 47 47 80
+47 158*80 60 90*80 47 80 80 47
+80 47 47 158*80 60 90*80 47 80
+47 80 47 80 47 158*80 60 90*80
+47 80 47 80 80 47 47 158*80
+60 91*80 47 80 47 47 80 47
+158*80 60 91*80 47 80 47 80 47
+47 158*80 60 91*80 47 47 80 47
+80 47 158*80 60 91*80 47 47 80
+80 47 47 249*80 c2 80 80 c2
+c2 80 c2 249*80 c2 80 80 c2
+80 c2 c2 249*80 c2 80 c2 80
+c2 80 c2 249*80 c2 80 c2 80
+80 c2 c2 250*80 c2 80 c2 c2
+80 c2 250*80 c2 80 c2 80 c2
+c2 250*80 c2 c2 80 c2 80 c2
+250*80 c2 c2 80 80 c2 c2 249*80
+60 80 80 60 60 80 60 249*80
+60 80 80 60 80 60 60 249*80
+60 80 60 80 60 80 60 249*80
+60 80 60 80 80 60 60 250*80
+60 80 60 60 80 60 250*80 60
+80 60 80 60 60 250*80 60 60
+80 60 80 60 250*80 60 60 80
+80 60 60 6274*80 c2 c0 c0 18*c2
 5*c3 c2 c2 c4 5*c2 5*c3 12*c1 12*c5
 6*c7 13*c3 c4 c2 11*c4 10*c0 c2 c3
 e0 c2 e0 c2 c2 c3 c2 c3 e0 c2 c2 c3
@@ -4752,7 +4763,7 @@ c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c2 c1 c1
-80 34*0 c2 c0 c0 18*c2 5*c3 c2
+35*80 c2 c0 c0 18*c2 5*c3 c2
 c2 c4 5*c2 5*c3 12*c1 12*c5 6*c7 13*c3
 c4 c2 11*c4 10*c0 c2 c3 e0 c2 e0 c2 c2 c3
 e0 c2 c2 c3 c2 c3 c2 e0 e0 c2 e0 c2 c2 c0
@@ -4767,7 +4778,7 @@ c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c1 c1 c5
-c5 c3 c3 c2 c1 c1 80 34*0
+c5 c3 c3 c2 c1 c1 35*80
 c2 c0 c0 18*c2 5*c3 c2 c2 c4
 5*c2 5*c3 12*c1 12*c5 6*c7 13*c3 c4 c2
 11*c4 10*c0 c2 c3 e0 c2 c2 c3
@@ -4784,7 +4795,7 @@ c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c2 c1 c1
-80 34*0 c2 c0 c0 18*c2 5*c3 c2
+35*80 c2 c0 c0 18*c2 5*c3 c2
 c2 c4 5*c2 5*c3 12*c1 12*c5 6*c7 13*c3
 c4 c2 11*c4 10*c0 c2 c3 e0 c2
 c2 c3 e0 c2 e0 c2 c2 c3 c2 c3 c2 e0 c2 e0 e0 c2 c2 c0
@@ -4799,7 +4810,7 @@ c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c1 c1 c5
-c5 c3 c3 c2 c1 c1 80 34*0
+c5 c3 c3 c2 c1 c1 35*80
 c2 c0 c0 18*c2 5*c3 c2 c2 c4
 5*c2 5*c3 12*c1 12*c5 6*c7 13*c3 c4 c2
 11*c4 10*c0 e0 c2 c2 c3 e0 c2
@@ -4816,7 +4827,7 @@ c5 c5 c3 c3 c1 c1 c5 c5
 c3 c3 c1 c1 c5 c5 c3 c3
 c1 c1 c5 c5 c3 c3 c1 c1
 c5 c5 c3 c3 c2 c1 c1 80
-34*0 c2 c0 c0 18*c2 5*c3 c2 c2
+34*80 c2 c0 c0 18*c2 5*c3 c2 c2
 c4 5*c2 5*c3 12*c1 12*c5 6*c7 13*c3 c4
 c2 11*c4 10*c0 e0 c2 c2 c3 e0
 c2 c2 c3 e0 c2 c2 c3 c2
@@ -4832,7 +4843,7 @@ c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c2 c1 c1
-80 34*0 c2 c0 c0 18*c2 5*c3 c2
+35*80 c2 c0 c0 18*c2 5*c3 c2
 c2 c4 5*c2 5*c3 12*c1 12*c5 6*c7 13*c3
 c4 c2 11*c4 10*c0 e0 c2 c2 c3
 c2 c3 e0 c2 c2 c3 e0 c2
@@ -4848,7 +4859,7 @@ c1 c1 c5 c5 c3 c3 c1 c1
 c5 c5 c3 c3 c1 c1 c5 c5
 c3 c3 c1 c1 c5 c5 c3 c3
 c1 c1 c5 c5 c3 c3 c2 c1
-c1 80 34*0 c2 c0 c0 18*c2 5*c3
+c1 35*80 c2 c0 c0 18*c2 5*c3
 c2 c2 c4 5*c2 5*c3 12*c1 12*c5 6*c7
 13*c3 c4 c2 11*c4 10*c0 e0 c2 c2
 c3 c2 c3 e0 c2 e0 c2 c2 c3 c2 c3 e0 c2 c2 e0 e0 c2 c2 c2
@@ -4863,63 +4874,63 @@ c1 c5 c5 c3 c3 c1 c1 c5
 c5 c3 c3 c1 c1 c5 c5 c3
 c3 c1 c1 c5 c5 c3 c3 c1
 c1 c5 c5 c3 c3 c1 c1 c5
-c5 c3 c3 c2 c1 c1 80 34*0
+c5 c3 c3 c2 c1 c1 35*80
 21*c2 5*c3 c2 c2 c4 5*c2 5*c3 42*c2
 c3 c4 c2 21*c4 c2 c3 e0 c2 e0 c2 c2 c3
 c2 c3 e0 c2 c2 c3 c2 e0 e0 c2 c2 e0 c2 c4
 c2 c2 c4 c4 c2 c4 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c0 6*d8 6*c0 6*d8
-6*c0 6*c1 c2 c2 c2 35*0 21*c2 5*c3
+6*c0 6*c1 c2 c2 c2 35*80 21*c2 5*c3
 c2 c2 c4 5*c2 5*c3 42*c2 c3 c4
 c2 21*c4 c2 c3 e0 c2 e0 c2 c2 c3 e0 c2
 c2 c3 c2 c3 c2 e0 e0 c2 e0 c2 c2 c4 c2 c2
 c4 c2 c4 c4 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c0 6*d8 6*c0 6*d8 6*c0 6*c1
-c2 c2 c2 35*0 21*c2 5*c3 c2 c2
+c2 c2 c2 35*80 21*c2 5*c3 c2 c2
 c4 5*c2 5*c3 42*c2 c3 c4 c2 21*c4
 c2 c3 e0 c2 c2 c3 e0 c2
 c2 c3 e0 c2 c2 c3 c2 e0 c2 e0 c2 e0 c2 c4
 c2 c4 c2 c4 c2 c4 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c0 6*d8 6*c0 6*d8
-6*c0 6*c1 c2 c2 c2 35*0 21*c2 5*c3
+6*c0 6*c1 c2 c2 c2 35*80 21*c2 5*c3
 c2 c2 c4 5*c2 5*c3 42*c2 c3 c4
 c2 21*c4 c2 c3 e0 c2 c2 c3
 e0 c2 e0 c2 c2 c3 c2 c3 c2 e0 c2 e0 e0 c2 c2 c4 c2 c4
 c2 c2 c4 c4 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c0 6*d8 6*c0 6*d8 6*c0 6*c1
-c2 c2 c2 35*0 21*c2 5*c3 c2 c2
+c2 c2 c2 35*80 21*c2 5*c3 c2 c2
 c4 5*c2 5*c3 42*c2 c3 c4 c2 21*c4
 e0 c2 c2 c3 e0 c2 c2 c3
 c2 c3 e0 c2 c2 c3 e0 c2 e0 c2 c2 e0 c2 c2 c4
 c2 c4 c4 c2 c4 6*c1 c2 6*c1
 c2 6*c1 c2 6*c1 c2 6*c1 c2 6*c1
 c2 6*c1 c2 6*c0 6*d8 6*c0 6*d8 6*c0
-6*c1 c2 c2 c2 35*0 21*c2 5*c3 c2
+6*c1 c2 c2 c2 35*80 21*c2 5*c3 c2
 c2 c4 5*c2 5*c3 42*c2 c3 c4 c2
 21*c4 e0 c2 c2 c3 e0 c2 c2
 c3 e0 c2 c2 c3 c2 c3 e0 c2 e0 c2 e0 c2 c2 c2
 c4 c2 c4 c2 c4 c4 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c0 6*d8 6*c0 6*d8
-6*c0 6*c1 c2 c2 c2 35*0 21*c2 5*c3
+6*c0 6*c1 c2 c2 c2 35*80 21*c2 5*c3
 c2 c2 c4 5*c2 5*c3 42*c2 c3 c4
 c2 21*c4 e0 c2 c2 c3 c2 c3
 e0 c2 c2 c3 e0 c2 c2 c3
 e0 c2 c2 e0 c2 e0 c2 c2 c4 c4 c2 c4 c2 c4 6*c1
 c2 6*c1 c2 6*c1 c2 6*c1 c2 6*c1
 c2 6*c1 c2 6*c1 c2 6*c0 6*d8 6*c0
-6*d8 6*c0 6*c1 c2 c2 c2 35*0 21*c2
+6*d8 6*c0 6*c1 c2 c2 c2 35*80 21*c2
 5*c3 c2 c2 c4 5*c2 5*c3 42*c2 c3
 c4 c2 21*c4 e0 c2 c2 c3 c2
 c3 e0 c2 e0 c2 c2 c3 c2 c3 e0 c2 c2 e0 e0 c2 c2 c2 c4 c4
 c2 c2 c4 c4 6*c1 c2 6*c1 c2
 6*c1 c2 6*c1 c2 6*c1 c2 6*c1 c2
 6*c1 c2 6*c0 6*d8 6*c0 6*d8 6*c0 6*c1
-c2 c2 c2 35*0 60 c2 c2 18*e0
+c2 c2 c2 35*80 60 c2 c2 18*e0
 5*c0 e0 e0 c2 5*e0 c1 c1 c5
 c5 c7 45*c2 c1 c1 c5 c5 c7
 c3 c3 c1 c5 c3 c2 10*c4 e0
@@ -4928,7 +4939,7 @@ e0 c2 e0 c2 c2 e0 e0 c2
 e0 c4 60 60 c4 c4 60 c4
 6*d0 e0 6*c8 e0 6*c0 e0 6*c8 e0
 6*d0 e0 6*d0 e0 6*c8 e0 30*c2 6*c8
-e0 c2 c2 35*0 60 c2 c2 18*e0
+e0 c2 c2 35*80 60 c2 c2 18*e0
 5*c0 e0 e0 c2 5*e0 c1 c1 c5
 c5 c7 45*c2 c1 c1 c5 c5 c7
 c3 c3 c1 c5 c3 c2 10*c4 e0
@@ -4937,7 +4948,7 @@ e0 c2 e0 c2 c2 e0 c2 e0
 e0 c4 60 60 c4 60 c4 c4
 6*d0 e0 6*c8 e0 6*c0 e0 6*c8 e0
 6*d0 e0 6*d0 e0 6*c8 e0 30*c2 6*c8
-e0 c2 c2 35*0 60 c2 c2 18*e0
+e0 c2 c2 35*80 60 c2 c2 18*e0
 5*c0 e0 e0 c2 5*e0 c1 c1 c5
 c5 c7 45*c2 c1 c1 c5 c5 c7
 c3 c3 c1 c5 c3 c2 10*c4 e0
@@ -4946,7 +4957,7 @@ c2 c2 60 e0 c2 e0 c2 e0
 c2 e0 c2 e0 c4 60 c4 60
 c4 60 c4 6*d0 e0 6*c8 e0 6*c0
 e0 6*c8 e0 6*d0 e0 6*d0 e0 6*c8
-e0 30*c2 6*c8 e0 c2 c2 35*0 60
+e0 30*c2 6*c8 e0 c2 c2 35*80 60
 c2 c2 18*e0 5*c0 e0 e0 c2 5*e0
 c1 c1 c5 c5 c7 45*c2 c1 c1
 c5 c5 c7 c3 c3 c1 c5 c3
@@ -4955,7 +4966,7 @@ c2 60 c2 60 e0 c2 e0 c2 e0 c2 e0
 c2 c2 e0 e0 c4 60 c4 60
 60 c4 c4 6*d0 e0 6*c8 e0 6*c0
 e0 6*c8 e0 6*d0 e0 6*d0 e0 6*c8
-e0 30*c2 6*c8 e0 c2 c2 35*0 60
+e0 30*c2 6*c8 e0 c2 c2 35*80 60
 c2 c2 18*e0 5*c0 e0 e0 c2 5*e0
 c1 c1 c5 c5 c7 45*c2 c1 c1
 c5 c5 c7 c3 c3 c1 c5 c3
@@ -4965,7 +4976,7 @@ c2 e0 c2 e0 e0 c2 e0 60
 c4 60 c4 c4 60 c4 6*d0 e0
 6*c8 e0 6*c0 e0 6*c8 e0 6*d0 e0
 6*d0 e0 6*c8 e0 30*c2 6*c8 e0 c2
-c2 35*0 60 c2 c2 18*e0 5*c0 e0
+c2 35*80 60 c2 c2 18*e0 5*c0 e0
 e0 c2 5*e0 c1 c1 c5 c5 c7
 45*c2 c1 c1 c5 c5 c7 c3 c3
 c1 c5 c3 c2 10*c4 c2 60 e0
@@ -4974,7 +4985,7 @@ c2 e0 c2 c2 e0 c2 e0 c2
 e0 e0 60 c4 60 c4 60 c4
 c4 6*d0 e0 6*c8 e0 6*c0 e0 6*c8
 e0 6*d0 e0 6*d0 e0 6*c8 e0 30*c2
-6*c8 e0 c2 c2 35*0 60 c2 c2
+6*c8 e0 c2 c2 35*80 60 c2 c2
 18*e0 5*c0 e0 e0 c2 5*e0 c1 c1
 c5 c5 c7 45*c2 c1 c1 c5 c5
 c7 c3 c3 c1 c5 c3 c2 10*c4
@@ -4983,7 +4994,7 @@ e0 c2 c2 60 e0 c2 c2 e0
 e0 c2 e0 c2 e0 60 c4 c4
 60 c4 60 c4 6*d0 e0 6*c8 e0
 6*c0 e0 6*c8 e0 6*d0 e0 6*d0 e0
-6*c8 e0 30*c2 6*c8 e0 c2 c2 35*0
+6*c8 e0 30*c2 6*c8 e0 c2 c2 35*80
 60 c2 c2 18*e0 5*c0 e0 e0 c2
 5*e0 c1 c1 c5 c5 c7 45*c2 c1
 c1 c5 c5 c7 c3 c3 c1 c5
@@ -4992,443 +5003,444 @@ c2 c2 60 c2 60 e0 c2 e0 c2 c2 e0
 e0 c2 c2 e0 e0 60 c4 c4
 60 60 c4 c4 6*d0 e0 6*c8 e0
 6*c0 e0 6*c8 e0 6*d0 e0 6*d0 e0
-6*c8 e0 30*c2 6*c8 e0 c2 c2 36*0
+6*c8 e0 30*c2 6*c8 e0 c2 c2 36*80
 60 60 c2 e0 c2 e0 c2 e0
 c2 e0 c2 e0 c2 e0 c2 5*e0
 5*c2 e0 e0 c2 5*e0 5*c2 42*60 10*c2
-c1 c5 c3 c2 10*c0 e0 c2 c2 0 c2 0
-e0 c2 e0 c2 c2 0 e0 c2
+c1 c5 c3 c2 10*c0 e0 c2 c2 80 c2 80
+e0 c2 e0 c2 c2 80 e0 c2
 e0 c2 c2 e0 e0 c2 e0 c0
-0 0 c0 c0 0 c0 6*c2 c1
+80 80 c0 c0 80 c0 6*c2 c1
 6*c2 c1 6*c2 c1 6*c2 c1 6*c2 c1
 6*c2 c1 6*c2 c1 36*c2 c1 60 60
-36*0 60 60 c2 e0 c2 e0 c2
+36*80 60 60 c2 e0 c2 e0 c2
 e0 c2 e0 c2 e0 c2 e0 c2
 5*e0 5*c2 e0 e0 c2 5*e0 5*c2 42*60
 10*c2 c1 c5 c3 c2 10*c0 e0 c2
-c2 0 c2 0 e0 c2 c2 0 e0 c2 e0
+c2 80 c2 80 e0 c2 c2 80 e0 c2 e0
 c2 e0 c2 c2 e0 c2 e0 e0
-c0 0 0 c0 0 c0 c0 6*c2
+c0 80 80 c0 80 c0 c0 6*c2
 c1 6*c2 c1 6*c2 c1 6*c2 c1 6*c2
 c1 6*c2 c1 6*c2 c1 36*c2 c1 60
-60 36*0 60 60 c2 e0 c2 e0
+60 36*80 60 60 c2 e0 c2 e0
 c2 e0 c2 e0 c2 e0 c2 e0
 c2 5*e0 5*c2 e0 e0 c2 5*e0 5*c2
 42*60 10*c2 c1 c5 c3 c2 10*c0 e0
-c2 c2 0 e0 c2 c2 0 e0
-c2 c2 0 e0 c2 e0 c2 e0
-c2 e0 c2 e0 c0 0 c0 0
-c0 0 c0 6*c2 c1 6*c2 c1 6*c2
+c2 c2 80 e0 c2 c2 80 e0
+c2 c2 80 e0 c2 e0 c2 e0
+c2 e0 c2 e0 c0 80 c0 80
+c0 80 c0 6*c2 c1 6*c2 c1 6*c2
 c1 6*c2 c1 6*c2 c1 6*c2 c1 6*c2
-c1 36*c2 c1 60 60 36*0 60 60
+c1 36*c2 c1 60 60 36*80 60 60
 c2 e0 c2 e0 c2 e0 c2 e0
 c2 e0 c2 e0 c2 5*e0 5*c2 e0
 e0 c2 5*e0 5*c2 42*60 10*c2 c1 c5
-c3 c2 10*c0 e0 c2 c2 0 e0
-c2 c2 0 c2 0 e0 c2 e0 c2 e0 c2
-e0 c2 c2 e0 e0 c0 0 c0
-0 0 c0 c0 6*c2 c1 6*c2 c1
+c3 c2 10*c0 e0 c2 c2 80 e0
+c2 c2 80 c2 80 e0 c2 e0 c2 e0 c2
+e0 c2 c2 e0 e0 c0 80 c0
+80 80 c0 c0 6*c2 c1 6*c2 c1
 6*c2 c1 6*c2 c1 6*c2 c1 6*c2 c1
-6*c2 c1 36*c2 c1 60 60 36*0 60
+6*c2 c1 36*c2 c1 60 60 36*80 60
 60 c2 e0 c2 e0 c2 e0 c2
 e0 c2 e0 c2 e0 c2 5*e0 5*c2
 e0 e0 c2 5*e0 5*c2 42*60 10*c2 c1
-c5 c3 c2 10*c0 c2 0 e0 c2
-c2 0 e0 c2 e0 c2 c2 0
+c5 c3 c2 10*c0 c2 80 e0 c2
+c2 80 e0 c2 e0 c2 c2 80
 e0 c2 c2 e0 c2 e0 e0 c2
-e0 0 c0 0 c0 c0 0 c0
+e0 80 c0 80 c0 c0 80 c0
 6*c2 c1 6*c2 c1 6*c2 c1 6*c2 c1
 6*c2 c1 6*c2 c1 6*c2 c1 36*c2 c1
-60 60 36*0 60 60 c2 e0 c2
+60 60 36*80 60 60 c2 e0 c2
 e0 c2 e0 c2 e0 c2 e0 c2
 e0 c2 5*e0 5*c2 e0 e0 c2 5*e0
 5*c2 42*60 10*c2 c1 c5 c3 c2 10*c0
-c2 0 e0 c2 c2 0 e0 c2
-c2 0 e0 c2 e0 c2 c2 e0
-c2 e0 c2 e0 e0 0 c0 0
-c0 0 c0 c0 6*c2 c1 6*c2 c1
+c2 80 e0 c2 c2 80 e0 c2
+c2 80 e0 c2 e0 c2 c2 e0
+c2 e0 c2 e0 e0 80 c0 80
+c0 80 c0 c0 6*c2 c1 6*c2 c1
 6*c2 c1 6*c2 c1 6*c2 c1 6*c2 c1
-6*c2 c1 36*c2 c1 60 60 36*0 60
+6*c2 c1 36*c2 c1 60 60 36*80 60
 60 c2 e0 c2 e0 c2 e0 c2
 e0 c2 e0 c2 e0 c2 5*e0 5*c2
 e0 e0 c2 5*e0 5*c2 42*60 10*c2 c1
-c5 c3 c2 10*c0 c2 0 e0 c2
-e0 c2 c2 0 e0 c2 c2 0
+c5 c3 c2 10*c0 c2 80 e0 c2
+e0 c2 c2 80 e0 c2 c2 80
 e0 c2 c2 e0 e0 c2 e0 c2
-e0 0 c0 c0 0 c0 0 c0
+e0 80 c0 c0 80 c0 80 c0
 6*c2 c1 6*c2 c1 6*c2 c1 6*c2 c1
 6*c2 c1 6*c2 c1 6*c2 c1 36*c2 c1
-60 60 36*0 60 60 c2 e0 c2
+60 60 36*80 60 60 c2 e0 c2
 e0 c2 e0 c2 e0 c2 e0 c2
 e0 c2 5*e0 5*c2 e0 e0 c2 5*e0
 5*c2 42*60 10*c2 c1 c5 c3 c2 10*c0
-c2 0 e0 c2 e0 c2 c2 0 c2 0 e0
+c2 80 e0 c2 e0 c2 c2 80 c2 80 e0
 c2 e0 c2 c2 e0 e0 c2 c2
-e0 e0 0 c0 c0 0 0 c0
+e0 e0 80 c0 c0 80 80 c0
 c0 6*c2 c1 6*c2 c1 6*c2 c1 6*c2
 c1 6*c2 c1 6*c2 c1 6*c2 c1 36*c2
-c1 60 60 38*0 c2 c6 c2 c6
+c1 60 60 38*80 c2 c6 c2 c6
 c2 c6 c2 c6 c2 c6 c2 c6
 c2 c6 9*c2 c6 c6 c0 5*c6 5*c2
-42*0 60 60 60 18*c2 c0 c0 c0
-c6 60 60 0 60 0 c6 60 c6 60 60
-0 c6 60 c4 60 60 c4 c4
-60 c4 c0 0 0 c0 c0 0
+42*80 60 60 60 18*c2 c0 c0 c0
+c6 60 60 80 60 80 c6 60 c6 60 60
+80 c6 60 c4 60 60 c4 c4
+60 c4 c0 80 80 c0 c0 80
 c0 6*c2 d0 6*c2 c8 6*c2 c0 6*c2
 c8 6*c2 d0 6*c2 d0 6*c2 c8 30*60
-6*c2 c8 40*0 c2 c6 c2 c6 c2
+6*c2 c8 40*80 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 c2 c6 c2
-c6 9*c2 c6 c6 c0 5*c6 5*c2 42*0
+c6 9*c2 c6 c6 c0 5*c6 5*c2 42*80
 60 60 60 18*c2 c0 c0 c0 c6
-60 60 0 60 0 c6 60 60 0 c6 60
+60 60 80 60 80 c6 60 60 80 c6 60
 c6 60 c4 60 60 c4 60 c4
-c4 c0 0 0 c0 0 c0 c0
+c4 c0 80 80 c0 80 c0 c0
 6*c2 d0 6*c2 c8 6*c2 c0 6*c2 c8
 6*c2 d0 6*c2 d0 6*c2 c8 30*60 6*c2
-c8 40*0 c2 c6 c2 c6 c2 c6
+c8 40*80 c2 c6 c2 c6 c2 c6
 c2 c6 c2 c6 c2 c6 c2 c6
-9*c2 c6 c6 c0 5*c6 5*c2 42*0 60
+9*c2 c6 c6 c0 5*c6 5*c2 42*80 60
 60 60 18*c2 c0 c0 c0 c6 60
-60 0 c6 60 60 0 c6 60
-60 0 c6 60 c4 60 c4 60
-c4 60 c4 c0 0 c0 0 c0
-0 c0 6*c2 d0 6*c2 c8 6*c2 c0
+60 80 c6 60 60 80 c6 60
+60 80 c6 60 c4 60 c4 60
+c4 60 c4 c0 80 c0 80 c0
+80 c0 6*c2 d0 6*c2 c8 6*c2 c0
 6*c2 c8 6*c2 d0 6*c2 d0 6*c2 c8
-30*60 6*c2 c8 40*0 c2 c6 c2 c6
+30*60 6*c2 c8 40*80 c2 c6 c2 c6
 c2 c6 c2 c6 c2 c6 c2 c6
 c2 c6 9*c2 c6 c6 c0 5*c6 5*c2
-42*0 60 60 60 18*c2 c0 c0 c0
-c6 60 60 0 c6 60 60 0 60 0 c6
+42*80 60 60 60 18*c2 c0 c0 c0
+c6 60 60 80 c6 60 60 80 60 80 c6
 60 c6 60 c4 60 c4 60 60
-c4 c4 c0 0 c0 0 0 c0
+c4 c4 c0 80 c0 80 80 c0
 c0 6*c2 d0 6*c2 c8 6*c2 c0 6*c2
 c8 6*c2 d0 6*c2 d0 6*c2 c8 30*60
-6*c2 c8 40*0 c2 c6 c2 c6 c2
+6*c2 c8 40*80 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 c2 c6 c2
-c6 9*c2 c6 c6 c0 5*c6 5*c2 42*0
+c6 9*c2 c6 c6 c0 5*c6 5*c2 42*80
 60 60 60 18*c2 c0 c0 c0 60
-0 c6 60 60 0 c6 60 c6
-60 60 0 c6 60 60 c4 60
-c4 c4 60 c4 0 c0 0 c0
-c0 0 c0 6*c2 d0 6*c2 c8 6*c2
+80 c6 60 60 80 c6 60 c6
+60 60 80 c6 60 60 c4 60
+c4 c4 60 c4 80 c0 80 c0
+c0 80 c0 6*c2 d0 6*c2 c8 6*c2
 c0 6*c2 c8 6*c2 d0 6*c2 d0 6*c2
-c8 30*60 6*c2 c8 40*0 c2 c6 c2
+c8 30*60 6*c2 c8 40*80 c2 c6 c2
 c6 c2 c6 c2 c6 c2 c6 c2
 c6 c2 c6 9*c2 c6 c6 c0 5*c6
-5*c2 42*0 60 60 60 18*c2 c0 c0
-c0 60 0 c6 60 60 0 c6
-60 60 0 c6 60 c6 60 60
-c4 60 c4 60 c4 c4 0 c0
-0 c0 0 c0 c0 6*c2 d0 6*c2
+5*c2 42*80 60 60 60 18*c2 c0 c0
+c0 60 80 c6 60 60 80 c6
+60 60 80 c6 60 c6 60 60
+c4 60 c4 60 c4 c4 80 c0
+80 c0 80 c0 c0 6*c2 d0 6*c2
 c8 6*c2 c0 6*c2 c8 6*c2 d0 6*c2
-d0 6*c2 c8 30*60 6*c2 c8 40*0 c2
+d0 6*c2 c8 30*60 6*c2 c8 40*80 c2
 c6 c2 c6 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 9*c2 c6 c6
-c0 5*c6 5*c2 42*0 60 60 60 18*c2
-c0 c0 c0 60 0 c6 60 c6
-60 60 0 c6 60 60 0 c6
+c0 5*c6 5*c2 42*80 60 60 60 18*c2
+c0 c0 c0 60 80 c6 60 c6
+60 60 80 c6 60 60 80 c6
 60 60 c4 c4 60 c4 60 c4
-0 c0 c0 0 c0 0 c0 6*c2
+80 c0 c0 80 c0 80 c0 6*c2
 d0 6*c2 c8 6*c2 c0 6*c2 c8 6*c2
 d0 6*c2 d0 6*c2 c8 30*60 6*c2 c8
-40*0 c2 c6 c2 c6 c2 c6 c2
+40*80 c2 c6 c2 c6 c2 c6 c2
 c6 c2 c6 c2 c6 c2 c6 9*c2
-c6 c6 c0 5*c6 5*c2 42*0 60 60
-60 18*c2 c0 c0 c0 60 0 c6
-60 c6 60 60 0 60 0 c6 60 c6 60
-60 c4 c4 60 60 c4 c4 0
-c0 c0 0 0 c0 c0 6*c2 d0
+c6 c6 c0 5*c6 5*c2 42*80 60 60
+60 18*c2 c0 c0 c0 60 80 c6
+60 c6 60 60 80 60 80 c6 60 c6 60
+60 c4 c4 60 60 c4 c4 80
+c0 c0 80 80 c0 c0 6*c2 d0
 6*c2 c8 6*c2 c0 6*c2 c8 6*c2 d0
-6*c2 d0 6*c2 c8 30*60 6*c2 c8 40*0
+6*c2 d0 6*c2 c8 30*60 6*c2 c8 40*80
 60 c6 60 c6 60 c6 60 c6
 60 c6 60 c6 60 c6 4*c2 5*60
-c6 c6 c7 5*c6 5*60 45*0 7*60 14*c2
-c6 5*0 c6 0 c6 0 0 0
-c6 0 c4 0 0 c4 c4 0
-c4 c2 0 0 c2 c2 0 c2
+c6 c6 c7 5*c6 5*60 45*80 7*60 14*c2
+c6 5*80 c6 80 c6 80 80 80
+c6 80 c4 80 80 c4 c4 80
+c4 c2 80 80 c2 c2 80 c2
 6*60 c2 6*60 c2 6*60 c2 6*60 c2
-6*60 c2 6*60 c2 6*60 c2 30*0 6*60
-c2 40*0 60 c6 60 c6 60 c6
+6*60 c2 6*60 c2 6*60 c2 30*80 6*60
+c2 40*80 60 c6 60 c6 60 c6
 60 c6 60 c6 60 c6 60 c6
-4*c2 5*60 c6 c6 c7 5*c6 5*60 45*0
-7*60 14*c2 c6 5*0 c6 0 0 0
-c6 0 c6 0 c4 0 0 c4
-0 c4 c4 c2 0 0 c2 0
+4*c2 5*60 c6 c6 c7 5*c6 5*60 45*80
+7*60 14*c2 c6 5*80 c6 80 80 80
+c6 80 c6 80 c4 80 80 c4
+80 c4 c4 c2 80 80 c2 80
 c2 c2 6*60 c2 6*60 c2 6*60 c2
 6*60 c2 6*60 c2 6*60 c2 6*60 c2
-30*0 6*60 c2 40*0 60 c6 60 c6
+30*80 6*60 c2 40*80 60 c6 60 c6
 60 c6 60 c6 60 c6 60 c6
 60 c6 4*c2 5*60 c6 c6 c7 5*c6
-5*60 45*0 7*60 14*c2 c6 0 0 0
-c6 0 0 0 c6 0 0 0
-c6 0 c4 0 c4 0 c4 0
-c4 c2 0 c2 0 c2 0 c2
+5*60 45*80 7*60 14*c2 c6 80 80 80
+c6 80 80 80 c6 80 80 80
+c6 80 c4 80 c4 80 c4 80
+c4 c2 80 c2 80 c2 80 c2
 6*60 c2 6*60 c2 6*60 c2 6*60 c2
-6*60 c2 6*60 c2 6*60 c2 30*0 6*60
-c2 40*0 60 c6 60 c6 60 c6
+6*60 c2 6*60 c2 6*60 c2 30*80 6*60
+c2 40*80 60 c6 60 c6 60 c6
 60 c6 60 c6 60 c6 60 c6
-4*c2 5*60 c6 c6 c7 5*c6 5*60 45*0
-7*60 14*c2 c6 0 0 0 c6 5*0
-c6 0 c6 0 c4 0 c4 0
-0 c4 c4 c2 0 c2 0 0
+4*c2 5*60 c6 c6 c7 5*c6 5*60 45*80
+7*60 14*c2 c6 80 80 80 c6 5*80
+c6 80 c6 80 c4 80 c4 80
+80 c4 c4 c2 80 c2 80 80
 c2 c2 6*60 c2 6*60 c2 6*60 c2
 6*60 c2 6*60 c2 6*60 c2 6*60 c2
-30*0 6*60 c2 40*0 60 c6 60 c6
+30*80 6*60 c2 40*80 60 c6 60 c6
 60 c6 60 c6 60 c6 60 c6
 60 c6 4*c2 5*60 c6 c6 c7 5*c6
-5*60 45*0 7*60 14*c2 0 0 c6 0
-0 0 c6 0 c6 0 0 0
-c6 0 0 c4 0 c4 c4 0
-c4 0 c2 0 c2 c2 0 c2
+5*60 45*80 7*60 14*c2 80 80 c6 80
+80 80 c6 80 c6 80 80 80
+c6 80 80 c4 80 c4 c4 80
+c4 80 c2 80 c2 c2 80 c2
 6*60 c2 6*60 c2 6*60 c2 6*60 c2
-6*60 c2 6*60 c2 6*60 c2 30*0 6*60
-c2 40*0 60 c6 60 c6 60 c6
+6*60 c2 6*60 c2 6*60 c2 30*80 6*60
+c2 40*80 60 c6 60 c6 60 c6
 60 c6 60 c6 60 c6 60 c6
-4*c2 5*60 c6 c6 c7 5*c6 5*60 45*0
-7*60 14*c2 0 0 c6 0 0 0
-c6 0 0 0 c6 0 c6 0
-0 c4 0 c4 0 c4 c4 0
-c2 0 c2 0 c2 c2 6*60 c2
+4*c2 5*60 c6 c6 c7 5*c6 5*60 45*80
+7*60 14*c2 80 80 c6 80 80 80
+c6 80 80 80 c6 80 c6 80
+80 c4 80 c4 80 c4 c4 80
+c2 80 c2 80 c2 c2 6*60 c2
 6*60 c2 6*60 c2 6*60 c2 6*60 c2
-6*60 c2 6*60 c2 30*0 6*60 c2 40*0
+6*60 c2 6*60 c2 30*80 6*60 c2 40*80
 60 c6 60 c6 60 c6 60 c6
 60 c6 60 c6 60 c6 4*c2 5*60
-c6 c6 c7 5*c6 5*60 45*0 7*60 14*c2
-0 0 c6 0 c6 0 0 0
-c6 0 0 0 c6 0 0 c4
-c4 0 c4 0 c4 0 c2 c2
-0 c2 0 c2 6*60 c2 6*60 c2
+c6 c6 c7 5*c6 5*60 45*80 7*60 14*c2
+80 80 c6 80 c6 80 80 80
+c6 80 80 80 c6 80 80 c4
+c4 80 c4 80 c4 80 c2 c2
+80 c2 80 c2 6*60 c2 6*60 c2
 6*60 c2 6*60 c2 6*60 c2 6*60 c2
-6*60 c2 30*0 6*60 c2 40*0 60 c6
+6*60 c2 30*80 6*60 c2 40*80 60 c6
 60 c6 60 c6 60 c6 60 c6
 60 c6 60 c6 4*c2 5*60 c6 c6
-c7 5*c6 5*60 45*0 7*60 14*c2 0 0
-c6 0 c6 5*0 c6 0 c6 0
-0 c4 c4 0 0 c4 c4 0
-c2 c2 0 0 c2 c2 6*60 c2
+c7 5*c6 5*60 45*80 7*60 14*c2 80 80
+c6 80 c6 5*80 c6 80 c6 80
+80 c4 c4 80 80 c4 c4 80
+c2 c2 80 80 c2 c2 6*60 c2
 6*60 c2 6*60 c2 6*60 c2 6*60 c2
-6*60 c2 6*60 c2 30*0 6*60 c2 41*0
-c0 0 c0 0 c0 0 c0 0
-c0 0 c0 0 c0 4*60 5*0 c1
-c1 c0 c5 c5 c7 c3 c3 57*0
-11*60 4*c2 5*0 c2 0 c2 0 0
-0 c2 0 c2 0 0 c2 c2
-0 c2 c2 0 0 c2 c2 0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 36*0
-c2 41*0 c0 0 c0 0 c0 0
-c0 0 c0 0 c0 0 c0 4*60
-5*0 c1 c1 c0 c5 c5 c7 c3
-c3 57*0 11*60 4*c2 5*0 c2 0 0
-0 c2 0 c2 0 c2 0 0
-c2 0 c2 c2 c2 0 0 c2
-0 c2 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 36*0 c2 41*0 c0 0 c0 0
-c0 0 c0 0 c0 0 c0 0
-c0 4*60 5*0 c1 c1 c0 c5 c5
-c7 c3 c3 57*0 11*60 4*c2 0 0
-0 c2 0 0 0 c2 0 0
-0 c2 0 c2 0 c2 0 c2
-0 c2 c2 0 c2 0 c2 0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 36*0
-c2 41*0 c0 0 c0 0 c0 0
-c0 0 c0 0 c0 0 c0 4*60
-5*0 c1 c1 c0 c5 c5 c7 c3
-c3 57*0 11*60 4*c2 0 0 0 c2
-5*0 c2 0 c2 0 c2 0 c2
-0 0 c2 c2 c2 0 c2 0
-0 c2 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 36*0 c2 41*0 c0 0 c0 0
-c0 0 c0 0 c0 0 c0 0
-c0 4*60 5*0 c1 c1 c0 c5 c5
-c7 c3 c3 57*0 11*60 c2 c2 c2
-0 0 c2 0 0 0 c2 0
-c2 0 0 0 c2 0 0 c2
-0 c2 c2 0 c2 0 c2 0
-c2 c2 0 c2 6*0 c2 6*0 c2
-6*0 c2 6*0 c2 6*0 c2 6*0 c2
-6*0 c2 36*0 c2 41*0 c0 0 c0
-0 c0 0 c0 0 c0 0 c0
-0 c0 4*60 5*0 c1 c1 c0 c5
-c5 c7 c3 c3 57*0 11*60 c2 c2
-c2 0 0 c2 0 0 0 c2
-0 0 0 c2 0 c2 0 0
-c2 0 c2 0 c2 c2 0 c2
-0 c2 0 c2 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 36*0 c2 41*0 c0 0
-c0 0 c0 0 c0 0 c0 0
-c0 0 c0 4*60 5*0 c1 c1 c0
-c5 c5 c7 c3 c3 57*0 11*60 c2
-c2 c2 0 0 c2 0 c2 0
-0 0 c2 0 0 0 c2 0
-0 c2 c2 0 c2 0 c2 0
-c2 c2 0 c2 0 c2 6*0 c2
-6*0 c2 6*0 c2 6*0 c2 6*0 c2
-6*0 c2 6*0 c2 36*0 c2 41*0 c0
-0 c0 0 c0 0 c0 0 c0
-0 c0 0 c0 4*60 5*0 c1 c1
-c0 c5 c5 c7 c3 c3 57*0 11*60
-c2 c2 c2 0 0 c2 0 c2
-5*0 c2 0 c2 0 0 c2 c2
-0 0 c2 c2 0 c2 c2 0
-0 c2 c2 6*0 c2 6*0 c2 6*0
-c2 6*0 c2 6*0 c2 6*0 c2 6*0
-c2 36*0 c2 41*0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 9*0 c2 c2 c0 5*c2 68*0 60
-60 60 c2 5*0 c2 0 c2 0
-0 0 c2 0 c2 0 0 c2
-c2 0 c2 60 0 0 60 60
-0 60 6*0 60 6*0 60 6*0 60
-6*0 60 6*0 60 6*0 60 6*0 60
-36*0 60 41*0 c2 0 c2 0 c2
-0 c2 0 c2 0 c2 0 c2
-9*0 c2 c2 c0 5*c2 68*0 60 60
-60 c2 5*0 c2 0 0 0 c2
-0 c2 0 c2 0 0 c2 0
-c2 c2 60 0 0 60 0 60
-60 6*0 60 6*0 60 6*0 60 6*0
-60 6*0 60 6*0 60 6*0 60 36*0
-60 41*0 c2 0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 9*0
-c2 c2 c0 5*c2 68*0 60 60 60
-c2 0 0 0 c2 0 0 0
-c2 0 0 0 c2 0 c2 0
-c2 0 c2 0 c2 60 0 60
-0 60 0 60 6*0 60 6*0 60
-6*0 60 6*0 60 6*0 60 6*0 60
-6*0 60 36*0 60 41*0 c2 0 c2
-0 c2 0 c2 0 c2 0 c2
-0 c2 9*0 c2 c2 c0 5*c2 68*0
-60 60 60 c2 0 0 0 c2
-5*0 c2 0 c2 0 c2 0 c2
-0 0 c2 c2 60 0 60 0
-0 60 60 6*0 60 6*0 60 6*0
-60 6*0 60 6*0 60 6*0 60 6*0
-60 36*0 60 41*0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 9*0 c2 c2 c0 5*c2 68*0 60
-60 60 0 0 c2 0 0 0
-c2 0 c2 0 0 0 c2 0
-0 c2 0 c2 c2 0 c2 0
-60 0 60 60 0 60 6*0 60
-6*0 60 6*0 60 6*0 60 6*0 60
-6*0 60 6*0 60 36*0 60 41*0 c2
-0 c2 0 c2 0 c2 0 c2
-0 c2 0 c2 9*0 c2 c2 c0
-5*c2 68*0 60 60 60 0 0 c2
-0 0 0 c2 0 0 0 c2
-0 c2 0 0 c2 0 c2 0
-c2 c2 0 60 0 60 0 60
-60 6*0 60 6*0 60 6*0 60 6*0
-60 6*0 60 6*0 60 6*0 60 36*0
-60 41*0 c2 0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 9*0
-c2 c2 c0 5*c2 68*0 60 60 60
-0 0 c2 0 c2 0 0 0
-c2 0 0 0 c2 0 0 c2
-c2 0 c2 0 c2 0 60 60
-0 60 0 60 6*0 60 6*0 60
-6*0 60 6*0 60 6*0 60 6*0 60
-6*0 60 36*0 60 41*0 c2 0 c2
-0 c2 0 c2 0 c2 0 c2
-0 c2 9*0 c2 c2 c0 5*c2 68*0
-60 60 60 0 0 c2 0 c2
-5*0 c2 0 c2 0 0 c2 c2
-0 0 c2 c2 0 60 60 0
-0 60 60 6*0 60 6*0 60 6*0
-60 6*0 60 6*0 60 6*0 60 6*0
-60 36*0 60 41*0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 9*0 8*c2 71*0 60 5*0 60 0
-60 0 0 0 60 0 c6 0
-0 c6 c6 0 c6 134*0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 9*0 8*c2 71*0 60 5*0
-60 0 0 0 60 0 60 0
-c6 0 0 c6 0 c6 c6 134*0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 0 c2 9*0 8*c2 71*0
-60 0 0 0 60 0 0 0
-60 0 0 0 60 0 c6 0
-c6 0 c6 0 c6 134*0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 9*0 8*c2 71*0 60 0
-0 0 60 5*0 60 0 60 0
-c6 0 c6 0 0 c6 c6 134*0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 0 c2 9*0 8*c2 73*0
-60 0 0 0 60 0 60 0
-0 0 60 0 0 c6 0 c6
-c6 0 c6 134*0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 9*0 8*c2 73*0 60 0 0 0
-60 0 0 0 60 0 60 0
-0 c6 0 c6 0 c6 c6 134*0
-c2 0 c2 0 c2 0 c2 0
-c2 0 c2 0 c2 9*0 8*c2 73*0
-60 0 60 0 0 0 60 0
-0 0 60 0 0 c6 c6 0
-c6 0 c6 134*0 c2 0 c2 0
-c2 0 c2 0 c2 0 c2 0
-c2 9*0 8*c2 73*0 60 0 60 5*0
-60 0 60 0 0 c6 c6 0
-0 c6 c6 134*0 60 0 60 0
-60 0 60 0 60 0 60 0
-60 9*0 60 60 c2 5*60 85*0 c6
-0 0 c6 c6 0 c6 134*0 60
-0 60 0 60 0 60 0 60
-0 60 0 60 9*0 60 60 c2
-5*60 85*0 c6 0 0 c6 0 c6
-c6 134*0 60 0 60 0 60 0
-60 0 60 0 60 0 60 9*0
-60 60 c2 5*60 85*0 c6 0 c6
-0 c6 0 c6 134*0 60 0 60
-0 60 0 60 0 60 0 60
-0 60 9*0 60 60 c2 5*60 85*0
-c6 0 c6 0 0 c6 c6 134*0
-60 0 60 0 60 0 60 0
-60 0 60 0 60 9*0 60 60
-c2 5*60 86*0 c6 0 c6 c6 0
-c6 134*0 60 0 60 0 60 0
-60 0 60 0 60 0 60 9*0
-60 60 c2 5*60 86*0 c6 0 c6
-0 c6 c6 134*0 60 0 60 0
-60 0 60 0 60 0 60 0
-60 9*0 60 60 c2 5*60 86*0 c6
-c6 0 c6 0 c6 134*0 60 0
-60 0 60 0 60 0 60 0
-60 0 60 9*0 60 60 c2 5*60
-86*0 c6 c6 0 0 c6 c6 158*0
-60 90*0 c2 0 0 c2 c2 0
-c2 158*0 60 90*0 c2 0 0 c2
-0 c2 c2 158*0 60 90*0 c2 0
-c2 0 c2 0 c2 158*0 60 90*0
-c2 0 c2 0 0 c2 c2 158*0
-60 91*0 c2 0 c2 c2 0 c2
-158*0 60 91*0 c2 0 c2 0 c2
-c2 158*0 60 91*0 c2 c2 0 c2
-0 c2 158*0 60 91*0 c2 c2 0
-0 c2 c2 249*0 c2 0 0 c2
-c2 0 c2 249*0 c2 0 0 c2
-0 c2 c2 249*0 c2 0 c2 0
-c2 0 c2 249*0 c2 0 c2 0
-0 c2 c2 250*0 c2 0 c2 c2
-0 c2 250*0 c2 0 c2 0 c2
-c2 250*0 c2 c2 0 c2 0 c2
-250*0 c2 c2 0 0 c2 c2 249*0
-60 0 0 60 60 0 60 249*0
-60 0 0 60 0 60 60 249*0
-60 0 60 0 60 0 60 249*0
-60 0 60 0 0 60 60 250*0
-60 0 60 60 0 60 250*0 60
-0 60 0 60 60 250*0 60 60
-0 60 0 60 250*0 60 60 0
-0 60 60
+6*60 c2 6*60 c2 30*80 6*60 c2 41*80
+c0 80 c0 80 c0 80 c0 80
+c0 80 c0 80 c0 4*60 5*80 c1
+c1 c0 c5 c5 c7 c3 c3 57*80
+11*60 4*c2 5*80 c2 80 c2 80 80
+80 c2 80 c2 80 80 c2 c2
+80 c2 c2 80 80 c2 c2 80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 36*80
+c2 41*80 c0 80 c0 80 c0 80
+c0 80 c0 80 c0 80 c0 4*60
+5*80 c1 c1 c0 c5 c5 c7 c3
+c3 57*80 11*60 4*c2 5*80 c2 80 80
+80 c2 80 c2 80 c2 80 80
+c2 80 c2 c2 c2 80 80 c2
+80 c2 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 36*80 c2 41*80 c0 80 c0 80
+c0 80 c0 80 c0 80 c0 80
+c0 4*60 5*80 c1 c1 c0 c5 c5
+c7 c3 c3 57*80 11*60 4*c2 80 80
+80 c2 80 80 80 c2 80 80
+80 c2 80 c2 80 c2 80 c2
+80 c2 c2 80 c2 80 c2 80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 36*80
+c2 41*80 c0 80 c0 80 c0 80
+c0 80 c0 80 c0 80 c0 4*60
+5*80 c1 c1 c0 c5 c5 c7 c3
+c3 57*80 11*60 4*c2 80 80 80 c2
+5*80 c2 80 c2 80 c2 80 c2
+80 80 c2 c2 c2 80 c2 80
+80 c2 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 36*80 c2 41*80 c0 80 c0 80
+c0 80 c0 80 c0 80 c0 80
+c0 4*60 5*80 c1 c1 c0 c5 c5
+c7 c3 c3 57*80 11*60 c2 c2 c2
+80 80 c2 80 80 80 c2 80
+c2 80 80 80 c2 80 80 c2
+80 c2 c2 80 c2 80 c2 80
+c2 c2 80 c2 6*80 c2 6*80 c2
+6*80 c2 6*80 c2 6*80 c2 6*80 c2
+6*80 c2 36*80 c2 41*80 c0 80 c0
+80 c0 80 c0 80 c0 80 c0
+80 c0 4*60 5*80 c1 c1 c0 c5
+c5 c7 c3 c3 57*80 11*60 c2 c2
+c2 80 80 c2 80 80 80 c2
+80 80 80 c2 80 c2 80 80
+c2 80 c2 80 c2 c2 80 c2
+80 c2 80 c2 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 36*80 c2 41*80 c0 80
+c0 80 c0 80 c0 80 c0 80
+c0 80 c0 4*60 5*80 c1 c1 c0
+c5 c5 c7 c3 c3 57*80 11*60 c2
+c2 c2 80 80 c2 80 c2 80
+80 80 c2 80 80 80 c2 80
+80 c2 c2 80 c2 80 c2 80
+c2 c2 80 c2 80 c2 6*80 c2
+6*80 c2 6*80 c2 6*80 c2 6*80 c2
+6*80 c2 6*80 c2 36*80 c2 41*80 c0
+80 c0 80 c0 80 c0 80 c0
+80 c0 80 c0 4*60 5*80 c1 c1
+c0 c5 c5 c7 c3 c3 57*80 11*60
+c2 c2 c2 80 80 c2 80 c2
+5*80 c2 80 c2 80 80 c2 c2
+80 80 c2 c2 80 c2 c2 80
+80 c2 c2 6*80 c2 6*80 c2 6*80
+c2 6*80 c2 6*80 c2 6*80 c2 6*80
+c2 36*80 c2 41*80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 9*80 c2 c2 c0 5*c2 68*80 60
+60 60 c2 5*80 c2 80 c2 80
+80 80 c2 80 c2 80 80 c2
+c2 80 c2 60 80 80 60 60
+80 60 6*80 60 6*80 60 6*80 60
+6*80 60 6*80 60 6*80 60 6*80 60
+36*80 60 41*80 c2 80 c2 80 c2
+80 c2 80 c2 80 c2 80 c2
+9*80 c2 c2 c0 5*c2 68*80 60 60
+60 c2 5*80 c2 80 80 80 c2
+80 c2 80 c2 80 80 c2 80
+c2 c2 60 80 80 60 80 60
+60 6*80 60 6*80 60 6*80 60 6*80
+60 6*80 60 6*80 60 6*80 60 36*80
+60 41*80 c2 80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 9*80
+c2 c2 c0 5*c2 68*80 60 60 60
+c2 80 80 80 c2 80 80 80
+c2 80 80 80 c2 80 c2 80
+c2 80 c2 80 c2 60 80 60
+80 60 80 60 6*80 60 6*80 60
+6*80 60 6*80 60 6*80 60 6*80 60
+6*80 60 36*80 60 41*80 c2 80 c2
+80 c2 80 c2 80 c2 80 c2
+80 c2 9*80 c2 c2 c0 5*c2 68*80
+60 60 60 c2 80 80 80 c2
+5*80 c2 80 c2 80 c2 80 c2
+80 80 c2 c2 60 80 60 80
+80 60 60 6*80 60 6*80 60 6*80
+60 6*80 60 6*80 60 6*80 60 6*80
+60 36*80 60 41*80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 9*80 c2 c2 c0 5*c2 68*80 60
+60 60 80 80 c2 80 80 80
+c2 80 c2 80 80 80 c2 80
+80 c2 80 c2 c2 80 c2 80
+60 80 60 60 80 60 6*80 60
+6*80 60 6*80 60 6*80 60 6*80 60
+6*80 60 6*80 60 36*80 60 41*80 c2
+80 c2 80 c2 80 c2 80 c2
+80 c2 80 c2 9*80 c2 c2 c0
+5*c2 68*80 60 60 60 80 80 c2
+80 80 80 c2 80 80 80 c2
+80 c2 80 80 c2 80 c2 80
+c2 c2 80 60 80 60 80 60
+60 6*80 60 6*80 60 6*80 60 6*80
+60 6*80 60 6*80 60 6*80 60 36*80
+60 41*80 c2 80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 9*80
+c2 c2 c0 5*c2 68*80 60 60 60
+80 80 c2 80 c2 80 80 80
+c2 80 80 80 c2 80 80 c2
+c2 80 c2 80 c2 80 60 60
+80 60 80 60 6*80 60 6*80 60
+6*80 60 6*80 60 6*80 60 6*80 60
+6*80 60 36*80 60 41*80 c2 80 c2
+80 c2 80 c2 80 c2 80 c2
+80 c2 9*80 c2 c2 c0 5*c2 68*80
+60 60 60 80 80 c2 80 c2
+5*80 c2 80 c2 80 80 c2 c2
+80 80 c2 c2 80 60 60 80
+80 60 60 6*80 60 6*80 60 6*80
+60 6*80 60 6*80 60 6*80 60 6*80
+60 36*80 60 41*80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 9*80 8*c2 71*80 60 5*80 60 80
+60 80 80 80 60 80 c6 80
+80 c6 c6 80 c6 134*80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 9*80 8*c2 71*80 60 5*80
+60 80 80 80 60 80 60 80
+c6 80 80 c6 80 c6 c6 134*80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 80 c2 9*80 8*c2 71*80
+60 80 80 80 60 80 80 80
+60 80 80 80 60 80 c6 80
+c6 80 c6 80 c6 134*80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 9*80 8*c2 71*80 60 80
+80 80 60 5*80 60 80 60 80
+c6 80 c6 80 80 c6 c6 134*80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 80 c2 9*80 8*c2 73*80
+60 80 80 80 60 80 60 80
+80 80 60 80 80 c6 80 c6
+c6 80 c6 134*80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 9*80 8*c2 73*80 60 80 80 80
+60 80 80 80 60 80 60 80
+80 c6 80 c6 80 c6 c6 134*80
+c2 80 c2 80 c2 80 c2 80
+c2 80 c2 80 c2 9*80 8*c2 73*80
+60 80 60 80 80 80 60 80
+80 80 60 80 80 c6 c6 80
+c6 80 c6 134*80 c2 80 c2 80
+c2 80 c2 80 c2 80 c2 80
+c2 9*80 8*c2 73*80 60 80 60 5*80
+60 80 60 80 80 c6 c6 80
+80 c6 c6 134*80 60 80 60 80
+60 80 60 80 60 80 60 80
+60 9*80 60 60 c2 5*60 85*80 c6
+80 80 c6 c6 80 c6 134*80 60
+80 60 80 60 80 60 80 60
+80 60 80 60 9*80 60 60 c2
+5*60 85*80 c6 80 80 c6 80 c6
+c6 134*80 60 80 60 80 60 80
+60 80 60 80 60 80 60 9*80
+60 60 c2 5*60 85*80 c6 80 c6
+80 c6 80 c6 134*80 60 80 60
+80 60 80 60 80 60 80 60
+80 60 9*80 60 60 c2 5*60 85*80
+c6 80 c6 80 80 c6 c6 134*80
+60 80 60 80 60 80 60 80
+60 80 60 80 60 9*80 60 60
+c2 5*60 86*80 c6 80 c6 c6 80
+c6 134*80 60 80 60 80 60 80
+60 80 60 80 60 80 60 9*80
+60 60 c2 5*60 86*80 c6 80 c6
+80 c6 c6 134*80 60 80 60 80
+60 80 60 80 60 80 60 80
+60 9*80 60 60 c2 5*60 86*80 c6
+c6 80 c6 80 c6 134*80 60 80
+60 80 60 80 60 80 60 80
+60 80 60 9*80 60 60 c2 5*60
+86*80 c6 c6 80 80 c6 c6 158*80
+60 90*80 c2 80 80 c2 c2 80
+c2 158*80 60 90*80 c2 80 80 c2
+80 c2 c2 158*80 60 90*80 c2 80
+c2 80 c2 80 c2 158*80 60 90*80
+c2 80 c2 80 80 c2 c2 158*80
+60 91*80 c2 80 c2 c2 80 c2
+158*80 60 91*80 c2 80 c2 80 c2
+c2 158*80 60 91*80 c2 c2 80 c2
+80 c2 158*80 60 91*80 c2 c2 80
+80 c2 c2 249*80 c2 80 80 c2
+c2 80 c2 249*80 c2 80 80 c2
+80 c2 c2 249*80 c2 80 c2 80
+c2 80 c2 249*80 c2 80 c2 80
+80 c2 c2 250*80 c2 80 c2 c2
+80 c2 250*80 c2 80 c2 80 c2
+c2 250*80 c2 c2 80 c2 80 c2
+250*80 c2 c2 80 80 c2 c2 249*80
+60 80 80 60 60 80 60 249*80
+60 80 80 60 80 60 60 249*80
+60 80 60 80 60 80 60 249*80
+60 80 60 80 80 60 60 250*80
+60 80 60 60 80 60 250*80 60
+80 60 80 60 60 250*80 60 60
+80 60 80 60 250*80 60 60 80
+80 60 60
+6274*80
 </a>
     </comp>
     <comp lib="4" loc="(520,840)" name="ROM">
@@ -5561,34 +5573,34 @@ c2 250*0 c2 c2 0 c2 0 c2
 0 0 10 10 6*a 0 6*c 0
 6*c 0 6*c 0 6*8 0 6*a 0
 6*c 31*0 6*c 0 10 10 63*0 1
-52*0 10 10 10 7*0 4*1 10*80 0
+52*0 10 10 10 7*0 4*1 7*0 80 80 80 0
 10 10 0 10 0 0 10 0 10 10 0 0
 10 0 10 10 0 0 10 0 80 0 0 80 80 0
 80 49*0 30*10 72*0 1 52*0 10 10
-10 7*0 4*1 10*80 0 10 10 0 10 0 0 10
+10 7*0 4*1 7*0 80 80 80 0 10 10 0 10 0 0 10
 10 0 0 10 0 10 0 10 10 0 10 0 0 80
 0 0 80 0 80 80 49*0 30*10
 72*0 1 52*0 10 10 10 7*0 4*1
-10*80 0 10 10 0 0 10 10
+7*0 80 80 80 0 10 10 0 0 10 10
 0 0 10 10 0 0 10 0 10 0 10 0 10 0
 80 0 80 0 80 0 80 49*0
 30*10 72*0 1 52*0 10 10 10 7*0
-4*1 10*80 0 10 10 0 0 10
+4*1 7*0 80 80 80 0 10 10 0 0 10
 10 0 10 0 0 10 0 10 0 10 0 10 10 0 0 80 0 80
 0 0 80 80 49*0 30*10 72*0 1
-52*0 10 10 10 7*0 4*1 10*80 10
+52*0 10 10 10 7*0 4*1 7*0 80 80 80 10
 0 0 10 10 0 0 10 0
 10 10 0 0 10 10 0 10 0 0 10 0 0 80 0
 80 80 0 80 49*0 30*10 72*0 1
-52*0 10 10 10 7*0 4*1 10*80 10
+52*0 10 10 10 7*0 4*1 7*0 80 80 80 10
 0 0 10 10 0 0 10 10
 0 0 10 0 10 10 0 10 0 10 0 0 0 80 0
 80 0 80 80 49*0 30*10 72*0 1
-52*0 10 10 10 7*0 4*1 10*80 10
+52*0 10 10 10 7*0 4*1 7*0 80 80 80 10
 0 0 10 0 10 10 0 0
 10 10 0 0 10 10 0 0 10 0 10 0 0 80 80
 0 80 0 80 49*0 30*10 72*0 1
-52*0 10 10 10 7*0 4*1 10*80 10
+52*0 10 10 10 7*0 4*1 7*0 80 80 80 10
 0 0 10 0 10 10 0 10 0 0 10 0
 10 10 0 0 10 10 0 0 0 80 80 0 0 80 80
 49*0 30*10 47*0 14*10 4*0 7*10 18 10*10
@@ -5865,21 +5877,21 @@ a 6*10 c 30*0 6*10 c 41*0 10
 10 10 38*0 10 0 10 0 10
 0 10 0 10 0 10 0 10
 5*0 5*10 0 0 1 5*0 5*10 42*0
-10*10 4*1 10*80 0 10 10 0 10 0 0 10 0
+10*10 4*1 7*0 80 80 80 0 10 10 0 10 0 0 10 0
 10 10 0 0 10 0 10 10 0 0 10 0 80 0
 0 80 80 0 80 6*10 0 6*10
 0 6*10 0 6*10 0 6*10 0 6*10
 0 6*10 0 36*10 41*0 10 0 10
 0 10 0 10 0 10 0 10
 0 10 5*0 5*10 0 0 1 5*0
-5*10 42*0 10*10 4*1 10*80 0 10 10 0 10 0 0
+5*10 42*0 10*10 4*1 7*0 80 80 80 0 10 10 0 10 0 0
 10 10 0 0 10 0 10 0 10 10 0 10 0 0
 80 0 0 80 0 80 80 6*10
 0 6*10 0 6*10 0 6*10 0 6*10
 0 6*10 0 6*10 0 36*10 41*0 10
 0 10 0 10 0 10 0 10
 0 10 0 10 5*0 5*10 0 0
-1 5*0 5*10 42*0 10*10 4*1 10*80 0
+1 5*0 5*10 42*0 10*10 4*1 7*0 80 80 80 0
 10 10 0 0 10 10 0 0
 10 10 0 0 10 0 10 0 10 0 10 0 80 0
 80 0 80 0 80 6*10 0 6*10
@@ -5887,14 +5899,14 @@ a 6*10 c 30*0 6*10 c 41*0 10
 0 6*10 0 36*10 41*0 10 0 10
 0 10 0 10 0 10 0 10
 0 10 5*0 5*10 0 0 1 5*0
-5*10 42*0 10*10 4*1 10*80 0 10 10
+5*10 42*0 10*10 4*1 7*0 80 80 80 0 10 10
 0 0 10 10 0 10 0 0 10 0 10 0 10 0 10 10 0 0
 80 0 80 0 0 80 80 6*10
 0 6*10 0 6*10 0 6*10 0 6*10
 0 6*10 0 6*10 0 36*10 41*0 10
 0 10 0 10 0 10 0 10
 0 10 0 10 5*0 5*10 0 0
-1 5*0 5*10 42*0 10*10 4*1 10*80 10
+1 5*0 5*10 42*0 10*10 4*1 7*0 80 80 80 10
 0 0 10 10 0 0 10 0
 10 10 0 0 10 10 0 10 0 0 10 0 0 80 0
 80 80 0 80 6*10 0 6*10 0
@@ -5902,7 +5914,7 @@ a 6*10 c 30*0 6*10 c 41*0 10
 6*10 0 36*10 41*0 10 0 10 0
 10 0 10 0 10 0 10 0
 10 5*0 5*10 0 0 1 5*0 5*10
-42*0 10*10 4*1 10*80 10 0 0 10
+42*0 10*10 4*1 7*0 80 80 80 10 0 0 10
 10 0 0 10 10 0 0 10
 0 10 10 0 10 0 10 0 0 0 80 0 80 0 80
 80 6*10 0 6*10 0 6*10 0 6*10
@@ -5910,14 +5922,14 @@ a 6*10 c 30*0 6*10 c 41*0 10
 41*0 10 0 10 0 10 0 10
 0 10 0 10 0 10 5*0 5*10
 0 0 1 5*0 5*10 42*0 10*10 4*1
-10*80 10 0 0 10 0 10 10
+7*0 80 80 80 10 0 0 10 0 10 10
 0 0 10 10 0 0 10 10 0 0 10 0 10 0 0
 80 80 0 80 0 80 6*10 0
 6*10 0 6*10 0 6*10 0 6*10 0
 6*10 0 6*10 0 36*10 41*0 10 0
 10 0 10 0 10 0 10 0
 10 0 10 5*0 5*10 0 0 1
-5*0 5*10 42*0 10*10 4*1 10*80 10 0
+5*0 5*10 42*0 10*10 4*1 7*0 80 80 80 10 0
 0 10 0 10 10 0 10 0 0 10 0 10
 10 0 0 10 10 0 0 0 80 80 0 0 80 80 6*10
 0 6*10 0 6*10 0 6*10 0 6*10
@@ -6124,692 +6136,693 @@ c 6*10 8 6*10 a 6*10 c 30*0
       <a name="addrWidth" val="16"/>
       <a name="appearance" val="logisim_evolution"/>
       <a name="contents">addr/data: 16 8
-3 2 1 219*3 34*0 3 2 1
-219*3 34*0 3 2 1 219*3 34*0 3
-2 1 219*3 34*0 3 2 1 219*3
-34*0 3 2 1 219*3 34*0 3 2
-1 219*3 34*0 3 2 1 219*3 34*0
-221*3 35*0 221*3 35*0 221*3 35*0 221*3 35*0
-221*3 35*0 221*3 35*0 221*3 35*0 221*3 35*0
+3 2 1 254*3 2 1
+254*3 2 1 254*3
+2 1 254*3 2 1 219*3
+35*3 2 1 254*3 2
+1 254*3 2 1 253*3
+1024*3
+1024*3
 3 3 3 18*b 5*3 b b 7
 5*b 50*3 11*7 10*3 b 5*3 b 3
 b 3 3 3 b 3 b 3
 3 b b 3 b 13*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 6*3 b 36*3 b 3 3 35*0
+b 6*3 b 36*3 b 37*3
 3 3 3 18*b 5*3 b b 7
 5*b 50*3 11*7 10*3 b 5*3 b 3
 3 3 b 3 b 3 b 3
 3 b 3 b b 13*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 6*3 b 36*3 b 3 3 35*0
+b 6*3 b 36*3 b 37*3
 3 3 3 18*b 5*3 b b 7
 5*b 50*3 11*7 10*3 b 3 3 3
 b 3 3 3 b 3 3 3
 b 3 b 3 b 3 b 3
 b 13*3 b 6*3 b 6*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 36*3
-b 3 3 35*0 3 3 3 18*b
+b 40*3 18*b
 5*3 b b 7 5*b 50*3 11*7 10*3
 b 3 3 3 b 5*3 b 3
 b 3 b 3 b 3 3 b
 b 13*3 b 6*3 b 6*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 36*3
-b 3 3 35*0 3 3 3 18*b
+b 40*3 18*b
 5*3 b b 7 5*b 50*3 11*7 12*3
 b 3 3 3 b 3 b 3
 3 3 b 3 3 b 3 b
 b 3 b 13*3 b 6*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 36*3 b 3 3 35*0 3 3
+b 36*3 b 39*3
 3 18*b 5*3 b b 7 5*b 50*3
 11*7 12*3 b 3 3 3 b 3
 3 3 b 3 b 3 3 b
 3 b 3 b b 13*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 6*3 b 36*3 b 3 3 35*0
+b 6*3 b 36*3 b 37*3
 3 3 3 18*b 5*3 b b 7
 5*b 50*3 11*7 12*3 b 3 b 3
 3 3 b 3 3 3 b 3
 3 b b 3 b 3 b 13*3
 b 6*3 b 6*3 b 6*3 b 6*3
 b 6*3 b 6*3 b 36*3 b 3
-3 35*0 3 3 3 18*b 5*3 b
+39*3 18*b 5*3 b
 b 7 5*b 50*3 11*7 12*3 b 3
 b 5*3 b 3 b 3 3 b
 b 3 3 b b 13*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 6*3 b 36*3 b 3 3 36*0
-94*3 10*b 3 3 3 0 3 0 4*3 3 0
+b 6*3 b 36*3 b 38*3
+101*3 b b b 12*3
 3 3 3 3 3 3 3 3
-3 b 0 0 b b 0 b
-88*3 36*0 94*3 10*b 3 3 3 0 3 0 3
-3 3 0 5*3 3 3 3 3
-3 3 b 0 0 b 0 b
-b 88*3 36*0 94*3 10*b 3 3 3
-0 3 3 3 0 3 3 3
-0 3 3 3 3 3 3 3
-3 3 b 0 b 0 b 0
-b 88*3 36*0 94*3 10*b 3 3 3
-0 3 3 3 0 3 0 5*3 3 3 3
-3 3 3 b 0 b 0 0
-b b 88*3 36*0 94*3 10*b 3 0
-3 3 3 0 4*3 3 0 3
+3 b 3 3 b b 3 b
+225*3 b b b 7*3
+12*3
+3 3 b 3 3 b 3 b
+b 225*3 b b b 3 3 3
+8*3
+8*3
+3 3 b 3 b 3 b 3
+b 225*3 b b b 3 3 3
+15*3
+3 3 3 b 3 b 3 3
+b b 225*3 b b b 3 3
+11*3
 3 3 3 3 3 3 3 3
-0 b 0 b b 0 b 88*3
-36*0 94*3 10*b 3 0 3 3 3
-0 3 3 3 0 4*3 3 3
-3 3 3 3 3 0 b 0
-b 0 b b 88*3 36*0 94*3 10*b
-3 0 4*3 3 0 3 3 3
-0 3 3 3 3 3 3 3
-3 3 0 b b 0 b 0
-b 88*3 36*0 94*3 10*b 3 0 4*3
-3 0 3 0 4*3 3 3 3 3 3 3
-3 0 b b 0 0 b b
-88*3 38*0 36*3 42*0 26*3 3 0 3 0 4*3 3
-0 3 3 3 3 3 3 3
-3 3 3 0 0 3 3 0
-87*3 40*0 36*3 42*0 26*3 3 0 3 0 3 3
-3 0 5*3 3 3 3 3 3
-3 3 0 0 3 0 88*3 40*0
-36*3 42*0 26*3 3 0 3 3 3
-0 3 3 3 0 3 3 3
-3 3 3 3 3 3 3 0
-3 0 3 0 87*3 40*0 36*3 42*0
-26*3 3 0 3 3 3 0 3 0 5*3 3
-3 3 3 3 3 3 0 3
-0 0 88*3 40*0 36*3 42*0 24*3 3
-0 3 3 3 0 4*3 3 0
+3 b 3 b b 3 b 88*3
+137*3 b b b 5*3
+11*3
+6*3 b 3
+b 3 b b 225*3 b b b
+11*3
+8*3
+3 3 3 b b 3 b 3
+b 225*3 b b b 6*3
+14*3
+3 3 b b 3 3 b b
+239*3
+8*3
+8*3
+237*3
+12*3
+134*3
+109*3
+8*3
+8*3
+209*3
+40*3
+8*3
+233*3
+11*3
 3 3 3 3 3 3 3 3
-3 0 3 0 3 3 0 87*3
-40*0 36*3 42*0 24*3 3 0 3 3
-3 0 3 3 3 0 4*3 3
-3 3 3 3 3 3 0 3
-0 3 0 88*3 40*0 36*3 42*0 24*3
-3 0 4*3 3 0 3 3 3
-0 3 3 3 3 3 3 3
-3 3 0 3 3 0 3 0
-87*3 40*0 36*3 42*0 24*3 3 0 4*3
-3 0 3 0 4*3 3 3 3 3 3 3
-3 0 3 3 0 0 88*3 40*0
-36*3 45*0 22*3 5*0 3 0 3 0
-0 0 3 0 3 0 0 3
-3 0 3 3 0 0 3 3
-0 50*3 30*0 7*3 40*0 36*3 45*0 22*3
-5*0 3 0 0 0 3 0 3
-0 3 0 0 3 0 3 3
-3 0 0 3 0 51*3 30*0 7*3
-40*0 36*3 45*0 22*3 0 0 0 3
-0 0 0 3 0 0 0 3
-0 3 0 3 0 3 0 3
-3 0 3 0 3 0 50*3 30*0
-7*3 40*0 36*3 45*0 22*3 0 0 0
-3 5*0 3 0 3 0 3 0
-3 0 0 3 3 3 0 3
-0 0 51*3 30*0 7*3 40*0 36*3 45*0
-21*3 0 0 3 0 0 0 3
-0 3 0 0 0 3 0 0
-3 0 3 3 0 3 0 3
-0 3 3 0 50*3 30*0 7*3 40*0
-36*3 45*0 21*3 0 0 3 0 0
-0 3 0 0 0 3 0 3
-0 0 3 0 3 0 3 3
-0 3 0 3 0 51*3 30*0 7*3
-40*0 36*3 45*0 21*3 0 0 3 0
-3 0 0 0 3 0 0 0
-3 0 0 3 3 0 3 0
-3 0 3 3 0 3 0 50*3
-30*0 7*3 40*0 36*3 45*0 21*3 0 0
-3 0 3 5*0 3 0 3 0
-0 3 3 0 0 3 3 0
-3 3 0 0 51*3 30*0 7*3 41*0
-3 0 3 0 3 0 3 0
-3 0 3 0 5*3 5*0 8*3 57*0
-15*3 5*0 3 0 3 0 0 0
-3 0 7 0 0 7 7 0
-7 3 0 0 3 3 0 3
-6*0 3 6*0 3 6*0 3 6*0 3
-6*0 3 6*0 3 6*0 3 36*0 3
-41*0 3 0 3 0 3 0 3
-0 3 0 3 0 5*3 5*0 8*3
-57*0 15*3 5*0 3 0 0 0 3
-0 3 0 7 0 0 7 0
-7 7 3 0 0 3 0 3
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 36*0
-3 41*0 3 0 3 0 3 0
-3 0 3 0 3 0 5*3 5*0
-8*3 57*0 15*3 0 0 0 3 0
-0 0 3 0 0 0 3 0
-7 0 7 0 7 0 7 3
-0 3 0 3 0 3 6*0 3
-6*0 3 6*0 3 6*0 3 6*0 3
-6*0 3 6*0 3 36*0 3 41*0 3
-0 3 0 3 0 3 0 3
-0 3 0 5*3 5*0 8*3 57*0 15*3
-0 0 0 3 5*0 3 0 3
-0 7 0 7 0 0 7 7
-3 0 3 0 0 3 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 36*0 3 41*0
-3 0 3 0 3 0 3 0
-3 0 3 0 5*3 5*0 8*3 57*0
-14*3 0 0 3 0 0 0 3
-0 3 0 0 0 3 0 0
-7 0 7 7 0 7 0 3
-0 3 3 0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 36*0 3 41*0 3 0
-3 0 3 0 3 0 3 0
-3 0 5*3 5*0 8*3 57*0 14*3 0
-0 3 0 0 0 3 0 0
-0 3 0 3 0 0 7 0
-7 0 7 7 0 3 0 3
-0 3 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-5*3 5*0 8*3 57*0 14*3 0 0 3
-0 3 0 0 0 3 0 0
-0 3 0 0 7 7 0 7
-0 7 0 3 3 0 3 0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 36*0
-3 41*0 3 0 3 0 3 0
-3 0 3 0 3 0 5*3 5*0
-8*3 57*0 14*3 0 0 3 0 3
-5*0 3 0 3 0 0 7 7
-0 0 7 7 0 3 3 0
-0 3 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 4*3 5*0 3 0
-3 0 0 0 3 0 3 0
-0 3 3 0 3 3 0 0
-3 3 0 3 6*0 3 6*0 3
-6*0 3 6*0 3 6*0 3 6*0 3
-6*0 3 36*0 3 41*0 3 0 3
-0 3 0 3 0 3 0 3
-0 3 9*0 8*3 68*0 4*3 5*0 3
-0 0 0 3 0 3 0 3
-0 0 3 0 3 3 3 0
-0 3 0 3 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 36*0 3 41*0 3 0
-3 0 3 0 3 0 3 0
-3 0 3 9*0 8*3 68*0 4*3 0
-0 0 3 0 0 0 3 0
-0 0 3 0 3 0 3 0
-3 0 3 3 0 3 0 3
-0 3 6*0 3 6*0 3 6*0 3
-6*0 3 6*0 3 6*0 3 6*0 3
-36*0 3 41*0 3 0 3 0 3
-0 3 0 3 0 3 0 3
-9*0 8*3 68*0 4*3 0 0 0 3
-5*0 3 0 3 0 3 0 3
-0 0 3 3 3 0 3 0
-0 3 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 3 3 3 0
-0 3 0 0 0 3 0 3
-0 0 0 3 0 0 3 0
-3 3 0 3 0 3 0 3
-3 0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 3 3 3 0
-0 3 0 0 0 3 0 0
-0 3 0 3 0 0 3 0
-3 0 3 3 0 3 0 3
-0 3 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 3 3 3 0
-0 3 0 3 0 0 0 3
-0 0 0 3 0 0 3 3
-0 3 0 3 0 3 3 0
-3 0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 3 3 3 0
-0 3 0 3 5*0 3 0 3
-0 0 3 3 0 0 3 3
-0 3 3 0 0 3 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 36*0 3 41*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 71*0
-3 5*0 3 0 3 0 0 0
-3 0 3 0 0 3 3 0
-3 134*0 3 0 3 0 3 0
-3 0 3 0 3 0 3 9*0
-8*3 71*0 3 5*0 3 0 0 0
-3 0 3 0 3 0 0 3
-0 3 3 134*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 71*0 3 0 0 0
-3 0 0 0 3 0 0 0
-3 0 3 0 3 0 3 0
-3 134*0 3 0 3 0 3 0
-3 0 3 0 3 0 3 9*0
-8*3 71*0 3 0 0 0 3 5*0
-3 0 3 0 3 0 3 0
-0 3 3 134*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 73*0 3 0 0 0
-3 0 3 0 0 0 3 0
-0 3 0 3 3 0 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 73*0
-3 0 0 0 3 0 0 0
-3 0 3 0 0 3 0 3
-0 3 3 134*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 73*0 3 0 3 0
-0 0 3 0 0 0 3 0
-0 3 3 0 3 0 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 73*0
-3 0 3 5*0 3 0 3 0
-0 3 3 0 0 3 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 85*0
-3 0 0 3 3 0 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 85*0
-3 0 0 3 0 3 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 85*0
-3 0 3 0 3 0 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 85*0
-3 0 3 0 0 3 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 86*0
-3 0 3 3 0 3 134*0 3
-0 3 0 3 0 3 0 3
-0 3 0 3 9*0 8*3 86*0 3
-0 3 0 3 3 134*0 3 0
-3 0 3 0 3 0 3 0
-3 0 3 9*0 8*3 86*0 3 3
-0 3 0 3 134*0 3 0 3
-0 3 0 3 0 3 0 3
-0 3 9*0 8*3 86*0 3 3 0
-0 3 3 158*0 3 90*0 3 0
-0 3 3 0 3 158*0 3 90*0
-3 0 0 3 0 3 3 158*0
-3 90*0 3 0 3 0 3 0
-3 158*0 3 90*0 3 0 3 0
-0 3 3 158*0 3 91*0 3 0
-3 3 0 3 158*0 3 91*0 3
-0 3 0 3 3 158*0 3 91*0
-3 3 0 3 0 3 158*0 3
-91*0 3 3 0 0 3 3 249*0
-3 0 0 3 3 0 3 249*0
-3 0 0 3 0 3 3 249*0
-3 0 3 0 3 0 3 249*0
-3 0 3 0 0 3 3 250*0
-3 0 3 3 0 3 250*0 3
-0 3 0 3 3 250*0 3 3
-0 3 0 3 250*0 3 3 0
-0 3 3 249*0 3 0 0 3
-3 0 3 249*0 3 0 0 3
-0 3 3 249*0 3 0 3 0
-3 0 3 249*0 3 0 3 0
-0 3 3 250*0 3 0 3 3
-0 3 250*0 3 0 3 0 3
-3 250*0 3 3 0 3 0 3
-250*0 3 3 0 0 3 3 6274*0
-3 2 1 219*3 34*0 3 2 1
-219*3 34*0 3 2 1 219*3 34*0 3
-2 1 219*3 34*0 3 2 1 219*3
-34*0 3 2 1 219*3 34*0 3 2
-1 219*3 34*0 3 2 1 219*3 34*0
-221*3 35*0 221*3 35*0 221*3 35*0 221*3 35*0
-221*3 35*0 221*3 35*0 221*3 35*0 221*3 35*0
+94*3
+146*3
+11*3
+8*3
+233*3
+11*3
+8*3
+8*3
+235*3
+14*3
+134*3
+112*3
+8*3
+8*3
+231*3
+12*3
+8*3
+93*3
+147*3
+8*3
+8*3
+86*3
+153*3
+12*3
+8*3
+211*3
+28*3
+8*3
+8*3
+131*3
+107*3
+8*3
+8*3
+93*3
+146*3
+8*3
+8*3
+57*3
+181*3
+12*3
+8*3
+133*3
+8*3
+16*3 b 62*3
+26*3
+3 3 7 3 3 7 7 3
+7 7*3
+28*3
+58*3
+48*3
+17*3 b 5*3
+82*3
+3 3 3 7 3 3 7 3
+7 7 6*3
+28*3
+58*3
+48*3
+16*3
+3 3 b 82*3
+8*3
+7 3 7 3 7 3 7 3
+13*3
+28*3
+93*3
+8*3
+15*3 b 77*3
+12*3
+3 7 3 7 3 3 7 7
+13*3
+28*3
+93*3
+8*3
+16*3 b 62*3
+21*3
+8*3
+7 3 7 7 3 7 3 3
+18*3
+28*3
+88*3
+8*3
+14*3 b 77*3
+8*3
+6*3 7 3
+7 3 7 7 4*3
+23*3
+28*3
+83*3
+8*3
+12*3 b 79*3
+8*3
+4*3 7 7 3 7
+3 7 6*3
+28*3
+58*3
+48*3
+16*3
+3 3 b 81*3
+10*3 7 7
+3 3 7 7 4*3
+23*3
+28*3
+83*3
+8*3
+97*3
+8*3
+8*3
+18*3
+28*3
+88*3
+8*3
+97*3
+8*3
+8*3
+18*3
+28*3
+88*3
+8*3
+93*3
+8*3
+8*3
+8*3
+23*3
+28*3
+83*3
+8*3
+93*3
+12*3
+8*3
+23*3
+28*3
+83*3
+8*3
+90*3
+8*3
+8*3
+8*3
+23*3
+28*3
+83*3
+8*3
+90*3
+8*3
+8*3
+8*3
+23*3
+28*3
+83*3
+8*3
+90*3
+8*3
+8*3
+8*3
+23*3
+28*3
+83*3
+8*3
+90*3
+12*3
+8*3
+13*3
+28*3
+93*3
+8*3
+93*3
+12*3
+8*3
+141*3
+16*3
+89*3
+8*3
+141*3
+8*3
+93*3
+8*3
+8*3
+141*3
+16*3
+89*3
+8*3
+141*3
+8*3
+95*3
+8*3
+141*3
+8*3
+95*3
+8*3
+8*3
+141*3
+8*3
+95*3
+8*3
+141*3
+8*3
+95*3
+12*3
+141*3
+8*3
+107*3
+141*3
+8*3
+107*3
+141*3
+8*3
+107*3
+141*3
+8*3
+107*3
+141*3
+8*3
+108*3
+141*3
+8*3
+108*3
+141*3
+8*3
+108*3
+141*3
+8*3
+108*3
+254*3
+254*3
+165*3
+97*3
+254*3
+255*3
+255*3
+255*3
+165*3
+346*3
+256*3
+256*3
+256*3
+257*3
+257*3
+257*3
+257*3
+256*3
+256*3
+256*3
+256*3
+257*3
+257*3
+257*3
+6530*3
+3 2 1 254*3 2 1
+254*3 2 1 254*3
+2 1 254*3 2 1 219*3
+35*3 2 1 254*3 2
+1 254*3 2 1 253*3
+1024*3
+1024*3
 3 3 3 18*b 5*3 b b 7
 5*b 50*3 11*7 10*3 b 5*3 b 3
 b 3 3 3 b 3 b 3
 3 b b 3 b 13*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 6*3 b 36*3 b 3 3 35*0
+b 6*3 b 36*3 b 37*3
 3 3 3 18*b 5*3 b b 7
 5*b 50*3 11*7 10*3 b 5*3 b 3
 3 3 b 3 b 3 b 3
 3 b 3 b b 13*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 6*3 b 36*3 b 3 3 35*0
+b 6*3 b 36*3 b 37*3
 3 3 3 18*b 5*3 b b 7
 5*b 50*3 11*7 10*3 b 3 3 3
 b 3 3 3 b 3 3 3
 b 3 b 3 b 3 b 3
 b 13*3 b 6*3 b 6*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 36*3
-b 3 3 35*0 3 3 3 18*b
+b 40*3 18*b
 5*3 b b 7 5*b 50*3 11*7 10*3
 b 3 3 3 b 5*3 b 3
 b 3 b 3 b 3 3 b
 b 13*3 b 6*3 b 6*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 36*3
-b 3 3 35*0 3 3 3 18*b
+b 40*3 18*b
 5*3 b b 7 5*b 50*3 11*7 12*3
 b 3 3 3 b 3 b 3
 3 3 b 3 3 b 3 b
 b 3 b 13*3 b 6*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 36*3 b 3 3 35*0 3 3
+b 36*3 b 39*3
 3 18*b 5*3 b b 7 5*b 50*3
 11*7 12*3 b 3 3 3 b 3
 3 3 b 3 b 3 3 b
 3 b 3 b b 13*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 6*3 b 36*3 b 3 3 35*0
+b 6*3 b 36*3 b 37*3
 3 3 3 18*b 5*3 b b 7
 5*b 50*3 11*7 12*3 b 3 b 3
 3 3 b 3 3 3 b 3
 3 b b 3 b 3 b 13*3
 b 6*3 b 6*3 b 6*3 b 6*3
 b 6*3 b 6*3 b 36*3 b 3
-3 35*0 3 3 3 18*b 5*3 b
+39*3 18*b 5*3 b
 b 7 5*b 50*3 11*7 12*3 b 3
 b 5*3 b 3 b 3 3 b
 b 3 3 b b 13*3 b 6*3
 b 6*3 b 6*3 b 6*3 b 6*3
-b 6*3 b 36*3 b 3 3 36*0
-94*3 10*b 3 3 3 0 3 0 4*3 3 0
+b 6*3 b 36*3 b 38*3
+101*3 b b b 12*3
 3 3 3 3 3 3 3 3
-3 b 0 0 b b 0 b
-88*3 36*0 94*3 10*b 3 3 3 0 3 0 3
-3 3 0 5*3 3 3 3 3
-3 3 b 0 0 b 0 b
-b 88*3 36*0 94*3 10*b 3 3 3
-0 3 3 3 0 3 3 3
-0 3 3 3 3 3 3 3
-3 3 b 0 b 0 b 0
-b 88*3 36*0 94*3 10*b 3 3 3
-0 3 3 3 0 3 0 5*3 3 3 3
-3 3 3 b 0 b 0 0
-b b 88*3 36*0 94*3 10*b 3 0
-3 3 3 0 4*3 3 0 3
+3 b 3 3 b b 3 b
+225*3 b b b 7*3
+12*3
+3 3 b 3 3 b 3 b
+b 225*3 b b b 3 3 3
+8*3
+8*3
+3 3 b 3 b 3 b 3
+b 225*3 b b b 3 3 3
+15*3
+3 3 3 b 3 b 3 3
+b b 225*3 b b b 3 3
+11*3
 3 3 3 3 3 3 3 3
-0 b 0 b b 0 b 88*3
-36*0 94*3 10*b 3 0 3 3 3
-0 3 3 3 0 4*3 3 3
-3 3 3 3 3 0 b 0
-b 0 b b 88*3 36*0 94*3 10*b
-3 0 4*3 3 0 3 3 3
-0 3 3 3 3 3 3 3
-3 3 0 b b 0 b 0
-b 88*3 36*0 94*3 10*b 3 0 4*3
-3 0 3 0 4*3 3 3 3 3 3 3
-3 0 b b 0 0 b b
-88*3 38*0 36*3 42*0 26*3 3 0 3 0 4*3 3
-0 3 3 3 3 3 3 3
-3 3 3 0 0 3 3 0
-87*3 40*0 36*3 42*0 26*3 3 0 3 0 3 3
-3 0 5*3 3 3 3 3 3
-3 3 0 0 3 0 88*3 40*0
-36*3 42*0 26*3 3 0 3 3 3
-0 3 3 3 0 3 3 3
-3 3 3 3 3 3 3 0
-3 0 3 0 87*3 40*0 36*3 42*0
-26*3 3 0 3 3 3 0 3 0 5*3 3
-3 3 3 3 3 3 0 3
-0 0 88*3 40*0 36*3 42*0 24*3 3
-0 3 3 3 0 4*3 3 0
+3 b 3 b b 3 b 88*3
+137*3 b b b 5*3
+11*3
+6*3 b 3
+b 3 b b 225*3 b b b
+11*3
+8*3
+3 3 3 b b 3 b 3
+b 225*3 b b b 6*3
+14*3
+3 3 b b 3 3 b b
+239*3
+8*3
+8*3
+237*3
+12*3
+134*3
+109*3
+8*3
+8*3
+209*3
+40*3
+8*3
+233*3
+11*3
 3 3 3 3 3 3 3 3
-3 0 3 0 3 3 0 87*3
-40*0 36*3 42*0 24*3 3 0 3 3
-3 0 3 3 3 0 4*3 3
-3 3 3 3 3 3 0 3
-0 3 0 88*3 40*0 36*3 42*0 24*3
-3 0 4*3 3 0 3 3 3
-0 3 3 3 3 3 3 3
-3 3 0 3 3 0 3 0
-87*3 40*0 36*3 42*0 24*3 3 0 4*3
-3 0 3 0 4*3 3 3 3 3 3 3
-3 0 3 3 0 0 88*3 40*0
-36*3 45*0 22*3 5*0 3 0 3 0
-0 0 3 0 3 0 0 3
-3 0 3 3 0 0 3 3
-0 50*3 30*0 7*3 40*0 36*3 45*0 22*3
-5*0 3 0 0 0 3 0 3
-0 3 0 0 3 0 3 3
-3 0 0 3 0 51*3 30*0 7*3
-40*0 36*3 45*0 22*3 0 0 0 3
-0 0 0 3 0 0 0 3
-0 3 0 3 0 3 0 3
-3 0 3 0 3 0 50*3 30*0
-7*3 40*0 36*3 45*0 22*3 0 0 0
-3 5*0 3 0 3 0 3 0
-3 0 0 3 3 3 0 3
-0 0 51*3 30*0 7*3 40*0 36*3 45*0
-21*3 0 0 3 0 0 0 3
-0 3 0 0 0 3 0 0
-3 0 3 3 0 3 0 3
-0 3 3 0 50*3 30*0 7*3 40*0
-36*3 45*0 21*3 0 0 3 0 0
-0 3 0 0 0 3 0 3
-0 0 3 0 3 0 3 3
-0 3 0 3 0 51*3 30*0 7*3
-40*0 36*3 45*0 21*3 0 0 3 0
-3 0 0 0 3 0 0 0
-3 0 0 3 3 0 3 0
-3 0 3 3 0 3 0 50*3
-30*0 7*3 40*0 36*3 45*0 21*3 0 0
-3 0 3 5*0 3 0 3 0
-0 3 3 0 0 3 3 0
-3 3 0 0 51*3 30*0 7*3 41*0
-3 0 3 0 3 0 3 0
-3 0 3 0 5*3 5*0 8*3 57*0
-15*3 5*0 3 0 3 0 0 0
-3 0 7 0 0 7 7 0
-7 3 0 0 3 3 0 3
-6*0 3 6*0 3 6*0 3 6*0 3
-6*0 3 6*0 3 6*0 3 36*0 3
-41*0 3 0 3 0 3 0 3
-0 3 0 3 0 5*3 5*0 8*3
-57*0 15*3 5*0 3 0 0 0 3
-0 3 0 7 0 0 7 0
-7 7 3 0 0 3 0 3
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 36*0
-3 41*0 3 0 3 0 3 0
-3 0 3 0 3 0 5*3 5*0
-8*3 57*0 15*3 0 0 0 3 0
-0 0 3 0 0 0 3 0
-7 0 7 0 7 0 7 3
-0 3 0 3 0 3 6*0 3
-6*0 3 6*0 3 6*0 3 6*0 3
-6*0 3 6*0 3 36*0 3 41*0 3
-0 3 0 3 0 3 0 3
-0 3 0 5*3 5*0 8*3 57*0 15*3
-0 0 0 3 5*0 3 0 3
-0 7 0 7 0 0 7 7
-3 0 3 0 0 3 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 36*0 3 41*0
-3 0 3 0 3 0 3 0
-3 0 3 0 5*3 5*0 8*3 57*0
-14*3 0 0 3 0 0 0 3
-0 3 0 0 0 3 0 0
-7 0 7 7 0 7 0 3
-0 3 3 0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 36*0 3 41*0 3 0
-3 0 3 0 3 0 3 0
-3 0 5*3 5*0 8*3 57*0 14*3 0
-0 3 0 0 0 3 0 0
-0 3 0 3 0 0 7 0
-7 0 7 7 0 3 0 3
-0 3 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-5*3 5*0 8*3 57*0 14*3 0 0 3
-0 3 0 0 0 3 0 0
-0 3 0 0 7 7 0 7
-0 7 0 3 3 0 3 0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 36*0
-3 41*0 3 0 3 0 3 0
-3 0 3 0 3 0 5*3 5*0
-8*3 57*0 14*3 0 0 3 0 3
-5*0 3 0 3 0 0 7 7
-0 0 7 7 0 3 3 0
-0 3 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 4*3 5*0 3 0
-3 0 0 0 3 0 3 0
-0 3 3 0 3 3 0 0
-3 3 0 3 6*0 3 6*0 3
-6*0 3 6*0 3 6*0 3 6*0 3
-6*0 3 36*0 3 41*0 3 0 3
-0 3 0 3 0 3 0 3
-0 3 9*0 8*3 68*0 4*3 5*0 3
-0 0 0 3 0 3 0 3
-0 0 3 0 3 3 3 0
-0 3 0 3 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 36*0 3 41*0 3 0
-3 0 3 0 3 0 3 0
-3 0 3 9*0 8*3 68*0 4*3 0
-0 0 3 0 0 0 3 0
-0 0 3 0 3 0 3 0
-3 0 3 3 0 3 0 3
-0 3 6*0 3 6*0 3 6*0 3
-6*0 3 6*0 3 6*0 3 6*0 3
-36*0 3 41*0 3 0 3 0 3
-0 3 0 3 0 3 0 3
-9*0 8*3 68*0 4*3 0 0 0 3
-5*0 3 0 3 0 3 0 3
-0 0 3 3 3 0 3 0
-0 3 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 3 3 3 0
-0 3 0 0 0 3 0 3
-0 0 0 3 0 0 3 0
-3 3 0 3 0 3 0 3
-3 0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 3 3 3 0
-0 3 0 0 0 3 0 0
-0 3 0 3 0 0 3 0
-3 0 3 3 0 3 0 3
-0 3 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 3 3 3 0
-0 3 0 3 0 0 0 3
-0 0 0 3 0 0 3 3
-0 3 0 3 0 3 3 0
-3 0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 36*0 3 41*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 68*0 3 3 3 0
-0 3 0 3 5*0 3 0 3
-0 0 3 3 0 0 3 3
-0 3 3 0 0 3 3 6*0
-3 6*0 3 6*0 3 6*0 3 6*0
-3 6*0 3 6*0 3 36*0 3 41*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 71*0
-3 5*0 3 0 3 0 0 0
-3 0 3 0 0 3 3 0
-3 134*0 3 0 3 0 3 0
-3 0 3 0 3 0 3 9*0
-8*3 71*0 3 5*0 3 0 0 0
-3 0 3 0 3 0 0 3
-0 3 3 134*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 71*0 3 0 0 0
-3 0 0 0 3 0 0 0
-3 0 3 0 3 0 3 0
-3 134*0 3 0 3 0 3 0
-3 0 3 0 3 0 3 9*0
-8*3 71*0 3 0 0 0 3 5*0
-3 0 3 0 3 0 3 0
-0 3 3 134*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 73*0 3 0 0 0
-3 0 3 0 0 0 3 0
-0 3 0 3 3 0 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 73*0
-3 0 0 0 3 0 0 0
-3 0 3 0 0 3 0 3
-0 3 3 134*0 3 0 3 0
-3 0 3 0 3 0 3 0
-3 9*0 8*3 73*0 3 0 3 0
-0 0 3 0 0 0 3 0
-0 3 3 0 3 0 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 73*0
-3 0 3 5*0 3 0 3 0
-0 3 3 0 0 3 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 85*0
-3 0 0 3 3 0 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 85*0
-3 0 0 3 0 3 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 85*0
-3 0 3 0 3 0 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 85*0
-3 0 3 0 0 3 3 134*0
-3 0 3 0 3 0 3 0
-3 0 3 0 3 9*0 8*3 86*0
-3 0 3 3 0 3 134*0 3
-0 3 0 3 0 3 0 3
-0 3 0 3 9*0 8*3 86*0 3
-0 3 0 3 3 134*0 3 0
-3 0 3 0 3 0 3 0
-3 0 3 9*0 8*3 86*0 3 3
-0 3 0 3 134*0 3 0 3
-0 3 0 3 0 3 0 3
-0 3 9*0 8*3 86*0 3 3 0
-0 3 3 158*0 3 90*0 3 0
-0 3 3 0 3 158*0 3 90*0
-3 0 0 3 0 3 3 158*0
-3 90*0 3 0 3 0 3 0
-3 158*0 3 90*0 3 0 3 0
-0 3 3 158*0 3 91*0 3 0
-3 3 0 3 158*0 3 91*0 3
-0 3 0 3 3 158*0 3 91*0
-3 3 0 3 0 3 158*0 3
-91*0 3 3 0 0 3 3 249*0
-3 0 0 3 3 0 3 249*0
-3 0 0 3 0 3 3 249*0
-3 0 3 0 3 0 3 249*0
-3 0 3 0 0 3 3 250*0
-3 0 3 3 0 3 250*0 3
-0 3 0 3 3 250*0 3 3
-0 3 0 3 250*0 3 3 0
-0 3 3 249*0 3 0 0 3
-3 0 3 249*0 3 0 0 3
-0 3 3 249*0 3 0 3 0
-3 0 3 249*0 3 0 3 0
-0 3 3 250*0 3 0 3 3
-0 3 250*0 3 0 3 0 3
-3 250*0 3 3 0 3 0 3
-250*0 3 3 0 0 3 3
+94*3
+146*3
+11*3
+8*3
+233*3
+11*3
+8*3
+8*3
+235*3
+14*3
+134*3
+112*3
+8*3
+8*3
+231*3
+12*3
+8*3
+93*3
+147*3
+8*3
+8*3
+86*3
+153*3
+12*3
+8*3
+211*3
+28*3
+8*3
+8*3
+131*3
+107*3
+8*3
+8*3
+93*3
+146*3
+8*3
+8*3
+57*3
+181*3
+12*3
+8*3
+133*3
+8*3
+16*3 b 62*3
+26*3
+3 3 7 3 3 7 7 3
+7 7*3
+28*3
+58*3
+48*3
+17*3 b 5*3
+82*3
+3 3 3 7 3 3 7 3
+7 7 6*3
+28*3
+58*3
+48*3
+16*3
+3 3 b 82*3
+8*3
+7 3 7 3 7 3 7 3
+13*3
+28*3
+93*3
+8*3
+15*3 b 77*3
+12*3
+3 7 3 7 3 3 7 7
+13*3
+28*3
+93*3
+8*3
+16*3 b 62*3
+21*3
+8*3
+7 3 7 7 3 7 3 3
+18*3
+28*3
+88*3
+8*3
+14*3 b 77*3
+8*3
+6*3 7 3
+7 3 7 7 4*3
+23*3
+28*3
+83*3
+8*3
+12*3 b 79*3
+8*3
+4*3 7 7 3 7
+3 7 6*3
+28*3
+58*3
+48*3
+16*3
+3 3 b 81*3
+10*3 7 7
+3 3 7 7 4*3
+23*3
+28*3
+83*3
+8*3
+97*3
+8*3
+8*3
+18*3
+28*3
+88*3
+8*3
+97*3
+8*3
+8*3
+18*3
+28*3
+88*3
+8*3
+93*3
+8*3
+8*3
+8*3
+23*3
+28*3
+83*3
+8*3
+93*3
+12*3
+8*3
+23*3
+28*3
+83*3
+8*3
+90*3
+8*3
+8*3
+8*3
+23*3
+28*3
+83*3
+8*3
+90*3
+8*3
+8*3
+8*3
+23*3
+28*3
+83*3
+8*3
+90*3
+8*3
+8*3
+8*3
+23*3
+28*3
+83*3
+8*3
+90*3
+12*3
+8*3
+13*3
+28*3
+93*3
+8*3
+93*3
+12*3
+8*3
+141*3
+16*3
+89*3
+8*3
+141*3
+8*3
+93*3
+8*3
+8*3
+141*3
+16*3
+89*3
+8*3
+141*3
+8*3
+95*3
+8*3
+141*3
+8*3
+95*3
+8*3
+8*3
+141*3
+8*3
+95*3
+8*3
+141*3
+8*3
+95*3
+12*3
+141*3
+8*3
+107*3
+141*3
+8*3
+107*3
+141*3
+8*3
+107*3
+141*3
+8*3
+107*3
+141*3
+8*3
+108*3
+141*3
+8*3
+108*3
+141*3
+8*3
+108*3
+141*3
+8*3
+108*3
+254*3
+254*3
+165*3
+97*3
+254*3
+255*3
+255*3
+255*3
+165*3
+346*3
+256*3
+256*3
+256*3
+257*3
+257*3
+257*3
+257*3
+256*3
+256*3
+256*3
+256*3
+257*3
+257*3
+257*3
+256*3
+6274*3
 </a>
     </comp>
     <wire from="(1170,890)" to="(1190,890)"/>

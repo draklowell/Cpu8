@@ -42,10 +42,10 @@ msg: .asciz "Hi"
 
 ### `.data` — ініціалізовані змінні
 
-> **Примітка:** наразі секція `.data` не копіюється до RAM автоматично, але її можна використовувати для явних таблиць у ROM.
+`cpua --object` preserves initialized `.data` in the object file. Both `cpua` flat ROM output and `cpul` reject initialized `.data`. Use `.rodata` for ROM tables. To initialize RAM, reserve storage in `.bss` and copy the values in startup code.
 
 ```asm
-.data
+.rodata
 init_value: .word 0x1234
 ```
 
@@ -80,12 +80,7 @@ array:
 | Регістр до регістра | `mov xh, ac`     | Копіює значення між регістрами. |
 | 16-бітні адреси     | `ldi z, label`   | Завантажує повну адресу мітки.  |
 
-⚠️(NOT SUPPORTED YET) **Помилка:** якщо спробувати завантажити 16-бітне значення в 8-бітний регістр, з’явиться повідомлення:
-
-```
-error: cannot load 16-bit immediate into 8-bit register 'zl'
-note: use 'ld zl, [label]' if you meant to load a byte
-```
+`ldi` takes a byte for `ac`, `xh`, `yl`, `yh`, `fr`, `zl` and `zh`. It always takes a big-endian word for `x`, `y`, `z` and `sp`, even for values below 256. Use `ldi z, label` for an address or `ld zl, [label]` for a byte at that address. Use `cpua --object` and `cpul` for sources that reference labels.
 
 ## 5. Mnemonics and instruction set
 
@@ -132,22 +127,22 @@ main:
 
 ## 7. Diagnostics — error messages
 
-| Помилка                                            | Пояснення                                        |
-| -------------------------------------------------- | ------------------------------------------------ |
-| `undefined symbol`                                 | Посилання на мітку, яка не визначена.            |
-| `invalid operands for instruction`                 | Невідповідні операнди, наприклад `mov ac, 0x12`. |
-| `cannot load 16-bit immediate into 8-bit register` | Спроба `ldi zl, label` або `ldi ac, 0x1234`.     |
-| `.byte not allowed in .bss`                        | Заборонені директиви в секції `.bss`.            |
-| `unknown instruction`                              | Мнемоніка відсутня у `table.csv`.                |
+| Помилка                            | Пояснення                                        |
+| ---------------------------------- | ------------------------------------------------ |
+| `undefined symbol`                 | Посилання на мітку, яка не визначена.            |
+| `invalid operands for instruction` | Невідповідні операнди, наприклад `mov ac, 0x12`. |
+| `does not fit into 8-bit register` | `ldi ac, 0x1234` exceeds the destination width.  |
+| `.byte not allowed in .bss`        | Заборонені директиви в секції `.bss`.            |
+| `unknown instruction`              | Мнемоніка відсутня у `table.csv`.                |
 
 ______________________________________________________________________
 
 ## CLI utilities
 
-### `asm_cli`
+### `cpua`
 
 ```bash
-Usage: asm_cli [options] <input.asm> [output]
+Usage: cpua [options] <input.asm> [output]
 Options:
   -o <file>         Output path (bin or obj)
   --object          Emit relocatable object (.o)
@@ -159,13 +154,13 @@ Options:
 - **Базова збірка ROM** (16 КБ образ, заповнений `0xFF`):
 
   ```bash
-  ./asm_cpu program.S build/program.bin
+  build/asm_toolchain/bin/cpua program.S build/program.bin
   ```
 
 - **Вивід обʼєкта для лінкера**:
 
   ```bash
-  ./asm_cpu --object -o build/program.o program.S
+  build/asm_toolchain/bin/cpua --object -o build/program.o program.S
   ```
 
   У цьому режимі `.text`, `.rodata` та релокації зберігаються для подальшого лінкування.
@@ -173,45 +168,42 @@ Options:
 - **Вимкнення зовнішнього препроцесора** — корисно, якщо файл уже пройшов `cpp` або препроцесор не потрібен (притримуємось конвенції, що .s файли не потребують препроцесингу, а .S файли — потребують):
 
   ```bash
-  ./asm_cpu --no-preprocess program_pp.S build/program.bin
+  build/asm_toolchain/bin/cpua --no-preprocess program_pp.S build/program.bin
   ```
 
 - **Додаткові підказки про розмір секцій**:
 
   ```bash
-  ./asm_cpu --verbose program.S build/program.bin
+  build/asm_toolchain/bin/cpua --verbose program.S build/program.bin
   ```
 
   Після успішної збірки утиліта виведе кількість байтів у `.text` та `.rodata`, а також сумарний розмір ROM.
 
-### `ld_cli`
+### `cpul`
 
 ```bash
-Usage: ld <out.bin> <in1.o> <in2.o> ... [--map <file.map>] [--entry <sym>] [--rom-size N] [--rom-fill 0xFF]
+Usage: cpul <out.bin> <in1.o> [in2.o ...] [--map <file.map>] [--entry <sym>] [--rom-size N] [--rom-fill 0xFF]
 ```
 
-- **Стандартне лінкування кількох обʼєктів**:
+Run `make asm` from the project root to build both tools. The CPU starts at `0x0000`. The linker concatenates code in input order. `--entry` checks that the named global symbol lies in ROM and defaults to `main`. It leaves the code order unchanged. Place startup code or an explicit jump at address zero and check the map. The default ROM is 16 KiB with `0xFF` fill.
 
-  ```bash
-  ./ld_cpu build/program.bin build/startup.o build/main.o
-  ```
+```bash
+bin=build/asm_toolchain/bin
+"$bin/cpua" --no-preprocess --object asm_toolchain/examples_asm/main.s build/main.o
+"$bin/cpua" --no-preprocess --object asm_toolchain/examples_asm/sum.s build/sum.o
+"$bin/cpul" build/program.bin build/main.o build/sum.o --entry main --map build/program.map
+```
 
-  За замовчуванням точка входу — символ `main`, а результатом буде 16 КБ ROM із заповненням `0xFF`.
-
-- **Зміна точки входу**:
-
-  ```bash
-  ./ld_cpu build/program.bin build/startup.o build/main.o --entry reset
-  ```
+This order places `main` at `0x0000`. Putting `sum.o` first places `sum` at reset and `main` at `0x0002`. Use `cpul --help` to review the entry check.
 
 - **Генерація map-файлу з розкладкою символів**:
 
   ```bash
-  ./ld_cpu build/program.bin build/main.o --map build/program.map
+  build/asm_toolchain/bin/cpul build/program.bin build/main.o build/sum.o --map build/program.map
   ```
 
 - **Контроль розміру та заповнення ROM** (байтове значення можна задавати у будь-якій нотації, що підтримується `std::stoul`):
 
   ```bash
-  ./ld_cpu build/program.bin build/main.o --rom-size 8192 --rom-fill 0x00
+  build/asm_toolchain/bin/cpul build/program.bin build/main.o build/sum.o --rom-size 8192 --rom-fill 0x00
   ```

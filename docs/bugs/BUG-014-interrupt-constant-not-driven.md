@@ -30,7 +30,7 @@ core_1 decodes the request for this value at DECODER3 pin 17 and sends it to BC1
 - An accepted interrupt loads an unpredictable opcode. The CPU does not enter `inth`. The failure is constant, but the value depends on the floating bus.
 - Executing opcode 0x1C from memory reaches `inth`, but reads the vector from an undefined page.
 - Programs without interrupts are not affected.
-- This bug hides BUG-012 on the boards. BUG-013 in turn prevents most requests from being accepted.
+- This bug hides BUG-012 on boards with old ROM contents. BUG-013 in turn prevents most requests from being accepted.
 
 ## Fix
 

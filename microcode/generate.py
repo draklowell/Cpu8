@@ -110,14 +110,21 @@ def Pop(to: Component):
     yield code(
         bus_reader=to,
         bus_writer=components.MEMORY,
-        stack_pointer_increment=1,
-        address_increment=1,
     )
 
 
 # 5 ticks
 def PopWord(to: tuple[Component, Component]):
-    yield from Pop(to[0])
+    yield code(
+        stack_pointer_increment=1,
+    )
+    yield from MoveWord(components.ADDRESS, components.STACK_POINTER)
+    yield code(
+        bus_reader=to[0],
+        bus_writer=components.MEMORY,
+        stack_pointer_increment=1,
+        address_increment=1,
+    )
     yield code(
         bus_reader=to[1],
         bus_writer=components.MEMORY,
@@ -129,16 +136,11 @@ class CarryMode(IntEnum):
     ALWAYS_ZERO = 0
     ALWAYS_ONE = 1
     TRANSPARENT = 2  # sampe as carry flag
-    INVERTED = 3  # inverted carry flag
 
 
-def ApplyALU(
-    ctx: Context, to: Component, carry_mode: CarryMode, selection: int, mode: int
-):
+def ApplyALU(ctx: Context, to: Component, carry_mode: CarryMode, selection: int, mode: int):
     if carry_mode == CarryMode.TRANSPARENT:
         carry = ctx.carry
-    elif carry_mode == CarryMode.INVERTED:
-        carry = 1 - ctx.carry
     else:
         carry = carry_mode.value
 
@@ -247,7 +249,11 @@ def inth(ctx: Context):
     yield from PushWord(components.PROGRAM_COUNTER)
     yield from Move(components.ADDRESS_LOW, components.INTERRUPT_CODE)
     yield from Move(components.ADDRESS_HIGH, components.INTERRUPT_HANDLE_CONSTANT)
-    yield from Move(components.PROGRAM_COUNTER_HIGH, components.MEMORY)
+    yield code(
+        bus_reader=components.PROGRAM_COUNTER_HIGH,
+        bus_writer=components.MEMORY,
+        address_increment=1,
+    )
     yield from Move(components.PROGRAM_COUNTER_LOW, components.MEMORY)
     yield from NextOperation(ctx, ignore_interrupts=True)
 
@@ -287,7 +293,7 @@ for register, name in REGISTERS_BYTE:
 for register, name in REGISTERS_WORD_SP:
 
     @compiler.instruction(f"ldi-{name}-[word]")
-    def ldi(ctx: Context):
+    def ldi_word(ctx: Context):
         yield from ReadWord(register)
         yield from NextOperation(ctx)
 
@@ -344,20 +350,20 @@ for from_, from_name in REGISTERS_BYTE:
             yield from NextOperation(ctx)
 
 
-@compiler.instruction(f"mov-sp-z")
-def mov(ctx: Context):
+@compiler.instruction("mov-sp-z")
+def mov_sp_z(ctx: Context):
     yield from MoveWord(components.STACK_POINTER, components.Z)
     yield from NextOperation(ctx)
 
 
-@compiler.instruction(f"mov-z-sp")
-def mov(ctx: Context):
+@compiler.instruction("mov-z-sp")
+def mov_z_sp(ctx: Context):
     yield from MoveWord(components.Z, components.STACK_POINTER)
     yield from NextOperation(ctx)
 
 
-@compiler.instruction(f"mov-z-pc")
-def mov(ctx: Context):
+@compiler.instruction("mov-z-pc")
+def mov_z_pc(ctx: Context):
     yield from MoveWord(components.Z, components.PROGRAM_COUNTER)
     yield from NextOperation(ctx)
 
@@ -374,7 +380,7 @@ for register, name in REGISTERS_BYTE:
 for register, name in REGISTERS_WORD_PC:
 
     @compiler.instruction(f"push-{name}")
-    def push(ctx: Context):
+    def push_word(ctx: Context):
         yield from PushWord(register)
         yield from NextOperation(ctx)
 
@@ -391,7 +397,7 @@ for register, name in REGISTERS_BYTE:
 for register, name in REGISTERS_WORD:
 
     @compiler.instruction(f"pop-{name}")
-    def pop(ctx: Context):
+    def pop_word(ctx: Context):
         yield from PopWord(register)
         yield from NextOperation(ctx)
 
@@ -463,11 +469,11 @@ for operation, selection, mode, carry_mode, to_mode, is_binary in [
     ("xor", 0x6, 1, CarryMode.ALWAYS_ZERO, 1, True),
     ("nor", 0x1, 1, CarryMode.ALWAYS_ZERO, 1, True),
     ("adc", 0x9, 0, CarryMode.TRANSPARENT, 1, True),
-    ("sbb", 0x6, 0, CarryMode.INVERTED, 1, True),
+    ("sbb", 0x6, 0, CarryMode.TRANSPARENT, 1, True),
     ("inc", 0x0, 0, CarryMode.ALWAYS_ONE, 2, False),
     ("dec", 0xF, 0, CarryMode.ALWAYS_ZERO, 2, False),
     ("icc", 0x0, 0, CarryMode.TRANSPARENT, 2, False),
-    ("dcb", 0xF, 0, CarryMode.INVERTED, 2, False),
+    ("dcb", 0xF, 0, CarryMode.TRANSPARENT, 2, False),
     ("not", 0x0, 1, CarryMode.ALWAYS_ZERO, 2, False),
     ("cmp", 0x6, 0, CarryMode.ALWAYS_ONE, 0, True),
 ]:
@@ -571,5 +577,5 @@ for component in components.ALL_COMPONENTS:
 
         data["writers"][component.writer] = component.name
 
-with open(f"bin/components.json", "w") as file:
+with open("bin/components.json", "w") as file:
     json.dump(data, file, indent=4)

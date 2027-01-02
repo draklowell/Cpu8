@@ -3,69 +3,44 @@ project(asm_toolchain VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(ASM_SOURCES
-        src/asm/Assembler.cpp
-        src/asm/Directives.cpp
-        src/asm/InstrEncoding.cpp
-        src/asm/Parser.cpp
-        src/asm/Pass1.cpp
-        src/asm/Pass2.cpp
-        src/asm/SymbolTable.cpp
-
-        src/binary_generator/ImageWriter.cpp
-        src/link/Linker.cpp
-        src/link/RelocResolver.cpp
-        src/link/SectionMerger.cpp
-
-        src/object_generator/Serializer.cpp
+add_library(asm_core STATIC
+        src/Assembler.cpp
+        src/Directives.cpp
+        src/ImageWriter.cpp
+        src/InstrEncoding.cpp
+        src/Linker.cpp
+        src/Parser.cpp
+        src/Pass1.cpp
+        src/Pass2.cpp
+        src/RelocResolver.cpp
+        src/SectionMerger.cpp
+        src/Serializer.cpp
+        src/SymbolTable.cpp
 )
+target_include_directories(asm_core PUBLIC include)
 
-set(ASM_HEADERS
-        src/asm/RegisterDependent.hpp
-)
+add_executable(cpua src/asm_cli.cpp)
+target_link_libraries(cpua PRIVATE asm_core)
 
-add_executable(cpua
-        cli/asm_cli.cpp
-        ${ASM_SOURCES}
-        ${ASM_HEADERS}
-)
+add_executable(cpul src/ld_cli.cpp)
+target_link_libraries(cpul PRIVATE asm_core)
 
-add_executable(cpul
-        cli/ld_cli.cpp
-        ${ASM_SOURCES}
-        ${ASM_HEADERS}
-)
+add_executable(cpu_objdump src/cpu_objdump.cpp)
+target_include_directories(cpu_objdump PRIVATE include)
 
-add_executable(cpu_objdump
-        cpu_objdump.cpp
-)
+add_executable(test_symbol_table EXCLUDE_FROM_ALL tests/test_symbol_table.cpp)
+target_link_libraries(test_symbol_table PRIVATE asm_core)
 
 set_target_properties(cpua cpul cpu_objdump
-	PROPERTIES
-	RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
-
-target_include_directories(cpua PRIVATE
-        src
-        src/asm
-        src/common
-        src/object_generator
-)
-
-target_include_directories(cpul PRIVATE
-        src
-        src/asm
-        src/common
-        src/object_generator
-)
-
 
 include(GNUInstallDirs)
 install(TARGETS cpua cpul cpu_objdump
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-install(FILES ${ASM_HEADERS}
+install(FILES include/RegisterDependent.hpp include/InstrEncoding.hpp
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cpu816/asm
 )
 

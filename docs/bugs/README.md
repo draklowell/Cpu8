@@ -15,13 +15,13 @@ The fabricated boards match the gerbers in commit `61b65db` (2025-11-20). The PC
 | [BUG-007](BUG-007-instruction-latch-miswired.md)        | 74LS373 instruction latch is wired backwards           | core_1                                       | Critical | Open   | Not affected       | Affected           | Not affected | Not affected       |
 | [BUG-008](BUG-008-cmp-carry-input.md)                   | `cmp` computes A - B - 1                               | Microcode                                    | High     | Fixed  | Fixed in `db00d5d` | Not affected       | Not affected | Fixed in `db00d5d` |
 | [BUG-009](BUG-009-untaken-branch-operand.md)            | Untaken jumps and calls execute their operand          | Microcode                                    | High     | Fixed  | Fixed in `4e8bee4` | Not affected       | Not affected | Fixed in `4e8bee4` |
-| [BUG-010](BUG-010-byte-pop-stack-pointer.md)            | Byte `pop` adds 2 to `SP`                              | Microcode                                    | High     | Open   | Affected           | Not affected       | Not affected | Affected           |
-| [BUG-011](BUG-011-inverted-borrow.md)                   | `sbb` and `dcb` invert the borrow                      | Microcode                                    | High     | Open   | Affected           | Not affected       | Not affected | Affected           |
-| [BUG-012](BUG-012-interrupt-vector-address.md)          | Interrupt entry reads one vector byte twice            | Microcode                                    | High     | Open   | Affected           | Not affected       | Not affected | Affected           |
+| [BUG-010](BUG-010-byte-pop-stack-pointer.md)            | Byte `pop` adds 2 to `SP`                              | Microcode                                    | High     | Fixed  | Fixed in `ba3d454` | Not affected       | Not affected | Fixed in `ba3d454` |
+| [BUG-011](BUG-011-inverted-borrow.md)                   | `sbb` and `dcb` invert the borrow                      | Microcode                                    | High     | Fixed  | Fixed in `fa98859` | Not affected       | Not affected | Fixed in `fa98859` |
+| [BUG-012](BUG-012-interrupt-vector-address.md)          | Interrupt entry reads one vector byte twice            | Microcode                                    | High     | Fixed  | Fixed in `5decbf2` | Not affected       | Not affected | Fixed in `5decbf2` |
 | [BUG-013](BUG-013-interrupt-enable-flip-flop.md)        | Interrupt enable lasts one clock                       | core_1                                       | High     | Open   | Not affected       | Affected           | Affected     | Not affected       |
 | [BUG-014](BUG-014-interrupt-constant-not-driven.md)     | No board drives the interrupt constant 0x1C            | core_1                                       | High     | Open   | Not affected       | Affected           | Affected     | Not affected       |
-| [BUG-015](BUG-015-logisim-flag-register-contention.md)  | Flag register constant drives against the bus          | Logisim                                      | Medium   | Open   | Affected           | Not affected       | Not affected | Not affected       |
-| [BUG-016](BUG-016-logisim-undefined-opcodes.md)         | Undefined opcodes corrupt `FR`                         | Logisim                                      | Low      | Open   | Affected           | Not affected       | Not affected | Fixed in `890f3f4` |
+| [BUG-015](BUG-015-logisim-flag-register-contention.md)  | Flag register constant drives against the bus          | Logisim                                      | Medium   | Fixed  | Fixed in `0ac42d8` | Not affected       | Not affected | Not affected       |
+| [BUG-016](BUG-016-logisim-undefined-opcodes.md)         | Undefined opcodes corrupt `FR`                         | Logisim                                      | Low      | Fixed  | Fixed in `d373582` | Not affected       | Not affected | Fixed in `890f3f4` |
 | [BUG-017](BUG-017-program-counter-open-down-input.md)   | Program counter count-down input is open               | program_counter                              | High     | Open   | Not affected       | Affected           | Affected     | Not affected       |
 | [BUG-020](BUG-020-pulse-gate-delay-width.md)            | `PULSE` width depends on gate delays                   | core_2                                       | High     | Open   | Not affected       | Affected           | Affected     | Not affected       |
 | [BUG-021](BUG-021-clock-input-conditioning.md)          | One clock edge advances the step counter several times | core_2, interface, backplane                 | High     | Open   | Not affected       | Affected           | Affected     | Not affected       |
@@ -43,3 +43,23 @@ A bug is open while at least one component is affected. BUG-027 affects only the
 | Low      | No functional effect                                           |
 
 The registry does not cover faults that exist only in the emulator or the netlist simulator. They are listed in [software-models.md](../software-models.md), because they affect how test results must be read.
+
+## Assembly toolchain
+
+These reports cover `asm_toolchain` and its examples. The affected component is listed separately because the CPU hardware and microcode do not need changes for these faults. See the [ISA audit](../asm-toolchain.md) for the scope of the encoding checks.
+
+| ID                                              | Bug                                                       | Component            | Severity | Status |
+| ----------------------------------------------- | --------------------------------------------------------- | -------------------- | -------- | ------ |
+| [BUG-029](BUG-029-mul-shift-carry.md)           | Multiplication example loses the high bit of the low byte | Example program      | High     | Fixed  |
+| [BUG-030](BUG-030-mul-stack-initialization.md)  | Multiplication example calls a subroutine with SP at zero | Example program      | High     | Fixed  |
+| [BUG-031](BUG-031-immediate-width.md)           | Small constants select the wrong operand width            | Assembler            | High     | Fixed  |
+| [BUG-032](BUG-032-missing-register-encoding.md) | Unsupported register combinations emit opcode zero        | Assembler            | High     | Fixed  |
+| [BUG-033](BUG-033-numeric-literal-overflow.md)  | Numeric literals wrap before range checks                 | Assembler            | High     | Fixed  |
+| [BUG-034](BUG-034-directive-strings.md)         | Directive parser rejects quoted strings                   | Assembler            | Medium   | Fixed  |
+| [BUG-035](BUG-035-inline-labels.md)             | Parser rejects statements after a label                   | Assembler            | Medium   | Fixed  |
+| [BUG-036](BUG-036-assembler-branch-cycles.md)   | Assembler CSV understates untaken branch cycles           | Assembler metadata   | Low      | Fixed  |
+| [BUG-037](BUG-037-flat-rom-data-loss.md)        | Flat ROM output silently drops initialized data           | Assembler            | High     | Fixed  |
+| [BUG-038](BUG-038-bss-counter-wrap.md)          | Successive reservations wrap the assembler BSS counter    | Assembler            | High     | Fixed  |
+| [BUG-039](BUG-039-bss-address-limit.md)         | Linker accepts BSS beyond the 16-bit address space        | Linker               | High     | Fixed  |
+| [BUG-040](BUG-040-entry-reset-address.md)       | Linker guide omits the reset address constraint           | Linker documentation | Medium   | Fixed  |
+| [BUG-041](BUG-041-symbol-offset.md)             | Defining a new symbol discards its offset                 | Assembler            | Low      | Fixed  |

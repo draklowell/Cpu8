@@ -47,11 +47,11 @@ mul_after_add:
 
 mul_skip_add:
     mov ac, yl          ; AC = A_low
-    shl                 ; AC = A_low << 1
+    add ac
     mov yl, ac          ; YL = new A_low
     mov ac, xh          ; AC = A_high
-    shl                 ; AC = A_high << 1
-    mov xh, ac          ; XH = new A_high (Note: carry from YL lost, ok for 8x8)
+    adc ac
+    mov xh, ac
 
     mov ac, yh          ; AC = B
     shr                 ; AC = B >> 1
