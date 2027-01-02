@@ -32,6 +32,9 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         help="directory with fresh schematic exports",
     )
     group.addoption("--summary", type=Path, help="Markdown file that receives the report")
+    group.addoption("--fuzz-programs", type=int, default=8, help="random programs per mode")
+    group.addoption("--fuzz-seed", type=int, default=0, help="seed of the first random program")
+    group.addoption("--fuzz-length", type=int, default=100, help="instructions per random program")
 
 
 def pytest_configure(config: pytest.Config) -> None:
