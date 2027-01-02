@@ -1,12 +1,13 @@
 #include "emulator.hpp"
 
+#include <algorithm>
 #include <bitset>
-#include <csignal>
+#include <charconv>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <ranges>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -37,35 +38,65 @@ void CPU::pushWord(const uint16_t val) {
     pushByte(static_cast<uint8_t>(val >> 8));
 }
 
-// LOAD INSTRUCTION TABLE
-// helper function to split line
-std::vector<std::string> splitString(const std::string& s, char delimiter) {
-    std::vector<std::string> tokens;
-    std::string token;
-    std::istringstream tokenStream(s);
+namespace {
 
-    while (std::getline(tokenStream, token, delimiter)) {
-        tokens.push_back(token);
-    }
-    return tokens;
+[[nodiscard]] bool parseNumber(const std::string_view text, int& value,
+                               const int base = 10) noexcept {
+    const auto* last{text.data() + text.size()};
+    const auto [end, error]{std::from_chars(text.data(), last, value, base)};
+    return error == std::errc{} && end == last;
+}
+
 }
 
 void CPU::loadInstructionTable(const std::string& file) {
-    std::ifstream input(file);
-    if (!input.is_open()) {
-        std::cerr << "Error opening file!" << std::endl;
+    std::ifstream input{file};
+    if (!input) {
+        throw std::runtime_error{"Unable to open instruction table: " + file};
     }
+
     std::string line;
+    if (!std::getline(input, line)) {
+        throw std::runtime_error{"Missing instruction table header: " + file};
+    }
+    if (!line.empty() && line.back() == '\r') {
+        line.pop_back();
+    }
+    if (line != "hexOpcode,decOpcode,mnemonic,maxCycles,minCycles") {
+        throw std::runtime_error{"Invalid instruction table header: " + file};
+    }
 
-    std::getline(input, line);
-
+    std::array<bool, 0xDE> seen{};
+    std::size_t lineNumber{1};
     while (std::getline(input, line)) {
-        std::vector<std::string> tokens = splitString(line, ',');
-        const uint8_t opCode = static_cast<uint8_t>(std::stoi(tokens[0], nullptr, 16));
-        const std::string& mnemonic = tokens[2];
-        const int maxCycles = std::stoi(tokens[3]);
-        const int minCycles = std::stoi(tokens[4]);
-        instructionTable[opCode] = Instruction{opCode, mnemonic, minCycles, maxCycles};
+        ++lineNumber;
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        std::istringstream row{line};
+        std::array<std::string, 5> fields;
+        for (auto& field : fields) {
+            std::getline(row, field, ',');
+        }
+
+        int opcode{}, decimal{}, maxCycles{}, minCycles{};
+        if (!row.eof() || line.ends_with(',') || fields[2].empty() ||
+            !parseNumber(fields[0], opcode, 16) || opcode < 0 ||
+            static_cast<std::size_t>(opcode) >= seen.size() || seen[opcode] ||
+            !parseNumber(fields[1], decimal) || decimal != opcode ||
+            !parseNumber(fields[3], maxCycles) || !parseNumber(fields[4], minCycles) ||
+            minCycles <= 0 || maxCycles < minCycles) {
+            throw std::runtime_error{"Invalid instruction table row " +
+                                     std::to_string(lineNumber) + " in " + file};
+        }
+        seen[opcode] = true;
+        instructionTable[opcode] =
+            Instruction{static_cast<uint8_t>(opcode), fields[2], maxCycles, minCycles};
+    }
+    if (input.bad() || !input.eof() ||
+        !std::all_of(seen.begin(), seen.end(),
+                     [](bool seenOpcode) { return seenOpcode; })) {
+        throw std::runtime_error{"Incomplete instruction table: " + file};
     }
 }
 // SETUP OPCODE HANDLERS
@@ -753,31 +784,32 @@ int CPU::executeInstruction() {
 
 // LOAD PROGRAM
 void CPU::loadProgramFromVector(const std::vector<uint8_t>& program) {
-    size_t size = program.size();
-    for (int i = 0; i < size; i++) {
-        memory[i] = program[i];
+    if (program.size() > memory.size()) {
+        throw std::runtime_error{"Program too large for memory"};
     }
+    std::copy(program.begin(), program.end(), memory.begin());
 }
 
 void CPU::loadProgramFromFile(const std::string& programPath) {
-    std::ifstream file(programPath, std::ios::binary);
-    if (!file.is_open()) {
-        std::cerr << "Error opening file: " << programPath << "\n";
-        return;
+    std::ifstream file{programPath, std::ios::binary | std::ios::ate};
+    if (!file) {
+        throw std::runtime_error{"Unable to open program: " + programPath};
     }
-
-    uint8_t byte;
-    size_t address = 0;
-
-    while (file.read(reinterpret_cast<char*>(&byte), 1)) {
-        if (address >= memory.size()) {
-            std::cerr << "Program too large for memory!\n";
-            break;
-        }
-        memory[address++] = byte;
+    const auto size{file.tellg()};
+    if (size < 0) {
+        throw std::runtime_error{"Unable to determine program size: " + programPath};
     }
-
-    std::cout << "Loaded " << address << " bytes into memory.\n";
+    if (size > static_cast<std::streamoff>(memory.size())) {
+        throw std::runtime_error{"Program too large for memory: " + programPath};
+    }
+    std::vector<uint8_t> program(static_cast<std::size_t>(size));
+    file.seekg(0);
+    if (!file ||
+        (size != 0 && !file.read(reinterpret_cast<char*>(program.data()), size))) {
+        throw std::runtime_error{"Failed to read program: " + programPath};
+    }
+    loadProgramFromVector(program);
+    std::cout << "Loaded " << program.size() << " bytes into memory.\n";
 }
 
 // RESET
@@ -807,34 +839,20 @@ std::string CPU::dumpMemory(uint16_t startAddr, int lines) const {
     std::ostringstream oss;
     oss << std::hex << std::uppercase << std::setfill('0');
 
-    // Align start address to a 16-byte boundary for a cleaner look
-    uint16_t addr = startAddr & 0xFFF0;
-    // Show a bit of context before the target address if possible
-    if (startAddr > 16)
-        addr -= 16;
-
-    for (int i = 0; i < lines; ++i) {
-        // Print the memory address for the current line
-        oss << "0x" << std::setw(4) << addr << ": ";
-
-        std::string ascii_line;
-        // Print 16 bytes in hex
-        for (int j = 0; j < 16; ++j) {
-            uint16_t current_addr = addr + j;
-            if (current_addr < memory.size()) { // Basic bounds check
-                uint8_t val = memory[current_addr];
-                oss << std::setw(2) << static_cast<int>(val) << " ";
-            } else {
-                oss << "   "; // Pad if we're past the end of memory
-            }
-        }
-
-        oss << " \n";
-
-        addr += 16;
-        if (addr >= memory.size())
-            break; // Stop if we run out of memory to display
+    constexpr std::size_t bytesPerLine{16};
+    std::size_t addr{startAddr / bytesPerLine * bytesPerLine};
+    if (startAddr > bytesPerLine) {
+        addr -= bytesPerLine;
     }
+
+    for (int i{}; i < lines && addr < memory.size(); ++i, addr += bytesPerLine) {
+        oss << "0x" << std::setw(4) << addr << ": ";
+        for (std::size_t j{}; j < bytesPerLine; ++j) {
+            oss << std::setw(2) << static_cast<int>(memory[addr + j]) << ' ';
+        }
+        oss << " \n";
+    }
+
     return oss.str();
 }
 
